@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Resources\Portfolios\Tables;
 
 use Filament\Actions\Action;
@@ -21,6 +22,8 @@ class PortfoliosTable
                     ->searchable(),
                 TextColumn::make('deskripsi_portofolio')
                     ->label('Deskripsi Portofolio'),
+                TextColumn::make('kategori.nama_kategori')
+                    ->label('Kategori Portofolio'),
                 ImageColumn::make('gambar_portofolio')
                     ->alt('Portofolio Cosmos')
                     ->label('Gambar Portofolio')
@@ -36,13 +39,13 @@ class PortfoliosTable
                     ->modal()
                     ->modalHeading('Edit Portofolio')
                     ->modalSubmitAction(
-                        fn(Action $action) => $action
+                        fn (Action $action) => $action
                             ->label('Simpan')
                             ->icon('heroicon-o-check')
                             ->color('success')
                     )
                     ->modalCancelAction(
-                        fn(Action $action) => $action
+                        fn (Action $action) => $action
                             ->label('Batal')
                             ->color('danger')
                     ),

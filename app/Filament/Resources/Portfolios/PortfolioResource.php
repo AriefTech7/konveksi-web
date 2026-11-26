@@ -1,8 +1,7 @@
 <?php
+
 namespace App\Filament\Resources\Portfolios;
 
-use App\Filament\Resources\Portfolios\Pages\CreatePortfolio;
-use App\Filament\Resources\Portfolios\Pages\EditPortfolio;
 use App\Filament\Resources\Portfolios\Pages\ListPortfolios;
 use App\Filament\Resources\Portfolios\Schemas\PortfolioForm;
 use App\Filament\Resources\Portfolios\Tables\PortfoliosTable;
@@ -19,13 +18,14 @@ class PortfolioResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?string $recordTitleAttribute = 'Portofolio';
+    protected static ?string $recordTitleAttribute = 'nama_portofolio';
 
     protected static ?string $modelLabel = 'Portofolio';
 
     protected static ?string $pluralModelLabel = 'Portofolio';
 
     protected static ?string $navigationLabel = 'Portofolio';
+
     public static function form(Schema $schema): Schema
     {
         return PortfolioForm::configure($schema);
@@ -46,7 +46,7 @@ class PortfolioResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index'  => ListPortfolios::route('/'),
+            'index' => ListPortfolios::route('/'),
         ];
     }
 }

@@ -1,12 +1,13 @@
 <?php
+
 namespace App\Filament\Resources\Portfolios\Schemas;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 
 class PortfolioForm
 {
@@ -20,7 +21,7 @@ class PortfolioForm
                             ->label('Nama Portofolio')
                             ->required(),
                         Select::make('kategori_id')
-                            ->relationship('kategori','nama_kategori')
+                            ->relationship('kategori', 'nama_kategori')
                             ->preload()
                             ->required(),
                         Textarea::make('deskripsi_portofolio')
@@ -29,6 +30,8 @@ class PortfolioForm
                             ->required(),
                         FileUpload::make('gambar_portofolio')
                             ->label('Gambar Portofolio')
+                            ->image()
+                            ->required()
                             ->disk('public')
                             ->directory('portofolio')
                             ->visibility('public'),
