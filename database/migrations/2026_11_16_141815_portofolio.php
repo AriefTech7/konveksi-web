@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('portofolio', function (Blueprint $table) {
             $table->id('portofolio_id');
 
+            $table->string('nama_portofolio');
             $table->unsignedBigInteger('kategori_id');
 
             $table->string('gambar_portofolio');

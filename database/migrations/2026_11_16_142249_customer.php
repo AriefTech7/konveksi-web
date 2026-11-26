@@ -12,17 +12,7 @@ return new class extends Migration
             $table->id('customer_id');
 
             $table->string('nama_customer');
-
-            $table->enum('tipe_customer', [
-                'instansi',
-                'eo',
-                'kampus',
-                'komunitas',
-                'perusahaan',
-            ]);
-
             $table->string('nomor_whatsapp', 25);
-            $table->string('email')->nullable();
             $table->text('alamat')->nullable();
             $table->string('kota')->nullable();
 
