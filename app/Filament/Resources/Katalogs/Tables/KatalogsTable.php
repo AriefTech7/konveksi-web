@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Katalogs\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -9,7 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Actions\Action;
+
 class KatalogsTable
 {
     public static function configure(Table $table): Table
@@ -19,26 +20,21 @@ class KatalogsTable
                 TextColumn::make('nama_katalog')
                     ->label('Nama Katalog')
                     ->searchable(),
-                TextColumn::make('kategori_produk.nama_kategori')
-                    ->label('Kategori Produk')
-                    ->searchable(),
+                TextColumn::make('kategori.nama_kategori')
+                    ->label('Kategori Produk'),
                 TextColumn::make('harga')
-                    ->label('Harga')
-                    ->searchable(),
+                    ->label('Harga'),
                 TextColumn::make('deskripsi')
-                    ->label('Deskripsi')
-                    ->searchable(),
+                    ->label('Deskripsi'),
                 ImageColumn::make('gambar_katalog')
                     ->disk('public')
                     ->label('Gambar')
                     ->alt('Katalog Cosmos')
                     ->visibility('public'),
                 TextColumn::make('minimum_order')
-                    ->label('Minimum Order')
-                    ->searchable(),
+                    ->label('Minimum Order'),
                 TextColumn::make('estimasi_produk')
-                    ->label('Estimasi Produk')
-                    ->searchable(),
+                    ->label('Estimasi Produk'),
             ])
             ->filters([
                 //

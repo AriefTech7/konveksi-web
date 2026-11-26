@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Katalogs;
 
-use App\Filament\Resources\Katalogs\Pages\CreateKatalog;
-use App\Filament\Resources\Katalogs\Pages\EditKatalog;
 use App\Filament\Resources\Katalogs\Pages\ListKatalogs;
 use App\Filament\Resources\Katalogs\Schemas\KatalogForm;
 use App\Filament\Resources\Katalogs\Tables\KatalogsTable;
@@ -25,7 +23,7 @@ class KatalogResource extends Resource
 
     protected static ?string $navigationLabel = 'Katalog';
 
-    protected static ?string $recordTitleAttribute = 'katalog';
+    protected static ?string $recordTitleAttribute = 'nama_katalog';
 
     public static function form(Schema $schema): Schema
     {

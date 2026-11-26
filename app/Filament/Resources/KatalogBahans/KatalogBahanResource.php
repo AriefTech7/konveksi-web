@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\KatalogBahans;
 
-use App\Filament\Resources\KatalogBahans\Pages\CreateKatalogBahan;
-use App\Filament\Resources\KatalogBahans\Pages\EditKatalogBahan;
 use App\Filament\Resources\KatalogBahans\Pages\ListKatalogBahans;
 use App\Filament\Resources\KatalogBahans\Schemas\KatalogBahanForm;
 use App\Filament\Resources\KatalogBahans\Tables\KatalogBahansTable;
@@ -26,7 +24,7 @@ class KatalogBahanResource extends Resource
 
     protected static ?string $navigationLabel = 'Katalog Bahan';
 
-    protected static ?string $recordTitleAttribute = 'katalog Bahan';
+    protected static ?string $recordTitleAttribute = 'nama_bahan';
 
     public static function form(Schema $schema): Schema
     {

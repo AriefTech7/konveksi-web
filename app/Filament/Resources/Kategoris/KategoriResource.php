@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Kategoris;
 
-use App\Filament\Resources\Kategoris\Pages\CreateKategori;
-use App\Filament\Resources\Kategoris\Pages\EditKategori;
 use App\Filament\Resources\Kategoris\Pages\ListKategoris;
 use App\Filament\Resources\Kategoris\Schemas\KategoriForm;
 use App\Filament\Resources\Kategoris\Tables\KategorisTable;
@@ -19,7 +17,7 @@ class KategoriResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    protected static ?string $recordTitleAttribute = 'Kategori produk';
+    protected static ?string $recordTitleAttribute = 'nama_kategori';
 
     protected static ?string $modelLabel = 'Kategori produk';
 
