@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Kategoris\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -9,7 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Actions\Action;
+
 class KategorisTable
 {
     public static function configure(Table $table): Table
@@ -34,7 +35,7 @@ class KategorisTable
                 EditAction::make()
                     ->label('Edit')
                     ->modal()
-                    ->modalHeading('Edit Kategori')
+                    ->modalHeading('Ubah Kategori Produk')
                     ->modalSubmitAction(
                         fn (Action $action) => $action
                             ->label('Simpan')
@@ -47,7 +48,7 @@ class KategorisTable
                             ->color('danger')
                     ),
                 DeleteAction::make()
-                    ->label('Hapus'),
+                    ->label('Delete'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

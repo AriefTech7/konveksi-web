@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Resources\Kategoris\Schemas;
 
 use Filament\Forms\Components\FileUpload;

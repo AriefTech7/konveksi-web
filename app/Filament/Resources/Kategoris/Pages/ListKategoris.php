@@ -3,9 +3,10 @@
 namespace App\Filament\Resources\Kategoris\Pages;
 
 use App\Filament\Resources\Kategoris\KategoriResource;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Actions\Action;
+
 class ListKategoris extends ListRecords
 {
     protected static string $resource = KategoriResource::class;

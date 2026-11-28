@@ -8,4 +8,14 @@ use Filament\Resources\Pages\EditRecord;
 class EditKategori extends EditRecord
 {
     protected static string $resource = KategoriResource::class;
+
+    protected static ?string $title = 'Ubah Kategori Produk';
+
+    protected function getFormActions(): array
+    {
+        return [
+            $this->getSaveFormAction()->label('Simpan'),
+            $this->getCancelFormAction()->label('Batal'),
+        ];
+    }
 }
