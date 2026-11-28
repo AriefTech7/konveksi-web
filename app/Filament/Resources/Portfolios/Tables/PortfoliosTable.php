@@ -37,7 +37,7 @@ class PortfoliosTable
                 EditAction::make()
                     ->label('Edit')
                     ->modal()
-                    ->modalHeading('Edit Portofolio')
+                    ->modalHeading('Ubah Portofolio')
                     ->modalSubmitAction(
                         fn (Action $action) => $action
                             ->label('Simpan')
@@ -50,7 +50,7 @@ class PortfoliosTable
                             ->color('danger')
                     ),
                 DeleteAction::make()
-                    ->label('Hapus'),
+                    ->label('Delete'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

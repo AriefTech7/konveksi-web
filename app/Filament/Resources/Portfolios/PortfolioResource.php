@@ -11,20 +11,25 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class PortfolioResource extends Resource
 {
     protected static ?string $model = Portfolio::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Relations & Content';
+
+    protected static ?int $navigationSort = 10;
 
     protected static ?string $recordTitleAttribute = 'nama_portofolio';
 
-    protected static ?string $modelLabel = 'Portofolio';
+    protected static ?string $modelLabel = 'Portfolio';
 
-    protected static ?string $pluralModelLabel = 'Portofolio';
+    protected static ?string $pluralModelLabel = 'Portfolios';
 
-    protected static ?string $navigationLabel = 'Portofolio';
+    protected static ?string $navigationLabel = 'Portfolio';
 
     public static function form(Schema $schema): Schema
     {

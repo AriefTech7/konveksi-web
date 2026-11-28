@@ -21,6 +21,7 @@ class PortfolioForm
                             ->label('Nama Portofolio')
                             ->required(),
                         Select::make('kategori_id')
+                            ->label('Kategori Produk')
                             ->relationship('kategori', 'nama_kategori')
                             ->preload()
                             ->required(),
