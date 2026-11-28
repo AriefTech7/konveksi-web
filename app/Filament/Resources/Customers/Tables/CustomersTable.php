@@ -1,11 +1,12 @@
 <?php
+
 namespace App\Filament\Resources\Customers\Tables;
 
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\DeleteAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -16,10 +17,10 @@ class CustomersTable
         return $table
             ->columns([
                 TextColumn::make('nama_customer')
-                    ->label('Nama Customer')
+                    ->label('Nama Pelanggan')
                     ->searchable(),
                 TextColumn::make('nomor_whatsapp')
-                    ->label('Nomor Whatsapp'),
+                    ->label('Nomor WhatsApp'),
                 TextColumn::make('alamat')
                     ->label('Alamat')
                     ->searchable(),
@@ -34,20 +35,20 @@ class CustomersTable
                 EditAction::make()
                     ->label('Edit')
                     ->modal()
-                    ->modalHeading('Edit Customer')
+                    ->modalHeading('Ubah Pelanggan')
                     ->modalSubmitAction(
-                        fn(Action $action) => $action
+                        fn (Action $action) => $action
                             ->label('Simpan')
                             ->icon('heroicon-o-check')
                             ->color('success')
                     )
                     ->modalCancelAction(
-                        fn(Action $action) => $action
+                        fn (Action $action) => $action
                             ->label('Batal')
                             ->color('danger')
                     ),
                 DeleteAction::make()
-                    ->label('Hapus'),
+                    ->label('Delete'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

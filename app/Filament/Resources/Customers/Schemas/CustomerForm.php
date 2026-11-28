@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Resources\Customers\Schemas;
 
 use Filament\Forms\Components\TextInput;
@@ -11,19 +12,19 @@ class CustomerForm
     {
         return $schema
             ->components([
-                Section::make('Informasi Customer')
+                Section::make('Informasi Pelanggan')
                     ->schema([
                         TextInput::make('nama_customer')
-                            ->label('Nama Customer')
+                            ->label('Nama Pelanggan')
                             ->required(),
                         TextInput::make('nomor_whatsapp')
-                            ->label('Nomor Customer')
+                            ->label('Nomor WhatsApp')
                             ->numeric()
                             ->required(),
                         TextInput::make('alamat')
-                            ->label('Alamat Customer'),
+                            ->label('Alamat Pelanggan'),
                         TextInput::make('kota')
-                            ->label('Asal Kota Customer'),
+                            ->label('Asal Kota Pelanggan'),
                     ])
                     ->columns(2)
                     ->columnSpanFull(),

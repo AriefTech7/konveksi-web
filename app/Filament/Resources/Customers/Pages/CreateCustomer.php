@@ -8,4 +8,14 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateCustomer extends CreateRecord
 {
     protected static string $resource = CustomerResource::class;
+
+    protected static ?string $title = 'Tambah Pelanggan';
+
+    protected function getFormActions(): array
+    {
+        return [
+            $this->getCreateFormAction()->label('Simpan'),
+            $this->getCancelFormAction()->label('Batal'),
+        ];
+    }
 }
