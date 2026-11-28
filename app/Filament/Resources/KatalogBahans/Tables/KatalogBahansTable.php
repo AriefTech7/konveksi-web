@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Filament\Resources\KatalogBahans\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -8,7 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Filament\Actions\Action;
+
 class KatalogBahansTable
 {
     public static function configure(Table $table): Table
@@ -30,7 +32,7 @@ class KatalogBahansTable
                     ->visibility('public'),
                 TextColumn::make('status_ketersediaan')
                     ->label('Status Ketersediaan')
-                    ->searchable(),
+                    ->formatStateUsing(fn (string $state): string => str($state)->replace('_', ' ')->title()),
             ])
             ->filters([
                 //
@@ -39,7 +41,7 @@ class KatalogBahansTable
                 EditAction::make()
                     ->label('Edit')
                     ->modal()
-                    ->modalHeading('Edit Katalog Bahan')
+                    ->modalHeading('Ubah Katalog Bahan')
                     ->modalSubmitAction(
                         fn (Action $action) => $action
                             ->label('Simpan')
@@ -52,7 +54,7 @@ class KatalogBahansTable
                             ->color('danger')
                     ),
                 DeleteAction::make()
-                    ->label('Hapus'),
+                    ->label('Delete'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
