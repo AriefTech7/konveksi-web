@@ -32,7 +32,7 @@ class KatalogsTable
                     ->alt('Katalog Cosmos')
                     ->visibility('public'),
                 TextColumn::make('minimum_order')
-                    ->label('Minimum Order'),
+                    ->label('Pesanan Minimum'),
                 TextColumn::make('estimasi_produk')
                     ->label('Estimasi Produk'),
             ])
@@ -43,7 +43,7 @@ class KatalogsTable
                 EditAction::make()
                     ->label('Edit')
                     ->modal()
-                    ->modalHeading('Edit Katalog Produk')
+                    ->modalHeading('Ubah Katalog Produk')
                     ->modalSubmitAction(
                         fn (Action $action) => $action
                             ->label('Simpan')
@@ -56,7 +56,7 @@ class KatalogsTable
                             ->color('danger')
                     ),
                 DeleteAction::make()
-                    ->label('Hapus'),
+                    ->label('Delete'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
