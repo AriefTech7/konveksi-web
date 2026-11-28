@@ -1,13 +1,14 @@
 <?php
+
 namespace App\Filament\Resources\Katalogs\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\RawJs;
-use Filament\Forms\Components\Select;
 
 class KatalogForm
 {
@@ -15,14 +16,14 @@ class KatalogForm
     {
         return $schema
             ->components([
-                Section::make('Informasi Katalog')
+                Section::make('Informasi Katalog Produk')
                     ->description('Masukkan detail katalog produk konveksi.')
                     ->schema([
                         TextInput::make('nama_katalog')
                             ->label('Nama Katalog')
                             ->required(),
                         Select::make('kategori_id')
-                            ->label('Kategori katalog')
+                            ->label('Kategori Produk')
                             ->relationship('kategori', 'nama_kategori')
                             ->preload()
                             ->required(),
@@ -45,7 +46,7 @@ class KatalogForm
                             ->disk('public')
                             ->directory('katalog'),
                         TextInput::make('minimum_order')
-                            ->label('Minimum Order')
+                            ->label('Pesanan Minimum')
                             ->numeric()
                             ->default(1)
                             ->minValue(1)
@@ -53,7 +54,7 @@ class KatalogForm
                             ->suffix('pcs')
                             ->required(),
                         TextInput::make('estimasi_produk')
-                            ->label('Estimasi Produk')
+                            ->label('Estimasi Produksi')
                             ->numeric()
                             ->required()
                             ->suffix('hari'),

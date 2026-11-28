@@ -3,9 +3,10 @@
 namespace App\Filament\Resources\Katalogs\Pages;
 
 use App\Filament\Resources\Katalogs\KatalogResource;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Actions\Action;
+
 class ListKatalogs extends ListRecords
 {
     protected static string $resource = KatalogResource::class;
@@ -14,13 +15,13 @@ class ListKatalogs extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah Katalog')
-                ->modalHeading('Tambah Katalog Baru')
+                ->label('Tambah Katalog Produk')
+                ->modalHeading('Tambah Katalog Produk Baru')
                 ->modal()
                 ->modalSubmitAction(
 
                     fn (Action $action) => $action
-                        ->label('Tambah Katalog')
+                        ->label('Tambah Katalog Produk')
                         ->icon('heroicon-o-check')
                         ->color('success')
                 )

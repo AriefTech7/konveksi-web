@@ -8,4 +8,14 @@ use Filament\Resources\Pages\EditRecord;
 class EditKatalog extends EditRecord
 {
     protected static string $resource = KatalogResource::class;
+
+    protected static ?string $title = 'Ubah Katalog Produk';
+
+    protected function getFormActions(): array
+    {
+        return [
+            $this->getSaveFormAction()->label('Simpan'),
+            $this->getCancelFormAction()->label('Batal'),
+        ];
+    }
 }

@@ -9,19 +9,25 @@ use App\Models\katalog as Katalog;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class KatalogResource extends Resource
 {
     protected static ?string $model = Katalog::class;
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-folder';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
-    protected static ?string $modelLabel = 'Katalog';
+    protected static string|UnitEnum|null $navigationGroup = 'Products & Materials';
 
-    protected static ?string $pluralModelLabel = 'Katalog';
+    protected static ?int $navigationSort = 10;
 
-    protected static ?string $navigationLabel = 'Katalog';
+    protected static ?string $modelLabel = 'Product Catalog';
+
+    protected static ?string $pluralModelLabel = 'Product Catalogs';
+
+    protected static ?string $navigationLabel = 'Product Catalog';
 
     protected static ?string $recordTitleAttribute = 'nama_katalog';
 
