@@ -29,6 +29,7 @@ class KatalogBahansTable
                 ImageColumn::make('gambar_bahan')
                     ->disk('public')
                     ->label('Gambar')
+                    ->square()
                     ->visibility('public'),
                 TextColumn::make('status_ketersediaan')
                     ->label('Status Ketersediaan')

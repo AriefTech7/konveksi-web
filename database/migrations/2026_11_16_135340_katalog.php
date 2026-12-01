@@ -22,7 +22,7 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->string('nama_katalog');
-            $table->decimal('harga', 12, 2); // Menggunakan decimal untuk harga (bisa diganti ->integer('harga') jika format bulat/Rupiah)
+            $table->decimal('harga', 12, 2);
             $table->text('deskripsi')->nullable();
             $table->string('gambar_katalog')->nullable(); // Ditulis 2x di struktur Anda, dibuat 1 kolom saja
             $table->integer('minimum_order')->default(14);
