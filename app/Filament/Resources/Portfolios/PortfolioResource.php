@@ -23,13 +23,13 @@ class PortfolioResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
-    protected static ?string $recordTitleAttribute = 'nama_portofolio';
-
     protected static ?string $modelLabel = 'Portfolio';
 
-    protected static ?string $pluralModelLabel = 'Portfolios';
+    protected static ?string $title = 'Portofolio';
 
-    protected static ?string $navigationLabel = 'Portfolio';
+    protected static ?string $pluralModelLabel = 'Portofolio';
+
+    protected static ?string $navigationLabel = 'Portofolio';
 
     public static function form(Schema $schema): Schema
     {

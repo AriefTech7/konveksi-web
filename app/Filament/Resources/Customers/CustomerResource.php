@@ -23,8 +23,6 @@ class CustomerResource extends Resource
 
     protected static ?int $navigationSort = 20;
 
-    protected static ?string $recordTitleAttribute = 'nama_customer';
-
     protected static ?string $modelLabel = 'Customer';
 
     protected static ?string $pluralModelLabel = 'Customers';

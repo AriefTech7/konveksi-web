@@ -23,13 +23,11 @@ class KategoriResource extends Resource
 
     protected static ?int $navigationSort = 20;
 
-    protected static ?string $recordTitleAttribute = 'nama_kategori';
+    protected static ?string $modelLabel = 'Categories';
 
-    protected static ?string $modelLabel = 'Product Category';
+    protected static ?string $pluralModelLabel = 'Categories';
 
-    protected static ?string $pluralModelLabel = 'Product Categories';
-
-    protected static ?string $navigationLabel = 'Product Categories';
+    protected static ?string $navigationLabel = 'Categories';
 
     public static function form(Schema $schema): Schema
     {

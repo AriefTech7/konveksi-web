@@ -23,13 +23,11 @@ class KatalogBahanResource extends Resource
 
     protected static ?int $navigationSort = 30;
 
-    protected static ?string $modelLabel = 'Material Catalog';
+    protected static ?string $modelLabel = 'Materials';
 
-    protected static ?string $pluralModelLabel = 'Material Catalogs';
+    protected static ?string $pluralModelLabel = 'Materials';
 
-    protected static ?string $navigationLabel = 'Material Catalog';
-
-    protected static ?string $recordTitleAttribute = 'nama_bahan';
+    protected static ?string $navigationLabel = 'Materials';
 
     public static function form(Schema $schema): Schema
     {

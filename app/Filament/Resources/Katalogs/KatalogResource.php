@@ -23,13 +23,11 @@ class KatalogResource extends Resource
 
     protected static ?int $navigationSort = 10;
 
-    protected static ?string $modelLabel = 'Product Catalog';
+    protected static ?string $modelLabel = 'Products';
 
-    protected static ?string $pluralModelLabel = 'Product Catalogs';
+    protected static ?string $pluralModelLabel = 'Products';
 
-    protected static ?string $navigationLabel = 'Product Catalog';
-
-    protected static ?string $recordTitleAttribute = 'nama_katalog';
+    protected static ?string $navigationLabel = 'Products';
 
     public static function form(Schema $schema): Schema
     {
