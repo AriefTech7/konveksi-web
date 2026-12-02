@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Kategoris\Tables;
 
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -34,21 +33,9 @@ class KategorisTable
             ->recordActions([
                 EditAction::make()
                     ->label('Edit')
-                    ->modal()
-                    ->modalHeading('Ubah Kategori Produk')
-                    ->modalSubmitAction(
-                        fn (Action $action) => $action
-                            ->label('Simpan')
-                            ->icon('heroicon-o-check')
-                            ->color('success')
-                    )
-                    ->modalCancelAction(
-                        fn (Action $action) => $action
-                            ->label('Batal')
-                            ->color('danger')
-                    ),
+                    ->modal(),
                 DeleteAction::make()
-                    ->label('Delete'),
+                    ->label('Hapus'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

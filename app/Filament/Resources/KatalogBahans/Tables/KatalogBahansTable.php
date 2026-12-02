@@ -1,8 +1,6 @@
 <?php
-
 namespace App\Filament\Resources\KatalogBahans\Tables;
 
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -33,7 +31,7 @@ class KatalogBahansTable
                     ->visibility('public'),
                 TextColumn::make('status_ketersediaan')
                     ->label('Status Ketersediaan')
-                    ->formatStateUsing(fn (string $state): string => str($state)->replace('_', ' ')->title()),
+                    ->searchable(),
             ])
             ->filters([
                 //
@@ -41,21 +39,9 @@ class KatalogBahansTable
             ->recordActions([
                 EditAction::make()
                     ->label('Edit')
-                    ->modal()
-                    ->modalHeading('Ubah Katalog Bahan')
-                    ->modalSubmitAction(
-                        fn (Action $action) => $action
-                            ->label('Simpan')
-                            ->icon('heroicon-o-check')
-                            ->color('success')
-                    )
-                    ->modalCancelAction(
-                        fn (Action $action) => $action
-                            ->label('Batal')
-                            ->color('danger')
-                    ),
+                    ->modal(),
                 DeleteAction::make()
-                    ->label('Delete'),
+                    ->label('Hapus'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

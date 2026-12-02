@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\kategori_produk;
 
 class HomeController extends Controller
 {
@@ -11,7 +12,8 @@ class HomeController extends Controller
      */
     public function index()
     {
-        return view('home.home');
+        $produks = kategori_produk::take(10)->get();
+        return view('home.home', compact('produks'));
     }
 
     /**
