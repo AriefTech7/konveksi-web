@@ -79,4 +79,52 @@
         </div>
     </div>
 </section>
+<section class="faq-section" id="faq">
+    <div class="faq-container">
+        <!-- Header FAQ -->
+        <div class="faq-header">
+            <span class="faq-eyebrow">FAQ &bull; PERTANYAAN UMUM</span>
+            <h2 class="faq-title">Hal yang Sering Ditanyakan</h2>
+        </div>
+
+        <!-- Daftar Accordion Pertanyaan -->
+        <div class="faq-list">
+            <details class="faq-item" open>
+                <summary class="faq-question">
+                    <span>Lorem ipsum dolor sit amet consectetur adipisicing elit. Vero, quod!</span>
+                    <i class="fas fa-chevron-down faq-icon"></i>
+                </summary>
+                <div class="faq-answer">
+                    <p>
+                        Lorem ipsum dolor sit, amet consectetur adipisicing elit. Deserunt consequatur cumque mollitia alias. Omnis debitis harum, quibusdam nemo sunt iure ea, alias nostrum officiis odit iste excepturi modi, aliquid animi.
+                    </p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary class="faq-question">
+                    <span>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Exercitationem aperiam ab minus!</span>
+                    <i class="fas fa-chevron-down faq-icon"></i>
+                </summary>
+                <div class="faq-answer">
+                    <p>
+                        Lorem ipsum dolor sit amet consectetur adipisicing elit. Totam voluptates ullam soluta laboriosam eum numquam nemo, quo tempora sed minima autem quaerat a, corporis optio quibusdam aliquid veritatis assumenda. Quod vero adipisci quisquam cumque nam.
+                    </p>
+                </div>
+            </details>
+
+            <details class="faq-item">
+                <summary class="faq-question">
+                    <span>Lorem ipsum dolor sit amet consectetur adipisicing elit. Nisi in delectus aperiam?</span>
+                    <i class="fas fa-chevron-down faq-icon"></i>
+                </summary>
+                <div class="faq-answer">
+                    <p>
+                        Lorem ipsum dolor sit amet consectetur adipisicing elit. Fuga mollitia, quas adipisci, fugiat repellat maxime itaque nobis quidem neque inventore quisquam sit voluptas accusamus deleniti quaerat consequuntur ratione provident iusto accusantium dicta sequi. Ab dicta laudantium alias soluta aspernatur ratione illum!
+                    </p>
+                </div>
+            </details>
+        </div>
+    </div>
+</section>
 @endsection

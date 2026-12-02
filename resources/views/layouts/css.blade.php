@@ -627,5 +627,198 @@
         }
     }
     /* Display Produk End */
+
+    /* FAQ Section Start */
+    .faq-section {
+        background-color: var(--bg-body);
+        padding: 76px 24px 88px;
+        border-top: 1px solid #EFECE6;
+    }
+
+    .faq-container {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    .faq-header {
+        text-align: left;
+        max-width: auto;
+        margin: 0 auto 36px;
+    }
+
+    .faq-eyebrow {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: var(--brand-brown);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .faq-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0 0 10px 0;
+        letter-spacing: -0.4px;
+    }
+
+    .faq-list {
+        max-width: auto;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .faq-item {
+        background-color: #ffffff;
+        border: 1.5px solid #EAE6DF;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .faq-item:hover {
+        border-color: #D6CFC5;
+    }
+
+    .faq-item[open] {
+        border-color: var(--primary-orange);
+        box-shadow: 0 8px 24px rgba(255, 102, 0, 0.08);
+    }
+
+    .faq-question {
+        list-style: none;
+        padding: 20px 24px;
+        font-size: 15.5px;
+        font-weight: 500;
+        color: var(--text-main);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        user-select: none;
+        transition: color 0.2s ease;
+    }
+    
+    .faq-question::-webkit-details-marker {
+        display: none;
+    }
+
+    .faq-question:hover,
+    .faq-item[open] .faq-question {
+        color: var(--primary-orange);
+    }
+
+    .faq-icon {
+        font-size: 13px;
+        color: var(--brand-brown);
+        background-color: #FFF2E6;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: transform 0.25s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .faq-item[open] .faq-icon {
+        transform: rotate(180deg);
+        background-color: var(--primary-orange);
+        color: #ffffff;
+    }
+
+    .faq-answer {
+        padding: 0 24px 22px 24px;
+        border-top: 1px solid #F3F0EA;
+        margin-top: -2px;
+        padding-top: 16px;
+        animation: faqFadeIn 0.25s ease;
+    }
+
+    .faq-answer p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #57534E;
+    }
+
+    .faq-answer strong {
+        color: var(--text-main);
+        font-weight: 700;
+    }
+
+    @keyframes faqFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .faq-cta-box {
+        max-width: 860px;
+        margin: 32px auto 0;
+        background-color: #ffffff;
+        border: 1px solid #EAE6DF;
+        border-radius: 12px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .faq-cta-box p {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .btn-faq-wa {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: var(--primary-orange);
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
+        padding: 11px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-faq-wa:hover {
+        background-color: var(--brand-brown);
+    }
+
+    @media (max-width: 640px) {
+        .faq-title {
+            font-size: 24px;
+        }
+        .faq-question {
+            padding: 16px 18px;
+            font-size: 14.5px;
+        }
+        .faq-answer {
+            padding: 14px 18px 18px;
+        }
+        .faq-cta-box {
+            justify-content: center;
+            text-align: center;
+        }
+    }
+    /* FAQ Section End */
 </style>
 
