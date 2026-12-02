@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Kategoris;
 
+use App\Filament\Resources\Kategoris\Pages\CreateKategori;
+use App\Filament\Resources\Kategoris\Pages\EditKategori;
 use App\Filament\Resources\Kategoris\Pages\ListKategoris;
 use App\Filament\Resources\Kategoris\Schemas\KategoriForm;
 use App\Filament\Resources\Kategoris\Tables\KategorisTable;
@@ -9,27 +11,21 @@ use App\Models\kategori_produk as Kategori;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class KategoriResource extends Resource
 {
     protected static ?string $model = Kategori::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-tag';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Products & Materials';
+    protected static ?string $recordTitleAttribute = 'Kategori produk';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?string $modelLabel = 'Kategori produk';
 
-    protected static ?string $recordTitleAttribute = 'nama_kategori';
+    protected static ?string $pluralModelLabel = 'Kategori produk';
 
-    protected static ?string $modelLabel = 'Product Category';
-
-    protected static ?string $pluralModelLabel = 'Product Categories';
-
-    protected static ?string $navigationLabel = 'Product Categories';
+    protected static ?string $navigationLabel = 'Kategori produk';
 
     public static function form(Schema $schema): Schema
     {
@@ -52,6 +48,8 @@ class KategoriResource extends Resource
     {
         return [
             'index' => ListKategoris::route('/'),
+            'create' => CreateKategori::route('/create'),
+            'edit' => EditKategori::route('/{record}/edit'),
         ];
     }
 }

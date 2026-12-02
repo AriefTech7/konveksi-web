@@ -9,7 +9,7 @@ class CreateKatalog extends CreateRecord
 {
     protected static string $resource = KatalogResource::class;
 
-    protected static ?string $title = 'Buat Katalog Produk';
+    protected static ?string $title = 'Buat Katalog';
 
     protected function getRedirectUrl(): string
     {
@@ -20,7 +20,7 @@ class CreateKatalog extends CreateRecord
     {
         return [
             $this->getCreateFormAction()
-                ->label('Buat Katalog Produk')
+                ->label('Buat Kategori')
                 ->icon('heroicon-o-check')
                 ->color('success'),
             $this->getCancelFormAction()
