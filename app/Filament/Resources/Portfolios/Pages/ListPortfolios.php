@@ -16,7 +16,7 @@ class ListPortfolios extends ListRecords
         return [
             CreateAction::make()
                 ->label('Tambah Portofolio Baru')
-                ->modalHeading('Tambah Portofolio Baru')
+                ->modalHeading(false)
                 ->modal()
                 ->modalSubmitAction(
 

@@ -16,6 +16,7 @@ class PortfolioForm
         return $schema
             ->components([
                 Section::make('Informasi Portofolio')
+                    ->description('Tentukan nama, kategori, dan cerita singkat hasil pekerjaan.')
                     ->schema([
                         TextInput::make('nama_portofolio')
                             ->label('Nama Portofolio')
@@ -28,17 +29,23 @@ class PortfolioForm
                         Textarea::make('deskripsi_portofolio')
                             ->label('Deskripsi Portofolio')
                             ->rows(3)
-                            ->required(),
+                            ->required()
+                            ->columnSpanFull(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Foto Portofolio')
+                    ->description('Unggah foto yang akan ditampilkan pada portofolio.')
+                    ->schema([
                         FileUpload::make('gambar_portofolio')
                             ->label('Gambar Portofolio')
                             ->image()
                             ->required()
                             ->disk('public')
                             ->directory('portofolio')
-                            ->visibility('public'),
-
+                            ->visibility('public')
+                            ->columnSpanFull(),
                     ])
-                    ->columns(2)
                     ->columnSpanFull(),
             ]);
     }

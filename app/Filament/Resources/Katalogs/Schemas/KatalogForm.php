@@ -16,8 +16,8 @@ class KatalogForm
     {
         return $schema
             ->components([
-                Section::make('Informasi Katalog Produk')
-                    ->description('Masukkan detail katalog produk konveksi.')
+                Section::make('Informasi Produk')
+                    ->description('Isi nama, kategori, dan deskripsi produk.')
                     ->schema([
                         TextInput::make('nama_katalog')
                             ->label('Nama Katalog')
@@ -27,6 +27,17 @@ class KatalogForm
                             ->relationship('kategori', 'nama_kategori')
                             ->preload()
                             ->required(),
+                        Textarea::make('deskripsi')
+                            ->label('Deskripsi')
+                            ->rows(5)
+                            ->columnSpanFull()
+                            ->required(),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Harga dan Produksi')
+                    ->description('Tentukan harga, jumlah minimum pesanan, dan perkiraan waktu produksi.')
+                    ->schema([
                         TextInput::make('harga')
                             ->label('Harga')
                             ->numeric()
@@ -34,17 +45,6 @@ class KatalogForm
                             ->mask(RawJs::make('$money($input, \',\', \'.\', 0)'))
                             ->stripCharacters('.')
                             ->required(),
-                        Textarea::make('deskripsi')
-                            ->label('Deskripsi')
-                            ->rows(5)
-                            ->columnSpanFull()
-                            ->required(),
-                        FileUpload::make('gambar_katalog')
-                            ->label('Gambar Katalog')
-                            ->image()
-                            ->required()
-                            ->disk('public')
-                            ->directory('katalog'),
                         TextInput::make('minimum_order')
                             ->label('Pesanan Minimum')
                             ->numeric()
@@ -60,6 +60,18 @@ class KatalogForm
                             ->suffix('hari'),
                     ])
                     ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Gambar Produk')
+                    ->description('Unggah gambar utama yang akan ditampilkan di katalog.')
+                    ->schema([
+                        FileUpload::make('gambar_katalog')
+                            ->label('Gambar Katalog')
+                            ->image()
+                            ->required()
+                            ->disk('public')
+                            ->directory('katalog')
+                            ->columnSpanFull(),
+                    ])
                     ->columnSpanFull(),
             ]);
     }
