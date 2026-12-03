@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Settings;
+use App\Filament\Widgets\OrderOverview;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -27,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->favicon(asset('images/favicon-v3.svg'))
+            ->favicon(asset('images/favicon-v5.svg'))
             ->brandName('Dashboard Konveksi Cosmos')
             ->login()
             ->colors([
@@ -39,8 +40,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->globalSearch(false)
             ->navigationGroups([
-                'Products & Materials',
-                'Relations & Content',
+                'Shop',
+                'Content',
             ])
             ->font('Poppins')
             ->collapsibleNavigationGroups(false)
@@ -57,7 +58,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->widgets([
-
+                OrderOverview::class,
             ])
             ->middleware([
                 EncryptCookies::class,
