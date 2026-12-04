@@ -18,6 +18,7 @@ class RequestPesananForm
         return $schema
             ->components([
                 Section::make('Pesanan')->schema([
+                    TextInput::make('request_id')->label('ID Permintaan')->disabled(),
                     Select::make('customer_id')->label('Customer')
                         ->relationship('customer', 'nama_customer')->searchable()->preload()->disabled(),
                     Select::make('katalog_id')->label('Produk')
@@ -40,6 +41,8 @@ class RequestPesananForm
                     Select::make('status')->options(RequestPesanan::STATUSES)->required()->default('baru'),
                     DatePicker::make('deadline_kebutuhan')->label('Deadline'),
                     Textarea::make('catatan_admin')->label('Catatan Admin')->columnSpanFull(),
+                    TextInput::make('created_at')->label('Tanggal Permintaan')->disabled(),
+                    TextInput::make('updated_at')->label('Terakhir Diperbarui')->disabled(),
                 ])->columns(2),
             ]);
     }

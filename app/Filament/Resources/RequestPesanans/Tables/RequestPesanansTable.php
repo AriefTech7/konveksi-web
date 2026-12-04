@@ -20,13 +20,13 @@ class RequestPesanansTable
             ->columns([
                 TextColumn::make('customer.nama_customer')->label('Customer')->searchable(),
                 TextColumn::make('customer.nomor_whatsapp')->label('WhatsApp')->searchable(),
+                TextColumn::make('customer.alamat')->label('Alamat')->limit(40),
                 TextColumn::make('katalog.nama_katalog')->label('Produk')->searchable(),
                 TextColumn::make('bahan.nama_bahan')->label('Bahan'),
                 TextColumn::make('jumlah_pesanan')->label('Jumlah')->sortable(),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn (string $state): string => RequestPesanan::STATUSES[$state] ?? $state),
                 TextColumn::make('deadline_kebutuhan')->label('Deadline')->date()->sortable(),
-                TextColumn::make('created_at')->label('Dibuat')->dateTime()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(RequestPesanan::STATUSES),
