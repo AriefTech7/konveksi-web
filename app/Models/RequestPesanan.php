@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class RequestPesanan extends Model
 {
@@ -20,6 +21,7 @@ class RequestPesanan extends Model
         'diproses' => 'Diproses',
         'selesai' => 'Selesai',
         'dibatalkan' => 'Dibatalkan',
+        'dikonversi' => 'Dikonversi',
     ];
 
     protected $table = 'request_pesanan';
@@ -67,10 +69,15 @@ class RequestPesanan extends Model
         return $this->belongsTo(katalog_bahan::class, 'bahan_id', 'bahan_id');
     }
 
+    public function order(): HasOne
+    {
+        return $this->hasOne(Order::class, 'request_id', 'request_id');
+    }
+
     public function scopeDueSoon(Builder $query): Builder
     {
         return $query
-            ->whereNotIn('status', ['selesai', 'dibatalkan'])
+            ->whereNotIn('status', ['selesai', 'dibatalkan', 'dikonversi'])
             ->whereDate('deadline_kebutuhan', '>=', today())
             ->whereDate('deadline_kebutuhan', '<=', today()->addDays(7));
     }

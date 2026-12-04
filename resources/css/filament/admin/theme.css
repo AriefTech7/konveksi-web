@@ -1,0 +1,108 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+:root {
+    color-scheme: light;
+    --cosmos-canvas: #f4f7fb;
+    --cosmos-surface: #ffffff;
+    --cosmos-border: #e5eaf1;
+    --cosmos-muted: #64748b;
+    --cosmos-ink: #172033;
+    --cosmos-accent: #0284c7;
+}
+
+.dark {
+    color-scheme: dark;
+    --cosmos-canvas: #0b1220;
+    --cosmos-surface: #111b2d;
+    --cosmos-border: #25334a;
+    --cosmos-muted: #94a3b8;
+    --cosmos-ink: #e2e8f0;
+    --cosmos-accent: #38bdf8;
+}
+
+.fi-body {
+    background: var(--cosmos-canvas);
+    color: var(--cosmos-ink);
+}
+
+.fi-sidebar {
+    border-inline-end: 1px solid var(--cosmos-border);
+    background: var(--cosmos-surface);
+}
+
+.fi-sidebar-header {
+    min-height: 4.5rem;
+    border-bottom: 1px solid var(--cosmos-border);
+}
+
+.fi-topbar {
+    border-bottom: 1px solid var(--cosmos-border);
+    background: color-mix(in srgb, var(--cosmos-surface) 92%, transparent);
+    backdrop-filter: blur(14px);
+}
+
+.fi-main {
+    gap: 1.5rem;
+}
+
+.fi-page-header-heading {
+    color: var(--cosmos-ink);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.fi-page-header-subheading {
+    color: var(--cosmos-muted);
+}
+
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-wi-chart,
+.fi-wi-chart-ctn {
+    border: 1px solid var(--cosmos-border);
+    border-radius: 1rem;
+    background: var(--cosmos-surface);
+    box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
+}
+
+.fi-section-header {
+    border-bottom-color: var(--cosmos-border);
+}
+
+.fi-ta-header-cell {
+    color: var(--cosmos-muted);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.fi-ta-row:hover > .fi-ta-cell {
+    background: color-mix(in srgb, var(--cosmos-accent) 5%, var(--cosmos-surface));
+}
+
+.fi-btn {
+    font-weight: 600;
+}
+
+.fi-input-wrp:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cosmos-accent) 18%, transparent);
+}
+
+@media (max-width: 768px) {
+    .fi-main {
+        gap: 1rem;
+    }
+
+    .fi-section,
+    .fi-ta-ctn,
+    .fi-wi-stats-overview-stat,
+    .fi-wi-chart,
+    .fi-wi-chart-ctn {
+        border-radius: 0.8rem;
+    }
+}

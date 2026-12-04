@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Order;
+use App\Models\TransaksiKeuangan;
+use App\Observers\OrderObserver;
+use App\Observers\TransaksiKeuanganObserver;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -17,5 +21,9 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void {}
+    public function boot(): void
+    {
+        TransaksiKeuangan::observe(TransaksiKeuanganObserver::class);
+        Order::observe(OrderObserver::class);
+    }
 }

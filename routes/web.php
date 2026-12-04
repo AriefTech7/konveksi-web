@@ -12,3 +12,9 @@ Route::post('/order-requests', PublicOrderRequestController::class)
 Route::get('/admin/orders/{requestPesanan}/design', OrderDesignDownloadController::class)
     ->middleware('auth')
     ->name('orders.design.download');
+Route::get('/admin/confirmed-orders/{order}/design', [OrderDesignDownloadController::class, 'viewOrderDesign'])
+    ->middleware('auth')
+    ->name('orders.design.view');
+Route::get('/admin/confirmed-orders/{order}/design/download', [OrderDesignDownloadController::class, 'downloadOrderDesign'])
+    ->middleware('auth')
+    ->name('orders.design.download-order');

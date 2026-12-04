@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Filament\Resources\Orders\Pages;
+
+use App\Filament\Resources\Orders\OrderResource;
+use App\Models\KategoriKeuangan;
+use App\Services\FinanceTransactionService;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\EditRecord;
+use Illuminate\Validation\ValidationException;
+
+class EditOrder extends EditRecord
+{
+    protected static string $resource = OrderResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('confirmOrder')
+                ->label('Konfirmasi Order')
+                ->color('success')
+                ->requiresConfirmation()
+                ->visible(fn (): bool => $this->record->status === 'draft')
+                ->action(function (): void {
+                    if ((int) ($this->data['total_harga'] ?? 0) < 1) {
+                        throw ValidationException::withMessages([
+                            'data.total_harga' => 'Masukkan nilai kesepakatan sebelum mengonfirmasi Order.',
+                        ]);
+                    }
+
+                    $this->save();
+                    $this->record->update(['status' => 'menunggu_pembayaran']);
+                    $this->refreshFormData(['status']);
+                }),
+            Action::make('recordPayment')
+                ->label('Catat Pembayaran')
+                ->icon('heroicon-o-banknotes')
+                ->visible(fn (): bool => $this->canRecordPayment())
+                ->schema([
+                    TextInput::make('nominal')->label('Nominal (Rp)')->numeric()->minValue(1)->required(),
+                    DatePicker::make('tanggal_transaksi')->label('Tanggal Pembayaran')->default(today())->required(),
+                    Select::make('kategori_keuangan_id')
+                        ->label('Kategori')
+                        ->options(fn (): array => KategoriKeuangan::query()->where('jenis', 'pemasukan')->where('aktif', true)->orderBy('nama')->pluck('nama', 'id')->all())
+                        ->required(),
+                    Select::make('metode_pembayaran')
+                        ->label('Metode')
+                        ->options(['transfer' => 'Transfer', 'tunai' => 'Tunai', 'lainnya' => 'Lainnya'])
+                        ->required(),
+                    TextInput::make('referensi')->label('Referensi')->maxLength(255)->nullable(),
+                    Textarea::make('deskripsi')->label('Catatan')->rows(3)->nullable(),
+                ])
+                ->action(function (array $data): void {
+                    app(FinanceTransactionService::class)->recordOrderPayment(
+                        $this->getRecord(),
+                        $data,
+                        auth()->user(),
+                    );
+                    Notification::make()->title('Pembayaran berhasil dicatat')->success()->send();
+                }),
+        ];
+    }
+
+    private function canRecordPayment(): bool
+    {
+        $order = $this->getRecord();
+
+        if (! $order->total_harga || in_array($order->status, ['draft', 'dibatalkan'], true)) {
+            return false;
+        }
+
+        return $order->transactions()->where('jenis', 'pemasukan')->sum('nominal') < $order->total_harga;
+    }
+}
