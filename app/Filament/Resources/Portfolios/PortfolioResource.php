@@ -21,7 +21,7 @@ class PortfolioResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Content';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'Portfolio';
 

@@ -20,6 +20,8 @@ class KategoriResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Shop';
 
+    protected static ?int $navigationSort = 3;
+
     protected static ?string $modelLabel = 'Categories';
 
     protected static ?string $pluralModelLabel = 'Categories';
