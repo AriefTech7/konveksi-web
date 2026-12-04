@@ -14,8 +14,8 @@ class KategoriForm
     {
         return $schema
             ->components([
-                Section::make('Informasi Kategori')
-                    ->description('Masukkan detail kategori produk konveksi.')
+                Section::make('Detail Kategori')
+                    ->description('Berikan nama dan deskripsi kategori produk.')
                     ->schema([
                         TextInput::make('nama_kategori')
                             ->label('Nama Kategori')
@@ -27,16 +27,20 @@ class KategoriForm
                             ->required()
                             ->rows(4)
                             ->columnSpanFull(),
-
+                    ])
+                    ->columnSpanFull(),
+                Section::make('Gambar Kategori')
+                    ->description('Unggah gambar yang mewakili kategori ini.')
+                    ->schema([
                         FileUpload::make('gambar_kategori')
                             ->label('Gambar Kategori')
                             ->image()
                             ->disk('public')
                             ->directory('kategori')
                             ->visibility('public')
-                            ->required(),
+                            ->required()
+                            ->columnSpanFull(),
                     ])
-                    ->columns(2)
                     ->columnSpanFull(),
             ]);
     }

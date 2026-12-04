@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Katalogs;
 
-use App\Filament\Resources\Katalogs\Pages\CreateKatalog;
-use App\Filament\Resources\Katalogs\Pages\EditKatalog;
 use App\Filament\Resources\Katalogs\Pages\ListKatalogs;
 use App\Filament\Resources\Katalogs\Schemas\KatalogForm;
 use App\Filament\Resources\Katalogs\Tables\KatalogsTable;
@@ -11,21 +9,25 @@ use App\Models\katalog as Katalog;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class KatalogResource extends Resource
 {
     protected static ?string $model = Katalog::class;
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-folder';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
 
-    protected static ?string $modelLabel = 'Katalog';
+    protected static string|UnitEnum|null $navigationGroup = 'Shop';
 
-    protected static ?string $pluralModelLabel = 'Katalog';
+    protected static ?int $navigationSort = 2;
 
-    protected static ?string $navigationLabel = 'Katalog';
+    protected static ?string $modelLabel = 'Products';
 
-    protected static ?string $recordTitleAttribute = 'katalog';
+    protected static ?string $pluralModelLabel = 'Products';
+
+    protected static ?string $navigationLabel = 'Products';
 
     public static function form(Schema $schema): Schema
     {
@@ -48,8 +50,7 @@ class KatalogResource extends Resource
     {
         return [
             'index' => ListKatalogs::route('/'),
-            'create' => CreateKatalog::route('/create'),
-            'edit' => EditKatalog::route('/{record}/edit'),
+
         ];
     }
 }

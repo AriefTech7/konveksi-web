@@ -24,9 +24,6 @@ class CustomersTable
                 TextColumn::make('alamat')
                     ->label('Alamat')
                     ->searchable(),
-                TextColumn::make('kota')
-                    ->label('Kota')
-                    ->searchable(),
             ])
             ->filters([
                 //

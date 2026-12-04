@@ -2,6 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Settings;
+use App\Filament\Widgets\OrderOverview;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,8 +13,6 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,25 +28,37 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->favicon(asset('images/favicon-v5.svg'))
+            ->brandName('Dashboard Konveksi Cosmos')
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Sky,     // Warna tombol utama & menu aktif
+                'danger' => Color::Rose,    // Warna tombol hapus & error
+                'success' => Color::Emerald, // Warna notifikasi berhasil
+                'warning' => Color::Amber,
+                'info' => Color::Blue,
             ])
+            ->globalSearch(false)
             ->navigationGroups([
-                'Products & Materials',
-                'Relations & Content',
+                'Shop',
+                'Content',
             ])
+            ->font('Poppins')
             ->collapsibleNavigationGroups(false)
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->userMenuItems([
+                Action::make('Settings')
+                    ->url(fn (): string => Settings::getUrl())
+                    ->icon('heroicon-o-cog-6-tooth'),
+            ])
             ->pages([
                 Dashboard::class,
             ])
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                OrderOverview::class,
             ])
             ->middleware([
                 EncryptCookies::class,

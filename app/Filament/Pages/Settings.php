@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Models\whatsapp_settings as WhatsappSetting;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -14,24 +13,25 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Schemas\Schema;
+use Illuminate\Validation\ValidationException;
 
-class WhatsappSettings extends Page implements HasSchemas
+class Settings extends Page implements HasSchemas
 {
     use InteractsWithSchemas;
 
-    protected static BackedEnum|string|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
+    protected string $view = 'filament.pages.settings';
 
-    protected static ?string $navigationLabel = 'Whatsapp Settings';
+    protected static bool $shouldRegisterNavigation = false;
 
-    protected static ?string $title = 'Whatsapp Settings';
+    protected static ?string $navigationLabel = 'Settings';
 
-    protected string $view = 'filament.pages.whatsapp-settings';
+    protected static ?string $title = 'Settings';
 
     public ?array $data = [];
 
     public function mount(): void
     {
-        $setting = WhatsappSetting::query()->find(1);
+        $setting = WhatsappSetting::current();
 
         $this->form->fill([
             'display_name' => $setting?->display_name ?? '',
@@ -45,7 +45,7 @@ class WhatsappSettings extends Page implements HasSchemas
     {
         return $schema
             ->components([
-                Section::make('Informasi Whatsapp Integration')
+                Section::make('WhatsApp Settings')
                     ->schema([
                         TextInput::make('display_name')
                             ->label('Nama Whatsapp')
@@ -84,21 +84,20 @@ class WhatsappSettings extends Page implements HasSchemas
     public function save(): void
     {
         $data = $this->form->getState();
-        $phoneNumber = (string) preg_replace('/\D+/', '', $data['phone_number']);
+        $phoneNumber = WhatsappSetting::normalizePhoneNumber($data['phone_number']);
 
-        if (str_starts_with($phoneNumber, '0')) {
-            $phoneNumber = '62'.substr($phoneNumber, 1);
+        if (! WhatsappSetting::isValidPhoneNumber($phoneNumber)) {
+            throw ValidationException::withMessages([
+                'data.phone_number' => 'Nomor WhatsApp harus berupa nomor Indonesia yang valid.',
+            ]);
         }
 
-        WhatsappSetting::query()->updateOrCreate(
-            ['whatsapp_id' => 1],
-            [
-                'display_name' => $data['display_name'],
-                'phone_number' => $phoneNumber,
-                'default_message' => $data['default_message'] ?? null,
-                'is_active' => $data['is_active'] ?? true,
-            ],
-        );
+        WhatsappSetting::updateCurrent([
+            'display_name' => $data['display_name'],
+            'phone_number' => $phoneNumber,
+            'default_message' => $data['default_message'] ?? null,
+            'is_active' => $data['is_active'] ?? true,
+        ]);
 
         Notification::make()
             ->title('Pengaturan berhasil disimpan')

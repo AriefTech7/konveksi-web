@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Katalogs\Pages;
 
 use App\Filament\Resources\Katalogs\KatalogResource;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 
@@ -14,7 +15,22 @@ class ListKatalogs extends ListRecords
     {
         return [
             CreateAction::make()
-                ->label('Buat Katalog'),
+                ->label('Buat Katalog')
+                ->modalHeading(false)
+                ->modal()
+                ->modalSubmitAction(
+
+                    fn (Action $action) => $action
+                        ->label('Buat Katalog')
+                        ->icon('heroicon-o-check')
+                        ->color('success')
+                )
+                ->modalCancelAction(
+                    fn (Action $action) => $action
+                        ->label('Batal')
+                        ->color('danger')
+                )
+                ->createAnother(false),
         ];
     }
 }

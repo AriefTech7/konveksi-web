@@ -19,17 +19,17 @@ class PortfolioResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Relations & Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Content';
 
-    protected static ?int $navigationSort = 10;
-
-    protected static ?string $recordTitleAttribute = 'nama_portofolio';
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'Portfolio';
 
-    protected static ?string $pluralModelLabel = 'Portfolios';
+    protected static ?string $title = 'Portofolio';
 
-    protected static ?string $navigationLabel = 'Portfolio';
+    protected static ?string $pluralModelLabel = 'Portofolio';
+
+    protected static ?string $navigationLabel = 'Portofolio';
 
     public static function form(Schema $schema): Schema
     {

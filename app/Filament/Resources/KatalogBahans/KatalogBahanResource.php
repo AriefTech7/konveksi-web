@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\KatalogBahans;
 
-use App\Filament\Resources\KatalogBahans\Pages\CreateKatalogBahan;
-use App\Filament\Resources\KatalogBahans\Pages\EditKatalogBahan;
 use App\Filament\Resources\KatalogBahans\Pages\ListKatalogBahans;
 use App\Filament\Resources\KatalogBahans\Schemas\KatalogBahanForm;
 use App\Filament\Resources\KatalogBahans\Tables\KatalogBahansTable;
@@ -13,20 +11,23 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class KatalogBahanResource extends Resource
 {
     protected static ?string $model = KatalogBahan::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
-    protected static ?string $modelLabel = 'Katalog Bahan';
+    protected static string|UnitEnum|null $navigationGroup = 'Shop';
 
-    protected static ?string $pluralModelLabel = 'Katalog Bahan';
+    protected static ?int $navigationSort = 4;
 
-    protected static ?string $navigationLabel = 'Katalog Bahan';
+    protected static ?string $modelLabel = 'Materials';
 
-    protected static ?string $recordTitleAttribute = 'katalog Bahan';
+    protected static ?string $pluralModelLabel = 'Materials';
+
+    protected static ?string $navigationLabel = 'Materials';
 
     public static function form(Schema $schema): Schema
     {

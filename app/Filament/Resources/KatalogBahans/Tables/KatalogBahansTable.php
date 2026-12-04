@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Resources\KatalogBahans\Tables;
 
 use Filament\Actions\BulkActionGroup;
@@ -7,6 +8,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class KatalogBahansTable
@@ -31,10 +33,28 @@ class KatalogBahansTable
                     ->visibility('public'),
                 TextColumn::make('status_ketersediaan')
                     ->label('Status Ketersediaan')
-                    ->searchable(),
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'perlu_konfirmasi' => 'Perlu Konfirmasi',
+                        'tersedia' => 'Tersedia',
+                        'tidak_tersedia' => 'Tidak Tersedia',
+                        default => $state,
+                    })
+                    ->color(fn (string $state): string => match ($state) {
+                        'perlu_konfirmasi' => 'warning',
+                        'tersedia' => 'success',
+                        'tidak_tersedia' => 'danger',
+                        default => 'gray',
+                    }),
             ])
             ->filters([
-                //
+                SelectFilter::make('status_ketersediaan')
+                    ->label('Status Ketersediaan')
+                    ->options([
+                        'perlu_konfirmasi' => 'Perlu Konfirmasi',
+                        'tersedia' => 'Tersedia',
+                        'tidak_tersedia' => 'Tidak Tersedia',
+                    ]),
             ])
             ->recordActions([
                 EditAction::make()

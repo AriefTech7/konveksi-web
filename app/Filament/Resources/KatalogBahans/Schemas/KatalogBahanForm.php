@@ -15,8 +15,8 @@ class KatalogBahanForm
     {
         return $schema
             ->components([
-                Section::make('Informasi Katalog Bahan')
-                    ->description('Masukkan detail katalog bahan konveksi.')
+                Section::make('Informasi Bahan')
+                    ->description('Isi nama, kualitas, dan penjelasan bahan.')
                     ->schema([
                         TextInput::make('nama_bahan')
                             ->label('Nama Bahan')
@@ -28,12 +28,12 @@ class KatalogBahanForm
                             ->rows(5)
                             ->columnSpanFull()
                             ->required(),
-                        FileUpload::make('gambar_bahan')
-                            ->label('Gambar Bahan')
-                            ->image()
-                            ->required()
-                            ->disk('public')
-                            ->directory('katalog_bahan'),
+                    ])
+                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Ketersediaan Bahan')
+                    ->description('Perbarui status stok agar informasi bahan tetap jelas.')
+                    ->schema([
                         Select::make('status_ketersediaan')
                             ->label('Status Ketersediaan')
                             ->options([
@@ -42,7 +42,18 @@ class KatalogBahanForm
                                 'perlu_konfirmasi' => 'Perlu Konfirmasi',
                             ]),
                     ])
-                    ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Gambar Bahan')
+                    ->description('Unggah foto yang mewakili bahan ini.')
+                    ->schema([
+                        FileUpload::make('gambar_bahan')
+                            ->label('Gambar Bahan')
+                            ->image()
+                            ->required()
+                            ->disk('public')
+                            ->directory('katalog_bahan')
+                            ->columnSpanFull(),
+                    ])
                     ->columnSpanFull(),
             ]);
     }

@@ -13,6 +13,7 @@ class CustomerForm
         return $schema
             ->components([
                 Section::make('Informasi Pelanggan')
+                    ->description('Masukkan identitas dan nomor yang dapat dihubungi.')
                     ->schema([
                         TextInput::make('nama_customer')
                             ->label('Nama Pelanggan')
@@ -21,12 +22,15 @@ class CustomerForm
                             ->label('Nomor WhatsApp')
                             ->numeric()
                             ->required(),
-                        TextInput::make('alamat')
-                            ->label('Alamat Pelanggan'),
-                        TextInput::make('kota')
-                            ->label('Asal Kota Pelanggan'),
                     ])
                     ->columns(2)
+                    ->columnSpanFull(),
+                Section::make('Alamat Pelanggan')
+                    ->description('Lengkapi alamat pelanggan jika tersedia.')
+                    ->schema([
+                        TextInput::make('alamat')
+                            ->label('Alamat Pelanggan'),
+                    ])
                     ->columnSpanFull(),
             ]);
     }

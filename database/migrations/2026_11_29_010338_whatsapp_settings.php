@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('whatsapp_settings', function (Blueprint $table) {
             $table->id('whatsapp_id');
 
-            $table->string('phone_number', 20);
+            $table->string('phone_number', 25);
             $table->string('display_name');
             $table->text('default_message')->nullable();
             $table->boolean('is_active')->default(true);

@@ -19,11 +19,9 @@ class CustomerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Relations & Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Content';
 
-    protected static ?int $navigationSort = 20;
-
-    protected static ?string $recordTitleAttribute = 'nama_customer';
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'Customer';
 

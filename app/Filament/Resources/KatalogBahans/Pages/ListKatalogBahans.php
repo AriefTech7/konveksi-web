@@ -1,10 +1,12 @@
 <?php
+
 namespace App\Filament\Resources\KatalogBahans\Pages;
 
 use App\Filament\Resources\KatalogBahans\KatalogBahanResource;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Actions\Action;
+
 class ListKatalogBahans extends ListRecords
 {
     protected static string $resource = KatalogBahanResource::class;
@@ -14,7 +16,7 @@ class ListKatalogBahans extends ListRecords
         return [
             CreateAction::make()
                 ->label('Buat Katalog Bahan')
-                ->modalHeading('Tambah Katalog Bahan Baru')
+                ->modalHeading(false)
                 ->modal()
                 ->modalSubmitAction(
 
