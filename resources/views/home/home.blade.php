@@ -76,13 +76,27 @@
             </div>
         </div>
     </section>
-    <section id="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title">Pertanyaan yang Sering Diajukan</h2>
-        @foreach ($faqs as $faq)
-            <details>
-                <summary>{{ $faq->pertanyaan }}</summary>
-                <div>{!! str($faq->jawaban)->sanitizeHtml() !!}</div>
-            </details>
-        @endforeach
+    <section class="faq-section" id="faq">
+        <div class="faq-container">
+            <div class="faq-header">
+                <span class="faq-eyebrow">FAQ &bull; PERTANYAAN UMUM</span>
+                <h2 class="faq-title">Hal yang Sering Ditanyakan</h2>
+            </div>
+            <div class="faq-list">
+                @foreach ($faqs as $faq)
+                <details class="faq-item" open>
+                    <summary class="faq-question">
+                        <span>{{ $faq->pertanyaan }}</span>
+                        <i class="fas fa-chevron-down faq-icon"></i>
+                    </summary>
+                    <div class="faq-answer">
+                        <p>
+                            {!! str($faq->jawaban)->sanitizeHtml() !!}
+                        </p>
+                    </div>
+                </details>
+                @endforeach
+            </div>
+        </div>
     </section>
 @endsection
