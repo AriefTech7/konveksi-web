@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\RequestPesanans\Pages\EditRequestPesanan;
 use App\Filament\Resources\RequestPesanans\Pages\ListRequestPesanans;
 use App\Filament\Resources\RequestPesanans\RequestPesananResource;
@@ -7,8 +8,10 @@ use App\Filament\Widgets\OrderOverview;
 use App\Models\customer;
 use App\Models\katalog;
 use App\Models\kategori_produk;
+use App\Models\Order;
 use App\Models\RequestPesanan;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -141,11 +144,42 @@ it('requires login and an existing private design file to download', function ()
     $this->get(route('orders.design.download', $order))->assertNotFound();
 });
 
+it('allows authenticated staff to view and download a design from an order', function () {
+    Storage::fake('local');
+    $user = User::factory()->create();
+    $request = RequestPesanan::factory()
+        ->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
+        ->create(['file_desain' => 'desain-pesanan/order-design.pdf']);
+    $order = Order::query()->create([
+        'request_id' => $request->getKey(),
+        'nomor_order' => 'ORD-TEST-000001',
+        'status' => 'draft',
+        'katalog_id' => $this->katalog->getKey(),
+        'jumlah_pesanan' => 10,
+        'file_desain' => $request->file_desain,
+        'created_by' => $user->getKey(),
+    ]);
+    Storage::disk('local')->put($order->file_desain, "%PDF-1.4\npdf content");
+
+    $this->get(route('orders.design.view', $order))
+        ->assertRedirect(route('filament.admin.auth.login'));
+
+    $this->actingAs($user)
+        ->get(route('orders.design.view', $order))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+
+    $this->get(route('orders.design.download-order', $order))
+        ->assertOk()
+        ->assertDownload('order-design.pdf');
+});
+
 it('accepts a valid public request with a private design upload', function () {
     Storage::fake('local');
     $this->postJson(route('order-requests.store'), [
         'nama_customer' => 'Pelanggan Baru',
         'nomor_whatsapp' => '+6281234567890',
+        'kota' => 'Pekanbaru',
         'katalog_id' => $this->katalog->getKey(),
         'jumlah_pesanan' => 20,
         'file_desain' => UploadedFile::fake()->create('design.pdf', 100, 'application/pdf'),
@@ -159,7 +193,8 @@ it('accepts a valid public request with a private design upload', function () {
     expect($order->status)->toBe('baru')
         ->and($order->catatan_admin)->toBeNull()
         ->and($order->customer->nama_customer)->toBe('Pelanggan Baru')
-        ->and($order->customer->nomor_whatsapp)->toBe('6281234567890');
+        ->and($order->customer->nomor_whatsapp)->toBe('6281234567890')
+        ->and($order->customer->kota)->toBeNull();
 });
 
 it('rejects invalid public requests without creating customers or orders', function () {
@@ -222,6 +257,63 @@ it('rate limits repeated public requests', function () {
 
     $this->postJson(route('order-requests.store'), $payload)->assertTooManyRequests();
     expect(RequestPesanan::count())->toBe(5);
+});
+
+it('converts a request into one editable draft order without changing the original request', function () {
+    $this->actingAs(User::factory()->create());
+    $request = RequestPesanan::factory()
+        ->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
+        ->create([
+            'jumlah_pesanan' => 25,
+            'ukuran_detail' => 'M: 10, L: 15',
+            'teknik_custom' => 'Sablon',
+            'deskripsi_kebutuhan' => 'Logo depan',
+        ]);
+
+    Livewire::test(ListRequestPesanans::class)
+        ->callAction(TestAction::make('convertToOrder')->table($request));
+
+    $order = Order::query()->sole();
+    expect($order->request_id)->toBe($request->getKey())
+        ->and($order->status)->toBe('draft')
+        ->and($order->created_by)->toBe(auth()->id())
+        ->and($order->nomor_order)->toStartWith('ORD-'.now()->format('Y').'-')
+        ->and($order->jumlah_pesanan)->toBe(25)
+        ->and($request->fresh()->status)->toBe('dikonversi')
+        ->and($order->requestPesanan->deskripsi_kebutuhan)->toBe('Logo depan');
+
+    Livewire::test(EditOrder::class, ['record' => $order->getKey()])
+        ->fillForm(['jumlah_pesanan' => 30, 'total_harga' => 1500000])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($request->fresh()->jumlah_pesanan)->toBe(25)
+        ->and($order->fresh()->jumlah_pesanan)->toBe(30)
+        ->and($order->fresh()->total_harga)->toBe(1500000);
+});
+
+it('prevents a request from being converted twice and keeps drafts out of production counts', function () {
+    $this->actingAs(User::factory()->create());
+    $request = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
+
+    Livewire::test(ListRequestPesanans::class)
+        ->callAction(TestAction::make('convertToOrder')->table($request));
+
+    Livewire::test(ListRequestPesanans::class)
+        ->assertTableActionHidden('convertToOrder', $request);
+
+    expect(Order::query()->count())->toBe(1)
+        ->and(Order::query()->where('status', 'produksi')->count())->toBe(0);
+
+    $order = Order::query()->firstOrFail();
+    $order->update(['total_harga' => 100000]);
+
+    Livewire::test(EditOrder::class, ['record' => $order->getKey()])
+        ->callAction('confirmOrder')
+        ->assertHasNoActionErrors();
+
+    expect($order->fresh()->status)->toBe('menunggu_pembayaran')
+        ->and(Order::query()->whereIn('status', ['produksi', 'menunggu_pembayaran'])->count())->toBe(1);
 });
 
 it('does not expose order administration to anonymous visitors', function () {

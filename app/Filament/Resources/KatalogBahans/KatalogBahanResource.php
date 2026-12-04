@@ -19,15 +19,15 @@ class KatalogBahanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSwatch;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Shop';
+    protected static string|UnitEnum|null $navigationGroup = 'Operasional';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 5;
 
-    protected static ?string $modelLabel = 'Materials';
+    protected static ?string $modelLabel = 'Bahan Baku';
 
-    protected static ?string $pluralModelLabel = 'Materials';
+    protected static ?string $pluralModelLabel = 'Bahan Baku';
 
-    protected static ?string $navigationLabel = 'Materials';
+    protected static ?string $navigationLabel = 'Bahan Baku';
 
     public static function form(Schema $schema): Schema
     {

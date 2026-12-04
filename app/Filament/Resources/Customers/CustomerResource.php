@@ -19,15 +19,15 @@ class CustomerResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Konten';
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Customer';
+    protected static ?string $modelLabel = 'Pelanggan';
 
-    protected static ?string $pluralModelLabel = 'Customers';
+    protected static ?string $pluralModelLabel = 'Pelanggan';
 
-    protected static ?string $navigationLabel = 'Customers';
+    protected static ?string $navigationLabel = 'Pelanggan';
 
     public static function form(Schema $schema): Schema
     {

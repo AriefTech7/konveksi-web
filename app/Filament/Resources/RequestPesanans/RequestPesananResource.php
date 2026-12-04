@@ -21,13 +21,13 @@ class RequestPesananResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Shop';
+    protected static string|UnitEnum|null $navigationGroup = 'Operasional';
 
     protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'Request Order';
 
-    protected static ?string $pluralModelLabel = 'Request Orders';
+    protected static ?string $pluralModelLabel = 'Permintaan Pesanan';
 
     protected static ?string $recordTitleAttribute = 'request_id';
 

@@ -19,11 +19,11 @@ class PortfolioResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Content';
+    protected static string|UnitEnum|null $navigationGroup = 'Konten';
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $modelLabel = 'Portfolio';
+    protected static ?string $modelLabel = 'Portofolio';
 
     protected static ?string $title = 'Portofolio';
 

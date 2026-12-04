@@ -2,14 +2,15 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Dashboard;
+use App\Filament\Pages\FinanceDashboard;
 use App\Filament\Pages\Settings;
-use App\Filament\Widgets\OrderOverview;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
+use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -28,8 +29,9 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+            ->viteTheme('resources/css/filament/admin/theme.css')
             ->favicon(asset('images/favicon-v5.svg'))
-            ->brandName('Dashboard Konveksi Cosmos')
+            ->brandName('Konveksi Cosmos')
             ->login()
             ->colors([
                 'primary' => Color::Sky,     // Warna tombol utama & menu aktif
@@ -40,11 +42,12 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->globalSearch(false)
             ->navigationGroups([
-                'Shop',
-                'Content',
+                NavigationGroup::make()->label('Operasional')->icon('heroicon-o-clipboard-document-list'),
+                NavigationGroup::make()->label('Keuangan')->icon('heroicon-o-banknotes'),
+                NavigationGroup::make()->label('Konten')->icon('heroicon-o-photo'),
             ])
             ->font('Poppins')
-            ->collapsibleNavigationGroups(false)
+            ->collapsibleNavigationGroups()
             ->sidebarCollapsibleOnDesktop()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -56,9 +59,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->pages([
                 Dashboard::class,
-            ])
-            ->widgets([
-                OrderOverview::class,
+                FinanceDashboard::class,
             ])
             ->middleware([
                 EncryptCookies::class,
