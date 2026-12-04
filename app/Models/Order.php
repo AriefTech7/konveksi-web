@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Order extends Model
+{
+    public const STATUSES = [
+        'draft' => 'Draft',
+        'menunggu_pembayaran' => 'Menunggu Pembayaran',
+        'produksi' => 'Produksi',
+        'selesai' => 'Selesai',
+        'dibatalkan' => 'Dibatalkan',
+    ];
+
+    protected $primaryKey = 'order_id';
+
+    protected $fillable = [
+        'request_id',
+        'nomor_order',
+        'status',
+        'total_harga',
+        'deadline_produksi',
+        'katalog_id',
+        'bahan_id',
+        'jumlah_pesanan',
+        'ukuran_detail',
+        'teknik_custom',
+        'deskripsi_kebutuhan',
+        'file_desain',
+        'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'deadline_produksi' => 'date',
+            'total_harga' => 'integer',
+            'jumlah_pesanan' => 'integer',
+        ];
+    }
+
+    public function requestPesanan(): BelongsTo
+    {
+        return $this->belongsTo(RequestPesanan::class, 'request_id', 'request_id');
+    }
+
+    public function katalog(): BelongsTo
+    {
+        return $this->belongsTo(katalog::class, 'katalog_id', 'katalog_id');
+    }
+
+    public function bahan(): BelongsTo
+    {
+        return $this->belongsTo(katalog_bahan::class, 'bahan_id', 'bahan_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(TransaksiKeuangan::class, 'order_id', 'order_id');
+    }
+}
