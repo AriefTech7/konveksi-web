@@ -26,14 +26,11 @@ class CustomerForm
                     ->columns(2)
                     ->columnSpanFull(),
                 Section::make('Alamat Pelanggan')
-                    ->description('Lengkapi lokasi pelanggan jika tersedia.')
+                    ->description('Lengkapi alamat pelanggan jika tersedia.')
                     ->schema([
                         TextInput::make('alamat')
                             ->label('Alamat Pelanggan'),
-                        TextInput::make('kota')
-                            ->label('Asal Kota Pelanggan'),
                     ])
-                    ->columns(2)
                     ->columnSpanFull(),
             ]);
     }
