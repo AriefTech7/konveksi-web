@@ -63,6 +63,15 @@
     border: 0;
 }
 
+.fi-sidebar-nav {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.fi-sidebar-nav::-webkit-scrollbar {
+    display: none;
+}
+
 .fi-sidebar .fi-sidebar-footer {
     border: 0;
 }
@@ -84,12 +93,6 @@
     background: url('/images/favicon-v5.svg') center / contain no-repeat;
     content: '';
 }
-
-/* .fi-topbar {
-    border-bottom: 1px solid var(--cosmos-border);
-    background: color-mix(in srgb, var(--cosmos-surface) 92%, transparent);
-    backdrop-filter: blur(14px);
-} */
 
 .fi-main {
     gap: 1.5rem;
@@ -263,6 +266,17 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+}
+
+html, body, .fi-sidebar-nav {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.fi-sidebar-nav::-webkit-scrollbar {
+    display: none;
 }
 
 @media (min-width: 768px) {
