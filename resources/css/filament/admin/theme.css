@@ -5,22 +5,39 @@
 
 :root {
     color-scheme: light;
-    --cosmos-canvas: #f4f7fb;
+    --cosmos-canvas: #fafafa;
     --cosmos-surface: #ffffff;
-    --cosmos-border: #e5eaf1;
-    --cosmos-muted: #64748b;
-    --cosmos-ink: #172033;
-    --cosmos-accent: #0284c7;
+    --cosmos-border: #e4e4e7;
+    --cosmos-muted: #52525b;
+    --cosmos-ink: #09090b;
+    --cosmos-action: #155dfc;
+    --cosmos-accent: #fb8005;
+    --cosmos-success: #166534;
+    --cosmos-warning: #92400e;
+    --cosmos-danger: #b91c1c;
+    --cosmos-space-1: 0.25rem;
+    --cosmos-space-2: 0.5rem;
+    --cosmos-space-3: 0.75rem;
+    --cosmos-space-4: 1rem;
+    --cosmos-space-6: 1.5rem;
+    --cosmos-space-8: 2rem;
+    --cosmos-radius-control: 0.5rem;
+    --cosmos-radius-card: 0.75rem;
+    --cosmos-shadow-card: 0 2px 12px rgb(9 9 11 / 5%);
 }
 
 .dark {
     color-scheme: dark;
-    --cosmos-canvas: #0b1220;
-    --cosmos-surface: #111b2d;
-    --cosmos-border: #25334a;
-    --cosmos-muted: #94a3b8;
-    --cosmos-ink: #e2e8f0;
-    --cosmos-accent: #38bdf8;
+    --cosmos-canvas: #09090b;
+    --cosmos-surface: #18181b;
+    --cosmos-border: #3f3f46;
+    --cosmos-muted: #a1a1aa;
+    --cosmos-ink: #fafafa;
+    --cosmos-action: #60a5fa;
+    --cosmos-success: #86efac;
+    --cosmos-warning: #fbbf24;
+    --cosmos-danger: #fca5a5;
+    --cosmos-shadow-card: 0 2px 12px rgb(0 0 0 / 18%);
 }
 
 .fi-body {
@@ -29,20 +46,50 @@
 }
 
 .fi-sidebar {
-    border-inline-end: 1px solid var(--cosmos-border);
     background: var(--cosmos-surface);
+}
+
+#fi-main-sidebar.fi-sidebar-open {
+    width: var(--sidebar-width);
+    flex: 0 0 var(--sidebar-width);
+}
+
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-first,
+.fi-sidebar .fi-sidebar-item-grouped-border-part-not-last {
+    display: none;
+}
+
+.fi-sidebar .fi-sidebar-header-controls::after {
+    border: 0;
+}
+
+.fi-sidebar .fi-sidebar-footer {
+    border: 0;
 }
 
 .fi-sidebar-header {
     min-height: 4.5rem;
-    border-bottom: 1px solid var(--cosmos-border);
 }
 
-.fi-topbar {
+.fi-sidebar-header-logo-ctn {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.fi-sidebar-header-logo-ctn::before {
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: none;
+    background: url('/images/favicon-v5.svg') center / contain no-repeat;
+    content: '';
+}
+
+/* .fi-topbar {
     border-bottom: 1px solid var(--cosmos-border);
     background: color-mix(in srgb, var(--cosmos-surface) 92%, transparent);
     backdrop-filter: blur(14px);
-}
+} */
 
 .fi-main {
     gap: 1.5rem;
@@ -64,9 +111,9 @@
 .fi-wi-chart,
 .fi-wi-chart-ctn {
     border: 1px solid var(--cosmos-border);
-    border-radius: 1rem;
+    border-radius: var(--cosmos-radius-card);
     background: var(--cosmos-surface);
-    box-shadow: 0 8px 24px rgb(15 23 42 / 4%);
+    box-shadow: var(--cosmos-shadow-card);
 }
 
 .fi-section-header {
@@ -82,7 +129,13 @@
 }
 
 .fi-ta-row:hover > .fi-ta-cell {
-    background: color-mix(in srgb, var(--cosmos-accent) 5%, var(--cosmos-surface));
+    background: color-mix(in srgb, var(--cosmos-action) 5%, var(--cosmos-surface));
+}
+
+.fi-ta-ctn {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 .fi-btn {
@@ -90,12 +143,111 @@
 }
 
 .fi-input-wrp:focus-within {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cosmos-accent) 18%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cosmos-action) 24%, transparent);
+}
+
+.fi-body :focus-visible {
+    outline: 2px solid var(--cosmos-action);
+    outline-offset: 2px;
+}
+
+.cosmos-attention-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cosmos-space-6);
+}
+
+.cosmos-attention-grid > section {
+    min-width: 0;
+}
+
+.cosmos-attention-heading,
+.cosmos-attention-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--cosmos-space-3);
+}
+
+.cosmos-attention-heading {
+    margin-bottom: var(--cosmos-space-3);
+}
+
+.cosmos-attention-heading h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.cosmos-attention-heading a {
+    color: var(--cosmos-action);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.cosmos-attention-item {
+    min-width: 0;
+    padding: var(--cosmos-space-3);
+    border: 1px solid var(--cosmos-border);
+    border-radius: var(--cosmos-radius-control);
+    margin-top: var(--cosmos-space-2);
+    transition: border-color 150ms, background-color 150ms;
+}
+
+.cosmos-attention-item:hover {
+    border-color: var(--cosmos-action);
+    background: color-mix(in srgb, var(--cosmos-action) 5%, var(--cosmos-surface));
+}
+
+.cosmos-attention-copy {
+    display: grid;
+    min-width: 0;
+    gap: var(--cosmos-space-1);
+}
+
+.cosmos-attention-copy strong,
+.cosmos-attention-copy small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cosmos-attention-copy small,
+.cosmos-attention-empty {
+    color: var(--cosmos-muted);
+    font-size: 0.8125rem;
+}
+
+.cosmos-attention-empty {
+    padding: var(--cosmos-space-4);
+    border: 1px dashed var(--cosmos-border);
+    border-radius: var(--cosmos-radius-control);
+}
+
+.cosmos-attention-status {
+    flex: none;
+    padding: var(--cosmos-space-1) var(--cosmos-space-2);
+    border-radius: var(--cosmos-radius-control);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.cosmos-attention-status-new {
+    background: color-mix(in srgb, var(--cosmos-action) 12%, var(--cosmos-surface));
+    color: var(--cosmos-action);
+}
+
+.cosmos-attention-status-warning {
+    background: color-mix(in srgb, var(--cosmos-warning) 12%, var(--cosmos-surface));
+    color: var(--cosmos-warning);
 }
 
 @media (max-width: 768px) {
     .fi-main {
         gap: 1rem;
+    }
+
+    .cosmos-attention-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .fi-section,
@@ -104,5 +256,22 @@
     .fi-wi-chart,
     .fi-wi-chart-ctn {
         border-radius: 0.8rem;
+    }
+}
+.fi-wi-stats-overview .fi-section.fi-section-not-contained {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+@media (min-width: 768px) {
+    .fi-dashboard-overview .fi-wi-stats-overview,
+    .fi-dashboard-overview .fi-wi-stats-overview > .fi-sc,
+    .fi-dashboard-overview .fi-wi-stats-overview .fi-sc-section,
+    .fi-dashboard-overview .fi-wi-stats-overview .fi-section,
+    .fi-dashboard-overview .fi-wi-stats-overview .fi-section-content-ctn,
+    .fi-dashboard-overview .fi-wi-stats-overview .fi-section-content {
+        height: 100%;
     }
 }
