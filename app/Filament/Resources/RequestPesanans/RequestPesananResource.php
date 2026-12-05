@@ -31,6 +31,13 @@ class RequestPesananResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'request_id';
 
+    public static function getNavigationBadge(): ?string
+    {
+        $newRequestsCount = RequestPesanan::query()->where('status', 'baru')->count();
+
+        return $newRequestsCount > 0 ? (string) $newRequestsCount : null;
+    }
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->with(['customer', 'katalog', 'bahan']);

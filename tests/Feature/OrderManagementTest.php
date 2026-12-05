@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\RequestPesanans\Pages\EditRequestPesanan;
 use App\Filament\Resources\RequestPesanans\Pages\ListRequestPesanans;
@@ -78,7 +79,7 @@ it('disables dashboard creation even for signed-in users', function () {
     $this->get('/admin/request-pesanans/create')->assertNotFound();
 });
 
-it('filters status and upcoming deadlines in the dashboard', function () {
+it('filters requests by status and deadline and badges only new requests in navigation', function () {
     $this->actingAs(User::factory()->create());
     $new = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
         ->create(['deadline_kebutuhan' => today()->addDays(2)]);
@@ -96,7 +97,104 @@ it('filters status and upcoming deadlines in the dashboard', function () {
         ->assertCanNotSeeTableRecords([$done]);
 
     expect(RequestPesanan::dueSoon()->count())->toBe(1);
-    Livewire::test(OrderOverview::class)->assertSee('Pesanan Baru')->assertSee('Deadline 7 Hari');
+    expect(RequestPesananResource::getNavigationBadge())->toBe('1');
+
+    $new->update(['status' => 'diperiksa']);
+
+    expect(RequestPesananResource::getNavigationBadge())->toBeNull();
+});
+
+it('links each order statistic to the matching order list', function () {
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test(OrderOverview::class)
+        ->assertSee('Total Order')
+        ->assertSee('Dalam Produksi')
+        ->assertSee('Deadline Produksi 7 Hari')
+        ->assertSeeHtml('href="'.e(OrderResource::getUrl('index')).'"')
+        ->assertSeeHtml('href="'.e(OrderResource::getUrl('index', [
+            'filters' => ['status' => ['value' => 'produksi']],
+        ])).'"')
+        ->assertSeeHtml('href="'.e(OrderResource::getUrl('index', [
+            'filters' => ['deadline_mendekat' => ['isActive' => true]],
+        ])).'"');
+});
+
+it('opens the production order list with its status filter applied', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $requests = RequestPesanan::factory()->count(2)
+        ->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
+    foreach (['produksi', 'selesai'] as $index => $status) {
+        Order::query()->create([
+            'request_id' => $requests[$index]->getKey(),
+            'nomor_order' => 'ORD-PRODUKSI-'.($index + 1),
+            'status' => $status,
+            'katalog_id' => $this->katalog->getKey(),
+            'jumlah_pesanan' => 10,
+            'created_by' => $user->getKey(),
+        ]);
+    }
+
+    $this->get(OrderResource::getUrl('index', [
+        'filters' => ['status' => ['value' => 'produksi']],
+    ]))->assertOk()->assertSee('ORD-PRODUKSI-1')->assertDontSee('ORD-PRODUKSI-2');
+});
+
+it('filters production deadlines consistently on the dashboard and order list', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $requests = RequestPesanan::factory()->count(3)
+        ->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
+    foreach ([
+        ['status' => 'produksi', 'deadline_produksi' => today()->addDays(2)],
+        ['status' => 'produksi', 'deadline_produksi' => today()->addDays(10)],
+        ['status' => 'selesai', 'deadline_produksi' => today()->addDays(2)],
+    ] as $index => $attributes) {
+        Order::query()->create([
+            'request_id' => $requests[$index]->getKey(),
+            'nomor_order' => 'ORD-DEADLINE-'.($index + 1),
+            'katalog_id' => $this->katalog->getKey(),
+            'jumlah_pesanan' => 10,
+            'created_by' => $user->getKey(),
+            ...$attributes,
+        ]);
+    }
+
+    expect(Order::dueSoon()->count())->toBe(1);
+    $this->get(OrderResource::getUrl('index', [
+        'filters' => ['deadline_mendekat' => ['isActive' => true]],
+    ]))->assertOk()->assertSee('ORD-DEADLINE-1')
+        ->assertDontSee('ORD-DEADLINE-2')
+        ->assertDontSee('ORD-DEADLINE-3');
+});
+
+it('opens the request list with the selected status filter applied', function (string $status) {
+    $this->actingAs(User::factory()->create());
+    $matchingCustomer = customer::create(['nama_customer' => 'Pesanan Cocok', 'nomor_whatsapp' => '6281111111111']);
+    $otherCustomer = customer::create(['nama_customer' => 'Pesanan Lain', 'nomor_whatsapp' => '6282222222222']);
+    RequestPesanan::factory()->forCustomerAndKatalog($matchingCustomer->getKey(), $this->katalog->getKey())
+        ->create(['status' => $status]);
+    RequestPesanan::factory()->forCustomerAndKatalog($otherCustomer->getKey(), $this->katalog->getKey())
+        ->create(['status' => $status === 'baru' ? 'diproses' : 'baru']);
+
+    $this->get(RequestPesananResource::getUrl('index', [
+        'filters' => ['status' => ['value' => $status]],
+    ]))->assertOk()->assertSee('Pesanan Cocok')->assertDontSee('Pesanan Lain');
+})->with(['baru', 'diproses']);
+
+it('opens the request list with the upcoming deadline filter applied', function () {
+    $this->actingAs(User::factory()->create());
+    $matchingCustomer = customer::create(['nama_customer' => 'Deadline Dekat', 'nomor_whatsapp' => '6283333333333']);
+    $otherCustomer = customer::create(['nama_customer' => 'Deadline Jauh', 'nomor_whatsapp' => '6284444444444']);
+    RequestPesanan::factory()->forCustomerAndKatalog($matchingCustomer->getKey(), $this->katalog->getKey())
+        ->create(['deadline_kebutuhan' => today()->addDays(2)]);
+    RequestPesanan::factory()->forCustomerAndKatalog($otherCustomer->getKey(), $this->katalog->getKey())
+        ->create(['deadline_kebutuhan' => today()->addDays(15)]);
+
+    $this->get(RequestPesananResource::getUrl('index', [
+        'filters' => ['deadline_mendekat' => ['isActive' => true]],
+    ]))->assertOk()->assertSee('Deadline Dekat')->assertDontSee('Deadline Jauh');
 });
 
 it('filters orders by their creation date', function () {

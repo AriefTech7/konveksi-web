@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Resources\KategoriKeuangans;
 
 use App\Filament\Resources\KategoriKeuangans\Pages\ListKategoriKeuangans;
@@ -20,7 +21,7 @@ class KategoriKeuanganResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Keuangan';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $navigationLabel = 'Kategori Keuangan';
 

@@ -21,7 +21,8 @@ class PortfoliosTable
                     ->label('Nama Portofolio')
                     ->searchable(),
                 TextColumn::make('deskripsi_portofolio')
-                    ->label('Deskripsi Portofolio'),
+                    ->label('Deskripsi Portofolio')
+                    ->limit(60),
                 TextColumn::make('kategori.nama_kategori')
                     ->label('Kategori Portofolio'),
                 ImageColumn::make('gambar_portofolio')

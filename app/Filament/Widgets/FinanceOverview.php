@@ -33,7 +33,7 @@ class FinanceOverview extends StatsOverviewWidget
         $income = (int) $totals->pemasukan;
         $expense = (int) $totals->pengeluaran;
         $url = TransaksiKeuanganResource::getUrl('index').'?'.http_build_query([
-            'tableFilters' => [
+            'filters' => [
                 'periode' => [
                     'dari' => $start->toDateString(),
                     'sampai' => $end->toDateString(),
