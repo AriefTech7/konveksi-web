@@ -4,7 +4,9 @@ use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\FinanceDashboard;
 use App\Filament\Resources\Orders\Pages\EditOrder;
 use App\Filament\Resources\TransaksiKeuangans\Pages\CreateTransaksiKeuangan;
+use App\Filament\Resources\TransaksiKeuangans\Pages\EditTransaksiKeuangan;
 use App\Filament\Resources\TransaksiKeuangans\Pages\ListTransaksiKeuangans;
+use App\Filament\Resources\TransaksiKeuangans\RelationManagers\AuditsRelationManager;
 use App\Filament\Resources\TransaksiKeuangans\TransaksiKeuanganResource;
 use App\Filament\Widgets\FinanceActivityOverview;
 use App\Filament\Widgets\FinanceCashflowChart;
@@ -194,6 +196,37 @@ it('audits transaction creation, edits, and soft deletion', function () {
         ->and(TransaksiKeuanganAudit::query()->where('transaksi_keuangan_id', $transaction->getKey())->where('aksi', 'diubah')->firstOrFail()->sebelum['nominal'])
         ->toBe(10000)
         ->and($transaction->trashed())->toBeTrue();
+});
+
+it('shows five recent audit entries and opens their full details on demand', function () {
+    ['admin' => $admin, 'expenseCategory' => $category] = makeFinanceContext();
+    $transaction = app(FinanceTransactionService::class)->create([
+        'jenis' => 'pengeluaran',
+        'kategori_keuangan_id' => $category->getKey(),
+        'nominal' => 10000,
+        'tanggal_transaksi' => '2026-12-04',
+        'deskripsi' => 'Catatan awal',
+    ], $admin);
+
+    foreach (range(1, 5) as $amount) {
+        $transaction->update(['nominal' => 10000 + $amount]);
+    }
+
+    $this->actingAs($admin);
+    $audits = $transaction->audits()->latest('id')->get();
+
+    Livewire::test(AuditsRelationManager::class, [
+        'ownerRecord' => $transaction,
+        'pageClass' => EditTransaksiKeuangan::class,
+    ])
+        ->assertOk()
+        ->assertCanSeeTableRecords($audits->take(5))
+        ->assertCanNotSeeTableRecords($audits->skip(5))
+        ->assertDontSee('Catatan awal')
+        ->mountTableAction('detail', $audits->first())
+        ->assertMountedActionModalSee('Sebelum')
+        ->assertMountedActionModalSee('Sesudah')
+        ->assertMountedActionModalSee('10004');
 });
 
 it('prevents changing an order agreement after recording a payment', function () {

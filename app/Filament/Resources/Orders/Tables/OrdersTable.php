@@ -16,12 +16,13 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('nomor_order')->label('Nomor Order')->searchable()->sortable(),
                 TextColumn::make('requestPesanan.customer.nama_customer')->label('Customer')->searchable(),
-                TextColumn::make('katalog.nama_katalog')->label('Produk'),
-                TextColumn::make('jumlah_pesanan')->label('Jumlah')->sortable(),
-                TextColumn::make('total_harga')->label('Total')->money('IDR')->sortable(),
+                TextColumn::make('katalog.nama_katalog')->label('Produk')->visibleFrom('md'),
+                TextColumn::make('jumlah_pesanan')->label('Jumlah')->sortable()->visibleFrom('md'),
+                TextColumn::make('total_harga')->label('Total')->money('IDR')->sortable()->visibleFrom('md'),
                 TextColumn::make('deadline_produksi')->label('Deadline')->date()->sortable(),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn (string $state): string => Order::STATUSES[$state] ?? $state)

@@ -1,4 +1,47 @@
 services:
+    init-konveksi-web:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            args:
+                UID: ${UID:-1000}
+                GID: ${GID:-1000}
+        container_name: init-konveksi-web
+        user: root
+        working_dir: /var/www/html
+        volumes:
+            - .:/var/www/html
+            - laravel_vendor_packages:/var/www/html/vendor
+            - laravel_storage:/var/www/html/storage
+            - laravel_bootstrap_cache:/var/www/html/bootstrap/cache
+            - laravel_node_modules:/var/www/html/node_modules
+            - ./storage:/var/www/legacy-storage:ro
+        command:
+            - sh
+            - -ec
+            - |
+                mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs storage/app/public bootstrap/cache
+                cp -an /var/www/legacy-storage/. storage/
+                chown -R appuser:appgroup vendor storage bootstrap/cache node_modules
+                if [ -e public/hot ]; then
+                    chown appuser:appgroup public/hot
+                fi
+                if [ -e public/fonts-manifest.dev.json ]; then
+                    chown appuser:appgroup public/fonts-manifest.dev.json
+                fi
+                if [ -d public/build ]; then
+                    chown -R appuser:appgroup public/build
+                fi
+                runuser -u appuser -- composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+                if [ ! -e public/storage ] && [ ! -L public/storage ]; then
+                    ln -s ../storage/app/public public/storage
+                fi
+        networks:
+            - laravel
+        depends_on:
+            db-konveksi-web:
+                condition: service_healthy
+
     app-konveksi-web:
         build:
             context: .
@@ -11,11 +54,16 @@ services:
         volumes:
             - .:/var/www/html
             - laravel_vendor_packages:/var/www/html/vendor
+            - laravel_storage:/var/www/html/storage
+            - laravel_bootstrap_cache:/var/www/html/bootstrap/cache
         networks:
             - laravel
         depends_on:
             db-konveksi-web:
                 condition: service_healthy
+            init-konveksi-web:
+                condition: service_completed_successfully
+
     nginx-konveksi-web:
         image: nginx:1.30-alpine3.24-slim
         container_name: nginx-konveksi-web
@@ -24,6 +72,7 @@ services:
         volumes:
             - .:/var/www/html
             - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+            - laravel_storage:/var/www/html/storage:ro
         networks:
             - laravel
         depends_on:
@@ -61,20 +110,30 @@ services:
     node-konveksi-web:
         image: node:22.23-alpine
         container_name: node-konveksi-web
+        user: "${UID:-1000}:${GID:-1000}"
         working_dir: /var/www/html
         ports:
             - "${VITE_PORT:-5173}:5173"
+        environment:
+            HOME: /tmp
+            NPM_CONFIG_CACHE: /tmp/npm-cache
         volumes:
             - .:/var/www/html
             - laravel_node_modules:/var/www/html/node_modules
         command:
-            [
-                "sh",
-                "-c",
-                "if [ ! -x node_modules/.bin/vite ]; then npm ci; fi && npm run dev -- --host 0.0.0.0",
-            ]
+            - sh
+            - -ec
+            - |
+                if [ ! -x node_modules/.bin/vite ] || [ ! -f node_modules/.package-lock.sha256 ] || ! sha256sum -c node_modules/.package-lock.sha256 >/dev/null 2>&1; then
+                    npm ci
+                    sha256sum package-lock.json > node_modules/.package-lock.sha256
+                fi
+                exec npm run dev -- --host 0.0.0.0
         networks:
             - laravel
+        depends_on:
+            init-konveksi-web:
+                condition: service_completed_successfully
 
 networks:
     laravel:
@@ -84,3 +143,5 @@ volumes:
     laravel_vendor_packages:
     laravel_node_modules:
     laravel_db_data:
+    laravel_storage:
+    laravel_bootstrap_cache:

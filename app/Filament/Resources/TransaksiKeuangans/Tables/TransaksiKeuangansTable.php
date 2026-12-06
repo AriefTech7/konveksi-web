@@ -10,7 +10,6 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -19,15 +18,16 @@ class TransaksiKeuangansTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('tanggal_transaksi')->label('Tanggal')->date()->sortable(),
                 TextColumn::make('jenis')->label('Jenis')->badge(),
-                TextColumn::make('kategori.nama')->label('Kategori'),
-                TextColumn::make('deskripsi')->label('Deskripsi')->limit(40),
-                TextColumn::make('order.nomor_order')->label('Order')->placeholder('—'),
+                TextColumn::make('kategori.nama')->label('Kategori')->visibleFrom('md'),
+                TextColumn::make('deskripsi')->label('Deskripsi')->limit(40)->visibleFrom('md'),
+                TextColumn::make('order.nomor_order')->label('Order')->placeholder('—')->visibleFrom('md'),
                 TextColumn::make('nominal')->label('Nominal')->money('IDR')->sortable(),
-                TextColumn::make('metode_pembayaran')->label('Metode')->placeholder('—'),
-                TextColumn::make('creator.name')->label('Dicatat oleh'),
+                TextColumn::make('metode_pembayaran')->label('Metode')->placeholder('—')->visibleFrom('md'),
+                TextColumn::make('creator.name')->label('Dicatat oleh')->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('jenis')->options(['pemasukan' => 'Pemasukan', 'pengeluaran' => 'Pengeluaran']),

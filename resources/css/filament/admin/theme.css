@@ -253,6 +253,14 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .cosmos-attention-copy strong,
+    .cosmos-attention-copy small {
+        overflow: visible;
+        overflow-wrap: anywhere;
+        text-overflow: clip;
+        white-space: normal;
+    }
+
     .fi-section,
     .fi-ta-ctn,
     .fi-wi-stats-overview-stat,

@@ -21,7 +21,7 @@ class TransaksiKeuanganResource extends Resource
 {
     protected static ?string $model = TransaksiKeuangan::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
     protected static ?int $navigationSort = 2;
 

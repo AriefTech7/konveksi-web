@@ -22,13 +22,14 @@ class RequestPesanansTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('customer.nama_customer')->label('Customer')->searchable(),
-                TextColumn::make('customer.nomor_whatsapp')->label('WhatsApp')->searchable(),
-                TextColumn::make('customer.alamat')->label('Alamat')->limit(40),
+                TextColumn::make('customer.nomor_whatsapp')->label('WhatsApp')->searchable()->visibleFrom('md'),
+                TextColumn::make('customer.alamat')->label('Alamat')->limit(40)->visibleFrom('md'),
                 TextColumn::make('katalog.nama_katalog')->label('Produk')->searchable(),
-                TextColumn::make('bahan.nama_bahan')->label('Bahan'),
-                TextColumn::make('jumlah_pesanan')->label('Jumlah')->sortable(),
+                TextColumn::make('bahan.nama_bahan')->label('Bahan')->visibleFrom('md'),
+                TextColumn::make('jumlah_pesanan')->label('Jumlah')->sortable()->visibleFrom('md'),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn (string $state): string => RequestPesanan::STATUSES[$state] ?? $state)
                     ->color(fn (string $state): string => match ($state) {
@@ -37,7 +38,7 @@ class RequestPesanansTable
                         'baru' => 'warning',
                         default => 'info',
                     }),
-                TextColumn::make('deadline_kebutuhan')->label('Deadline')->date()->sortable(),
+                TextColumn::make('deadline_kebutuhan')->label('Deadline')->date()->sortable()->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('status')->options(RequestPesanan::STATUSES),
