@@ -76,6 +76,56 @@
             </div>
         </div>
     </section>
+    <section class="portfolio-section" id="portofolio">
+        <div class="portfolio-container">
+            <div class="portfolio-header">
+                <div class="portfolio-header-left">
+                    <span class="portfolio-eyebrow">PORTFOLIO PRODUKSI</span>
+                    <h2 class="portfolio-title">Cek detail jahitan, bordir, dan sablon kami.</h2>
+                    <p class="portfolio-subtitle">
+                        Lihat hasil pengerjaan asli mulai dari pemilihan bahan hingga finishing sebelum kamu memutuskan pesan.
+                    </p>
+                </div>
+                <div class="portfolio-header-right">
+                    <a href="{{ url('/portofolio') }}" class="btn-portfolio-primary">
+                        <span>Buka Portofolio</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="portfolio-highlights">
+                    <div class="highlight-card">
+                        <div class="highlight-icon">
+                            <i class="fas fa-cut"></i>
+                        </div>
+                        <div class="highlight-body">
+                            <h3>Jahitan Rapi &amp; Presisi</h3>
+                            <p>Pola potongan akurat dengan standar kontrol kualitas ketat di setiap sambungan kain.</p>
+                        </div>
+                    </div>
+
+                    <div class="highlight-card">
+                        <div class="highlight-icon">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="highlight-body">
+                            <h3>Bordir Komputer Padat</h3>
+                            <p>Detail logo instansi maupun komunitas terjahit rapat, tajam, dan tidak mudah terurai.</p>
+                        </div>
+                    </div>
+
+                    <div class="highlight-card">
+                        <div class="highlight-icon">
+                            <i class="fas fa-paint-brush"></i>
+                        </div>
+                        <div class="highlight-body">
+                            <h3>Sablon Tajam &amp; Awet</h3>
+                            <p>Tersedia opsi Plastisol dan DTF dengan warna pekat yang menyatu kuat pada serat kain.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
     <section class="faq-section" id="faq">
         <div class="faq-container">
             <div class="faq-header">

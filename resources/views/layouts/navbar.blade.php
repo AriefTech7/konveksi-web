@@ -13,10 +13,10 @@
             <nav class="navbar-menu">
                 <ul class="nav-list">
                     <li class="nav-item">
-                        <a href="#" class="nav-link active">HOME</a>
+                        <a href="{{ url('/home') }}" class="nav-link {{ request()->is('home') || request()->is('/') ? 'active' : '' }}">HOME</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a href="#" class="nav-link">
+                        <a href="#katalog" class="nav-link">
                             PRODUK
                         </a>
                     </li>
@@ -24,18 +24,12 @@
                         <a href="#" class="nav-link">JENIS BAHAN</a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link">PORTOFOLIO</a>
+                        <a href="{{ url('/portofolio') }}" class="nav-link {{ request()->is('portofolio*') ? 'active' : '' }}">PORTOFOLIO</a>
                     </li>
                     <li class="nav-item dropdown">
                         <a href="#" class="nav-link">
                             INFO
                         </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">SHOP GAYATEX</a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">ARTIKEL</a>
                     </li>
                 </ul>
             </nav>
