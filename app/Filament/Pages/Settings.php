@@ -23,9 +23,7 @@ class Settings extends Page implements HasSchemas
 
     protected static bool $shouldRegisterNavigation = false;
 
-    protected static ?string $navigationLabel = 'Settings';
-
-    protected static ?string $title = 'Settings';
+    protected static ?string $title = 'Pengaturan';
 
     public ?array $data = [];
 
@@ -45,7 +43,7 @@ class Settings extends Page implements HasSchemas
     {
         return $schema
             ->components([
-                Section::make('WhatsApp Settings')
+                Section::make('Pengaturan WhatsApp')
                     ->schema([
                         TextInput::make('display_name')
                             ->label('Nama Whatsapp')

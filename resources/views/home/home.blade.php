@@ -84,7 +84,7 @@
             </div>
             <div class="faq-list">
                 @foreach ($faqs as $faq)
-                <details class="faq-item" open>
+                <details class="faq-item">
                     <summary class="faq-question">
                         <span>{{ $faq->pertanyaan }}</span>
                         <i class="fas fa-chevron-down faq-icon"></i>

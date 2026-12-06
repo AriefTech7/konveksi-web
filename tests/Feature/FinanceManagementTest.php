@@ -221,7 +221,7 @@ it('allows panel users without the finance admin flag to access finance pages', 
     $this->get(Dashboard::getUrl())
         ->assertOk()
         ->assertSee('Ringkasan Usaha')
-        ->assertSee('Pantau pesanan, arus kas, dan aktivitas usaha dalam satu tempat.')
+        ->assertSee('Permintaan Pesanan')
         ->assertDontSee('Pengelompokan Grafik');
     $this->get(FinanceDashboard::getUrl())
         ->assertOk()
@@ -266,6 +266,42 @@ it('shows filtered income, expense, net totals and the cashflow chart on the fin
 
     Livewire::test(FinanceCashflowChart::class)
         ->assertSee('Tren Pemasukan dan Pengeluaran');
+});
+
+it('links finance totals to transactions filtered by the selected period', function () {
+    ['admin' => $admin, 'incomeCategory' => $income] = makeFinanceContext();
+    $service = app(FinanceTransactionService::class);
+    $included = $service->create([
+        'jenis' => 'pemasukan',
+        'kategori_keuangan_id' => $income->getKey(),
+        'nominal' => 25000,
+        'tanggal_transaksi' => '2026-12-04',
+    ], $admin);
+    $excluded = $service->create([
+        'jenis' => 'pemasukan',
+        'kategori_keuangan_id' => $income->getKey(),
+        'nominal' => 5000,
+        'tanggal_transaksi' => '2026-11-30',
+    ], $admin);
+    $this->actingAs($admin);
+
+    $widget = Livewire::test(FinanceOverview::class, [
+        'pageFilters' => ['startDate' => '2026-12-01', 'endDate' => '2026-12-31'],
+    ]);
+
+    preg_match('/href="([^"]+)"/', $widget->html(), $matches);
+    $url = html_entity_decode($matches[1] ?? '');
+    parse_str(parse_url($url, PHP_URL_QUERY) ?: '', $query);
+
+    expect($url)->toStartWith(TransaksiKeuanganResource::getUrl('index').'?')
+        ->and($query['filters']['periode'] ?? null)->toBe([
+            'dari' => '2026-12-01',
+            'sampai' => '2026-12-31',
+        ]);
+
+    Livewire::withQueryParams($query)->test(ListTransaksiKeuangans::class)
+        ->assertCanSeeTableRecords([$included])
+        ->assertCanNotSeeTableRecords([$excluded]);
 });
 
 it('allows a panel user without the finance admin flag to record payments on eligible orders', function () {

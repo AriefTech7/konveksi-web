@@ -19,7 +19,7 @@ class KatalogsTable
                 TextColumn::make('nama_katalog')
                     ->label('Nama Katalog')
                     ->searchable(),
-                TextColumn::make('kategori_produk.nama_kategori')
+                TextColumn::make('kategori.nama_kategori')
                     ->label('Kategori Produk')
                     ->searchable(),
                 TextColumn::make('harga')
@@ -27,7 +27,8 @@ class KatalogsTable
                     ->searchable(),
                 TextColumn::make('deskripsi')
                     ->label('Deskripsi')
-                    ->searchable(),
+                    ->searchable()
+                    ->limit(50),
                 ImageColumn::make('gambar_katalog')
                     ->disk('public')
                     ->label('Gambar')

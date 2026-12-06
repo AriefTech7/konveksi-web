@@ -23,7 +23,7 @@ class FinanceActivityOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Transaksi Bulan Ini', $transactionCount)
-                ->description('Lihat ringkasan keuangan terperinci')
+                ->description('Lihat detail transaksi')
                 ->descriptionIcon('heroicon-m-arrow-top-right-on-square')
                 ->color('primary')
                 ->url(FinanceDashboard::getUrl()),

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\TransaksiKeuangans;
 
-use App\Filament\Resources\TransaksiKeuangans\Pages\CreateTransaksiKeuangan;
 use App\Filament\Resources\TransaksiKeuangans\Pages\EditTransaksiKeuangan;
 use App\Filament\Resources\TransaksiKeuangans\Pages\ListTransaksiKeuangans;
 use App\Filament\Resources\TransaksiKeuangans\RelationManagers\AuditsRelationManager;
@@ -24,7 +23,7 @@ class TransaksiKeuanganResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static string|UnitEnum|null $navigationGroup = 'Keuangan';
 

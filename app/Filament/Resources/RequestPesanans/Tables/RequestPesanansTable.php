@@ -30,7 +30,13 @@ class RequestPesanansTable
                 TextColumn::make('bahan.nama_bahan')->label('Bahan'),
                 TextColumn::make('jumlah_pesanan')->label('Jumlah')->sortable(),
                 TextColumn::make('status')->badge()
-                    ->formatStateUsing(fn (string $state): string => RequestPesanan::STATUSES[$state] ?? $state),
+                    ->formatStateUsing(fn (string $state): string => RequestPesanan::STATUSES[$state] ?? $state)
+                    ->color(fn (string $state): string => match ($state) {
+                        'selesai', 'dikonversi' => 'success',
+                        'dibatalkan' => 'danger',
+                        'baru' => 'warning',
+                        default => 'info',
+                    }),
                 TextColumn::make('deadline_kebutuhan')->label('Deadline')->date()->sortable(),
             ])
             ->filters([

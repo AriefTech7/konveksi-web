@@ -2,32 +2,41 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\RequestPesanan;
+use App\Filament\Resources\Orders\OrderResource;
+use App\Models\Order;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class OrderOverview extends StatsOverviewWidget
 {
     protected int|string|array $columnSpan = [
-        'md' => 2,
-        'xl' => 2,
+        'default' => 1,
+        'md' => 1,
+        'xl' => 3,
     ];
 
     protected function getStats(): array
     {
         return [
-            Stat::make('Pesanan Baru', RequestPesanan::query()->where('status', 'baru')->count())
-                ->description('Menunggu ditinjau')
-                ->descriptionIcon('heroicon-m-inbox-arrow-down')
-                ->color('info'),
-            Stat::make('Dalam Proses', RequestPesanan::query()->where('status', 'diproses')->count())
+            Stat::make('Total Order', Order::query()->count())
+                ->description('Order yang sudah dibuat')
+                ->descriptionIcon('heroicon-m-clipboard-document-list')
+                ->color('info')
+                ->url(OrderResource::getUrl('index')),
+            Stat::make('Dalam Produksi', Order::query()->where('status', 'produksi')->count())
                 ->description('Sedang dikerjakan')
                 ->descriptionIcon('heroicon-m-cog-6-tooth')
-                ->color('primary'),
-            Stat::make('Deadline 7 Hari', RequestPesanan::dueSoon()->count())
+                ->color('primary')
+                ->url(OrderResource::getUrl('index', [
+                    'filters' => ['status' => ['value' => 'produksi']],
+                ])),
+            Stat::make('Deadline Produksi 7 Hari', Order::dueSoon()->count())
                 ->description('Perlu dipantau')
                 ->descriptionIcon('heroicon-m-clock')
-                ->color('warning'),
+                ->color('warning')
+                ->url(OrderResource::getUrl('index', [
+                    'filters' => ['deadline_mendekat' => ['isActive' => true]],
+                ])),
         ];
     }
 }

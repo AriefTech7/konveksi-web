@@ -25,7 +25,8 @@ class KatalogBahansTable
                     ->searchable(),
                 TextColumn::make('deskripsi')
                     ->label('Deskripsi')
-                    ->searchable(),
+                    ->searchable()
+                    ->limit(55),
                 ImageColumn::make('gambar_bahan')
                     ->disk('public')
                     ->label('Gambar')
