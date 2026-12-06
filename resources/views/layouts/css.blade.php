@@ -8,6 +8,14 @@
         --text-main: #1F1B18;
         --text-muted: #A8A29E;
     }
+    
+    body::-webkit-scrollbar {
+        display: none;
+    }
+    html, body {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
 
     body {
         font-family: 'Poppins', sans-serif;
@@ -447,8 +455,8 @@
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        background-color: #ffffff;
-        color: var(--text-main);
+        background-color: var(--primary-orange);
+        color: #ffffff;
         font-size: 14px;
         font-weight: 600;
         padding: 15px 24px;
@@ -459,8 +467,8 @@
     }
 
     .btn-bento-outline:hover {
-        border-color: var(--primary-orange);
-        color: var(--primary-orange);
+        border-color: var(--brand-brown);
+        color: var(--text-muted);
     }
 
     @media (max-width: 820px) {
@@ -703,7 +711,7 @@
         user-select: none;
         transition: color 0.2s ease;
     }
-    
+
     .faq-question::-webkit-details-marker {
         display: none;
     }
@@ -820,5 +828,146 @@
         }
     }
     /* FAQ Section End */
+    /* Portfolio Section (Consistent Style) Start */
+    .portfolio-section {
+        background-color: var(--bg-body);
+        padding: 72px 24px 80px;
+        border-top: 1px solid #EFECE6;
+    }
+
+    .portfolio-container {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    .portfolio-header {
+        background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%);
+        border: 1.5px solid #FED7AA;
+        border-left: 6px solid var(--primary-orange);
+        border-radius: 18px;
+        padding: 44px 48px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 36px;
+        flex-wrap: wrap;
+    }
+
+    .portfolio-header-left {
+        max-width: 680px;
+    }
+
+    .portfolio-eyebrow {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: var(--brand-brown);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .portfolio-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0 0 10px 0;
+        letter-spacing: -0.4px;
+        line-height: 1.2;
+    }
+
+    .portfolio-subtitle {
+        font-size: 14.5px;
+        color: #6B625B;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .btn-portfolio-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background-color: var(--primary-orange);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        padding: 14px 24px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.22s ease;
+    }
+
+    .btn-portfolio-primary:hover {
+        background-color: var(--brand-brown);
+        transform: translateY(-2px);
+    }
+
+    /* 3 Kartu Sorotan Pengerjaan */
+    .portfolio-highlights {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .highlight-card {
+        background-color: #ffffff;
+        border: 1.5px solid #EAE6DF;
+        border-radius: 14px;
+        padding: 26px 24px;
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        transition: all 0.22s ease;
+    }
+
+    .highlight-card:hover {
+        border-color: var(--accent-yellow);
+        box-shadow: 0 10px 26px rgba(255, 102, 0, 0.08);
+        transform: translateY(-4px);
+    }
+
+    .highlight-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background-color: #FFF2E6;
+        color: var(--primary-orange);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+        transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .highlight-card:hover .highlight-icon {
+        background-color: var(--primary-orange);
+        color: #ffffff;
+    }
+
+    .highlight-body h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin: 0 0 6px 0;
+    }
+
+    .highlight-body p {
+        font-size: 13px;
+        color: #6B625B;
+        margin: 0;
+        line-height: 1.55;
+    }
+
+    @media (max-width: 900px) {
+        .portfolio-highlights {
+            grid-template-columns: 1fr;
+        }
+        .portfolio-title {
+            font-size: 25px;
+        }
+    }
+    /* Portfolio Section End */
 </style>
 
