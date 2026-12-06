@@ -67,6 +67,7 @@ services:
         volumes:
             - .:/var/www/html
             - laravel_node_modules:/var/www/html/node_modules
+            - laravel_vendor_packages:/var/www/html/vendor:ro
         command:
             [
                 "sh",
