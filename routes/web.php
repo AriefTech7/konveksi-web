@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PortofolioController;
+use App\Http\Controllers\BahanController;
 use App\Http\Controllers\OrderDesignDownloadController;
 use App\Http\Controllers\PublicOrderRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/portofolio', [PortofolioController::class, 'index'])->name('portofolio');
+Route::get('/bahan', [BahanController::class, 'index'])->name('bahan');
 Route::post('/order-requests', PublicOrderRequestController::class)
     ->middleware('throttle:5,1')
     ->name('order-requests.store');

@@ -40,30 +40,36 @@
                 </p>
             </div>
         </div>
+
+        <!-- Radio tersembunyi untuk kontrol filter tanpa reload & tanpa ubah URL -->
+        <input type="radio" name="porto_filter" id="porto-cat-all" class="porto-radio" checked>
+        @foreach ($kategoris ?? [] as $kat)
+            <input type="radio" name="porto_filter" id="porto-cat-{{ $kat->kategori_id }}" class="porto-radio">
+        @endforeach
+
         <div class="gallery-filter-bar">
             <div class="filter-tabs">
-                <a href="{{ request()->fullUrlWithQuery(['kategori_id' => null, 'page' => null]) . '#gallery-porto'}}"
-                   class="filter-tab {{ !request('kategori_id') ? 'active' : '' }}">
-                    Semua Produk <span class="tab-count">{{ $totalPortfolios }}</span>
-                </a>
+                <label for="porto-cat-all" class="filter-tab">
+                    Semua Produk <span class="tab-count">{{ $portfolios->count() }}</span>
+                </label>
 
                 @foreach ($kategoris ?? [] as $kat)
-                    <a href="{{ request()->fullUrlWithQuery(['kategori_id' => $kat->kategori_id, 'page' => null]) . '#gallery-porto'}}"
-                       class="filter-tab {{ (string) request('kategori_id') === (string) $kat->kategori_id ? 'active' : '' }}">
+                    <label for="porto-cat-{{ $kat->kategori_id }}" class="filter-tab">
                         {{ $kat->nama_kategori }}
-                    </a>
+                    </label>
                 @endforeach
             </div>
-            @if (request('kategori_id') || request('q'))
-                <a href="{{ url('/portofolio') }}" class="btn-clear-filter">
-                    <i class="fas fa-times"></i> Reset Filter
+
+            @if (request('q'))
+                <a href="{{ url('/portofolio#gallery-porto') }}" class="btn-clear-filter">
+                    <i class="fas fa-times"></i> Reset Pencarian
                 </a>
             @endif
         </div>
 
         <div class="gallery-grid" id="portfolioGrid">
             @forelse ($portfolios as $item)
-                <div class="gallery-card">
+                <div class="gallery-card" data-kat="{{ $item->kategori_id }}">
                     <div class="gallery-img-wrapper">
                         @if ($item->gambar_portofolio)
                             <img
@@ -94,10 +100,11 @@
             @empty
                 <div class="gallery-empty">
                     <i class="fas fa-images"></i>
-                    <p>Belum ada dokumentasi portofolio yang sesuai dengan filter atau pencarian Anda.</p>
+                    <p>Belum ada dokumentasi portofolio yang sesuai dengan pencarian Anda.</p>
                 </div>
             @endforelse
         </div>
+
         <div class="gallery-bottom-cta">
             <div class="bottom-cta-text">
                 <span class="bottom-cta-eyebrow">CUSTOM APPAREL &amp; SERAGAM</span>

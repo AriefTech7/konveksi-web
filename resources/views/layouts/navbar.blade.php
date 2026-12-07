@@ -21,7 +21,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link">JENIS BAHAN</a>
+                        <a href="{{ url('/bahan') }}" class="nav-link {{ request()->is('bahan*') ? 'active' : '' }}">JENIS BAHAN</a>
                     </li>
                     <li class="nav-item">
                         <a href="{{ url('/portofolio') }}" class="nav-link {{ request()->is('portofolio*') ? 'active' : '' }}">PORTOFOLIO</a>

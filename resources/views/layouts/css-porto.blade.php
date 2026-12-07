@@ -1,9 +1,14 @@
 <style>
     /* Portfolio Page Header Start */
     .portfolio-page-header {
-        background-color: var(--bg-body);
-        padding: 56px 24px 48px;
-        border-bottom: 1px solid #EAE6DF;
+        background-color: var(--dark-footer);
+        background-image:
+            radial-gradient(circle at 82% 20%, rgba(255, 102, 0, 0.18) 0%, transparent 45%),
+            radial-gradient(circle at 12% 85%, rgba(135, 54, 0, 0.28) 0%, transparent 50%);
+        padding: 56px 24px 80px;
+        border-bottom: 4px solid var(--primary-orange);
+        position: relative;
+        overflow: hidden;
     }
 
     .portfolio-page-container {
@@ -23,7 +28,7 @@
         font-size: 11.5px;
         font-weight: 700;
         letter-spacing: 1.5px;
-        color: var(--brand-brown);
+        color: var(--accent-yellow);
         text-transform: uppercase;
         margin-bottom: 10px;
     }
@@ -32,7 +37,7 @@
         font-size: 38px;
         font-weight: 800;
         line-height: 1.2;
-        color: var(--text-main);
+        color: var(--bg-body);
         margin: 0 0 14px 0;
         letter-spacing: -0.5px;
     }
@@ -44,7 +49,7 @@
     .portfolio-page-subtitle {
         font-size: 14.5px;
         line-height: 1.65;
-        color: #6B625B;
+        color: var(--bg-body);
         margin: 0;
         max-width: 580px;
     }
@@ -121,6 +126,7 @@
         }
     }
     /* Portfolio Page Header End */
+
     /* Portfolio Gallery Section Start */
     .gallery-section {
         background-color: #ffffff;
@@ -412,6 +418,52 @@
         color: var(--text-main);
         transform: translateY(-2px);
     }
+
+    /* Sembunyikan radio button asli */
+    .porto-radio {
+        display: none;
+    }
+
+    /* State Active tab "Semua Produk" & batasi maksimal 2 baris (8 item) */
+    #porto-cat-all:checked ~ .gallery-filter-bar .filter-tab[for="porto-cat-all"] {
+        background-color: var(--primary-orange);
+        border-color: var(--primary-orange);
+        color: #ffffff;
+    }
+
+    #porto-cat-all:checked ~ .gallery-filter-bar .filter-tab[for="porto-cat-all"] .tab-count {
+        background-color: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+    }
+
+    #porto-cat-all:checked ~ .gallery-grid .gallery-card:nth-child(n + 9) {
+        display: none;
+    }
+
+    /* Aturan otomatis untuk setiap kategori_id dari database */
+    @foreach (\App\Models\kategori_produk::all() as $kat)
+        /* Nyalakan tombol tab kategori saat diklik */
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-filter-bar .filter-tab[for="porto-cat-{{ $kat->kategori_id }}"] {
+            background-color: var(--primary-orange);
+            border-color: var(--primary-orange);
+            color: #ffffff;
+        }
+
+        /* Sembunyikan semua kartu dahulu */
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card {
+            display: none;
+        }
+
+        /* Tampilkan hanya kartu sesuai kategori_id terpilih */
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card[data-kat="{{ $kat->kategori_id }}"] {
+            display: flex;
+        }
+
+        /* Batasi maksimal 8 kartu (2 baris) pada kategori tersebut */
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card[data-kat="{{ $kat->kategori_id }}"]:nth-of-type(n + 9) {
+            display: none;
+        }
+    @endforeach
 
     /* Responsif Tablet & Mobile */
     @media (max-width: 1100px) {

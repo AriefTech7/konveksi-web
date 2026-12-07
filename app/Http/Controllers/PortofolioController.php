@@ -13,20 +13,23 @@ class PortofolioController extends Controller
      */
     public function index(Request $request)
     {
-        $filterableColumns = ['kategori_id'];
-        $searchableColumns = ['nama_portofolio', 'deskripsi_portofolio'];
+        $query = portfolio::with('kategori')->latest('portofolio_id');
 
-        $portfolios = portfolio::with('kategori')
-            ->latest()
-            ->filter($request, $filterableColumns)
-            ->search($request, $searchableColumns)
-            ->paginate(8) // 4 kolom x 2 baris = maksimal 8 item per halaman
-            ->withQueryString();
+        if ($request->filled('q')) {
+            $keyword = $request->input('q');
+            $query->where(function ($q) use ($keyword) {
+                $q->where('nama_portofolio', 'LIKE', '%' . $keyword . '%')
+                  ->orWhere('deskripsi_portofolio', 'LIKE', '%' . $keyword . '%')
+                  ->orWhereHas('kategori', function ($rel) use ($keyword) {
+                      $rel->where('nama_kategori', 'LIKE', '%' . $keyword . '%');
+                  });
+            });
+        }
 
-        $totalPortfolios = portfolio::count();
+        $portfolios = $query->get();
         $kategoris = kategori_produk::all();
 
-        return view('home.porto', compact('portfolios', 'totalPortfolios', 'kategoris'));
+        return view('home.porto', compact('portfolios', 'kategoris'));
     }
 
     /**
