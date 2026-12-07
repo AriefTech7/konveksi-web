@@ -99,7 +99,7 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Jahitan Rapi &amp; Presisi</h3>
-                            <p>Pola potongan akurat dengan standar kontrol kualitas ketat di setiap sambungan kain.</p>
+                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Necessitatibus exercitationem ducimus perferendis?</p>
                         </div>
                     </div>
 
@@ -109,7 +109,7 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Bordir Komputer Padat</h3>
-                            <p>Detail logo instansi maupun komunitas terjahit rapat, tajam, dan tidak mudah terurai.</p>
+                            <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Consequatur, rem?</p>
                         </div>
                     </div>
 
@@ -119,10 +119,135 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Sablon Tajam &amp; Awet</h3>
-                            <p>Tersedia opsi Plastisol dan DTF dengan warna pekat yang menyatu kuat pada serat kain.</p>
+                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. In atque corporis ea?</p>
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </section>
+    <section class="order-section" id="form-pemesanan">
+        <div class="order-container">
+            <div class="order-header">
+                <span class="order-eyebrow">FORMULIR PEMESANAN CUSTOM</span>
+                <h1 class="order-title">Mulai Konsultasi &amp; Pesan <span>Seragam Custom</span></h1>
+                <p class="order-subtitle">
+                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Deserunt nobis eius officia, earum quis porro. Dolore quaerat expedita quas architecto possimus voluptatibus necessitatibus quasi aspernatur?
+                </p>
+            </div>
+
+            <div class="order-form-card">
+                <form class="order-form">
+                    <div class="form-group-block">
+                        <h3 class="form-block-title">
+                            <span class="step-number">01</span> Informasi Pemesan
+                        </h3>
+
+                        <div class="form-row-2">
+                            <div class="form-field">
+                                <label for="nama_customer">Nama Customer / Instansi <span class="req">*</span></label>
+                                <input type="text"
+                                    id="nama_customer"
+                                    name="nama_customer"
+                                    placeholder="Contoh: Budi Santoso / Himpunan TI PCR">
+                            </div>
+                            <div class="form-field">
+                                <label for="nomor_whatsapp">Nomor WhatsApp Aktif <span class="req">*</span></label>
+                                <input type="tel"
+                                    id="nomor_whatsapp"
+                                    name="nomor_whatsapp"
+                                    placeholder="Contoh: 081234567890">
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="alamat">Alamat Lengkap Pengiriman / Domisili <span class="req">*</span></label>
+                            <textarea id="alamat"
+                                    name="alamat"
+                                    rows="2"
+                                    placeholder="Masukkan alamat lengkap (Jalan, Kelurahan, Kecamatan, Kota)"></textarea>
+                        </div>
+                    </div>
+
+                    <hr class="form-divider">
+
+                    <div class="form-group-block">
+                        <h3 class="form-block-title">
+                            <span class="step-number">02</span> Detail Spesifikasi Baju
+                        </h3>
+
+                        <div class="form-row-2">
+                            <div class="form-field">
+                                <label for="nama_baju">Nama / Jenis Baju <span class="req">*</span></label>
+                                <input type="text"
+                                    id="nama_baju"
+                                    name="nama_baju"
+                                    placeholder="Contoh: Kemeja PDL, Jaket Himpunan, Kaos Event">
+                            </div>
+                            <div class="form-field">
+                                <label for="bahan_baju">Pilihan Bahan Baju <span class="req">*</span></label>
+                                <input type="text"
+                                    id="bahan_baju"
+                                    name="bahan_baju"
+                                    placeholder="Contoh: American Drill, Cotton Combed 24s, Nagata">
+                            </div>
+                        </div>
+
+                        <div class="form-row-3">
+                            <div class="form-field">
+                                <label for="jumlah_pesanan">Jumlah Pesanan (Pcs) <span class="req">*</span></label>
+                                <input type="number"
+                                    id="jumlah_pesanan"
+                                    name="jumlah_pesanan"
+                                    min="1"
+                                    placeholder="Contoh: 24">
+                            </div>
+                            <div class="form-field">
+                                <label for="ukuran">Rincian Ukuran <span class="req">*</span></label>
+                                <input type="text"
+                                    id="ukuran"
+                                    name="ukuran"
+                                    placeholder="Contoh: S(4), M(10), L(8), XL(2)">
+                            </div>
+                            <div class="form-field">
+                                <label for="deadline_kebutuhan">Deadline Kebutuhan <span class="req">*</span></label>
+                                <input type="date"
+                                    id="deadline_kebutuhan"
+                                    name="deadline_kebutuhan">
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="deskripsi_kebutuhan">Deskripsi Kebutuhan &amp; Detail Bordir/Sablon <span class="req">*</span></label>
+                            <textarea id="deskripsi_kebutuhan"
+                                    name="deskripsi_kebutuhan"
+                                    rows="4"
+                                    placeholder="Jelaskan warna kain, posisi bordir/sablon (dada kiri, punggung, lengan), variasi list, kancing, atau catatan khusus lainnya..."></textarea>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="file_desain">
+                                File Desain / Referensi Gambar <span class="opt">(Opsional)</span>
+                            </label>
+                            <div class="file-upload-box">
+                                <input type="file"
+                                    id="file_desain"
+                                    name="file_desain"
+                                    accept=".jpg,.jpeg,.png,.pdf,.cdr,.ai,.zip">
+                                <div class="file-upload-hint">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Unggah file mockup, logo, atau referensi model (JPG, PNG, PDF, CDR, AI, ZIP — Maks. 10MB). Kosongkan jika belum ada desain.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-submit-bar">
+                        <button type="button" class="btn-submit-order">
+                            <span>Kirim Data Pemesanan</span>
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </section>

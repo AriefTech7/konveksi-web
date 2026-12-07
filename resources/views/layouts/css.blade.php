@@ -8,7 +8,7 @@
         --text-main: #1F1B18;
         --text-muted: #A8A29E;
     }
-    
+
     body::-webkit-scrollbar {
         display: none;
     }
@@ -337,7 +337,7 @@
     /* Hero Centered Start */
     .hero-centered {
         background-color: var(--bg-body);
-        padding: 68px 24px 76px;
+        padding: 50px 24px 76px;
         text-align: center;
     }
 
@@ -484,7 +484,7 @@
     /* Display Produk Start */
     .catalog-section {
         background-color: #ffffff;
-        padding: 72px 24px 84px;
+        padding: 50px 24px 84px;
         border-top: 1px solid #EFECE6;
     }
 
@@ -639,7 +639,7 @@
     /* FAQ Section Start */
     .faq-section {
         background-color: var(--bg-body);
-        padding: 76px 24px 88px;
+        padding: 25px 24px 88px;
         border-top: 1px solid #EFECE6;
     }
 
@@ -831,7 +831,7 @@
     /* Portfolio Section (Consistent Style) Start */
     .portfolio-section {
         background-color: var(--bg-body);
-        padding: 72px 24px 80px;
+        padding: 25px 24px 80px;
         border-top: 1px solid #EFECE6;
     }
 
@@ -969,5 +969,237 @@
         }
     }
     /* Portfolio Section End */
+
+    /* Order Form Section Start */
+    .order-section {
+        background-color: var(--bg-body);
+        padding: 25px 24px 88px;
+    }
+
+    .order-container {
+        max-width: 1280px;
+        margin: 0 auto;
+    }
+
+    .order-header {
+        max-width: 720px;
+        margin-bottom: 36px;
+    }
+
+    .order-eyebrow {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: var(--brand-brown);
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    .order-title {
+        font-size: 34px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0 0 12px 0;
+        line-height: 1.2;
+        letter-spacing: -0.5px;
+    }
+
+    .order-title span {
+        color: var(--primary-orange);
+    }
+
+    .order-subtitle {
+        font-size: 14.5px;
+        color: #6B625B;
+        margin: 0;
+        line-height: 1.65;
+    }
+
+    /* Card Formulir Full Width */
+    .order-form-card {
+        width: 100%;
+        box-sizing: border-box;
+        background-color: #ffffff;
+        border: 1.5px solid #EAE6DF;
+        border-radius: 14px;
+        padding: 40px 44px;
+    }
+
+    .form-block-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0 0 22px 0;
+    }
+
+    .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background-color: #FFF2E6;
+        color: var(--primary-orange);
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .form-divider {
+        border: none;
+        border-top: 1px solid #EFECE6;
+        margin: 30px 0;
+    }
+
+    .form-row-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-row-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .form-field label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 8px;
+    }
+
+    .form-field label .req {
+        color: var(--primary-orange);
+    }
+
+    .form-field label .opt {
+        font-weight: 500;
+        color: #8C827A;
+        font-size: 12px;
+    }
+
+    .form-field input[type="text"],
+    .form-field input[type="tel"],
+    .form-field input[type="number"],
+    .form-field input[type="date"],
+    .form-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        background-color: var(--bg-body);
+        border: 1.5px solid #E5E0D8;
+        border-radius: 10px;
+        padding: 13px 15px;
+        font-family: inherit;
+        font-size: 13.5px;
+        color: var(--text-main);
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .form-field input::placeholder,
+    .form-field textarea::placeholder {
+        color: #9C9289;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+        background-color: #ffffff;
+        border-color: var(--primary-orange);
+        box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.12);
+    }
+
+    /* Area Upload File */
+    .file-upload-box {
+        background-color: var(--bg-body);
+        border: 1.5px dashed #D6CFC5;
+        border-radius: 10px;
+        padding: 18px;
+        transition: border-color 0.2s ease;
+    }
+
+    .file-upload-box:hover {
+        border-color: var(--primary-orange);
+    }
+
+    .file-upload-box input[type="file"] {
+        font-family: inherit;
+        font-size: 13px;
+        color: var(--text-main);
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .file-upload-hint {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 12px;
+        color: #78716C;
+        line-height: 1.45;
+    }
+
+    .file-upload-hint i {
+        color: var(--primary-orange);
+        margin-top: 2px;
+    }
+
+    .form-submit-bar {
+        margin-top: 12px;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn-submit-order {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background-color: var(--primary-orange);
+        color: #ffffff;
+        border: none;
+        font-family: inherit;
+        font-size: 14.5px;
+        font-weight: 700;
+        padding: 15px 32px;
+        border-radius: 10px;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(255, 102, 0, 0.25);
+        transition: all 0.2s ease;
+    }
+
+    .btn-submit-order:hover {
+        background-color: var(--brand-brown);
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+        .order-form-card {
+            padding: 24px 20px;
+        }
+        .form-row-2,
+        .form-row-3 {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+        .order-title {
+            font-size: 26px;
+        }
+        .btn-submit-order {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+    /* Order Form Section End */
 </style>
 
