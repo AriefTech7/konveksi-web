@@ -38,14 +38,8 @@ class FinanceTransactionService
         Gate::forUser($actor)->authorize('create', TransaksiKeuangan::class);
 
         return DB::transaction(function () use ($data, $actor): TransaksiKeuangan {
-            if (filled($data['order_id'] ?? null)) {
-                throw ValidationException::withMessages([
-                    'order_id' => 'Pembayaran Order harus dicatat melalui halaman Order.',
-                ]);
-            }
-
-            $data['order_id'] = null;
-            $this->validateTransaction($data, null);
+            $order = $this->lockOrder($data['order_id'] ?? null);
+            $this->validateTransaction($data, $order);
             $data['created_by'] = $actor->getKey();
 
             return TransaksiKeuangan::query()->create($data);

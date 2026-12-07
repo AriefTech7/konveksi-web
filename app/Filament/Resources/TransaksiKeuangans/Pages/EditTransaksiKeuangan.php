@@ -12,12 +12,6 @@ class EditTransaksiKeuangan extends EditRecord
 {
     protected static string $resource = TransaksiKeuanganResource::class;
 
-    protected function getHeaderActions(): array
-    {
-        return [
-            DeleteAction::make(),
-        ];
-    }
 
     protected function handleRecordUpdate(Model $record, array $data): Model
     {

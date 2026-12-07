@@ -24,7 +24,9 @@ class TransaksiKeuangansTable
                 TextColumn::make('jenis')->label('Jenis')->badge(),
                 TextColumn::make('kategori.nama')->label('Kategori')->visibleFrom('md'),
                 TextColumn::make('deskripsi')->label('Deskripsi')->limit(40)->visibleFrom('md'),
-                TextColumn::make('order.nomor_order')->label('Order')->placeholder('—')->visibleFrom('md'),
+                TextColumn::make('order.nomor_order')
+                    ->label('Nomor Order')
+                    ->placeholder('—'),
                 TextColumn::make('nominal')->label('Nominal')->money('IDR')->sortable(),
                 TextColumn::make('metode_pembayaran')->label('Metode')->placeholder('—')->visibleFrom('md'),
                 TextColumn::make('creator.name')->label('Dicatat oleh')->visibleFrom('md'),
@@ -33,8 +35,9 @@ class TransaksiKeuangansTable
                 SelectFilter::make('jenis')->options(['pemasukan' => 'Pemasukan', 'pengeluaran' => 'Pengeluaran']),
                 SelectFilter::make('kategori_keuangan_id')->label('Kategori')
                     ->relationship('kategori', 'nama'),
-                SelectFilter::make('order_id')->label('Order')
-                    ->relationship('order', 'nomor_order'),
+                SelectFilter::make('order_id')->label('Nomor Order')
+                    ->relationship('order', 'nomor_order')
+                    ->searchable(),
                 Filter::make('periode')->label('Periode')->schema([
                     DatePicker::make('dari')->label('Dari'),
                     DatePicker::make('sampai')->label('Sampai'),

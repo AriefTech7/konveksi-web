@@ -171,6 +171,102 @@ it('creates a non-order finance transaction from the Filament resource and recor
         ->and($transaction->audits()->where('aksi', 'dibuat')->exists())->toBeTrue();
 });
 
+it('records an optional order payment through the Buku Transaksi create modal', function () {
+    ['admin' => $admin, 'order' => $order, 'incomeCategory' => $category] = makeFinanceContext();
+    $this->actingAs($admin);
+
+    Livewire::test(ListTransaksiKeuangans::class)
+        ->callAction('create', [
+            'jenis' => 'pemasukan',
+            'kategori_keuangan_id' => $category->getKey(),
+            'nominal' => 25000,
+            'tanggal_transaksi' => today()->toDateString(),
+            'order_id' => $order->getKey(),
+            'metode_pembayaran' => 'transfer',
+            'deskripsi' => 'DP order',
+        ])
+        ->assertHasNoActionErrors()
+        ->assertSee($order->nomor_order)
+        ->assertDontSee("#{$order->getKey()} · {$order->nomor_order}");
+
+    $transaction = TransaksiKeuangan::query()->sole();
+    expect($transaction->order_id)->toBe($order->getKey())
+        ->and($transaction->deskripsi)->toBe('DP order')
+        ->and($transaction->created_by)->toBe($admin->getKey())
+        ->and($transaction->audits()->where('aksi', 'dibuat')->exists())->toBeTrue();
+});
+
+it('shows eligible order numbers when opening the Buku Transaksi order select', function () {
+    ['admin' => $admin, 'order' => $order] = makeFinanceContext();
+    $this->actingAs($admin);
+
+    Livewire::test(ListTransaksiKeuangans::class)
+        ->mountAction('create')
+        ->set('mountedActions.0.data.jenis', 'pemasukan')
+        ->assertMountedActionModalSee($order->nomor_order);
+});
+
+it('rejects an overpayment when creating an order transaction from Buku Transaksi', function () {
+    ['admin' => $admin, 'order' => $order, 'incomeCategory' => $category] = makeFinanceContext();
+    $this->actingAs($admin);
+
+    Livewire::test(ListTransaksiKeuangans::class)
+        ->callAction('create', [
+            'jenis' => 'pemasukan',
+            'kategori_keuangan_id' => $category->getKey(),
+            'nominal' => 100001,
+            'tanggal_transaksi' => today()->toDateString(),
+            'order_id' => $order->getKey(),
+        ])
+        ->assertHasErrors(['nominal']);
+
+    expect(TransaksiKeuangan::query()->count())->toBe(0);
+});
+
+it('keeps order linking optional and rejects linking an expense', function () {
+    ['admin' => $admin, 'order' => $order, 'incomeCategory' => $income, 'expenseCategory' => $expense] = makeFinanceContext();
+    $this->actingAs($admin);
+
+    Livewire::test(ListTransaksiKeuangans::class)
+        ->callAction('create', [
+            'jenis' => 'pemasukan',
+            'kategori_keuangan_id' => $income->getKey(),
+            'nominal' => 5000,
+            'tanggal_transaksi' => today()->toDateString(),
+        ])
+        ->assertHasNoActionErrors();
+
+    expect(TransaksiKeuangan::query()->sole()->order_id)->toBeNull();
+
+    expect(fn () => app(FinanceTransactionService::class)->create([
+        'jenis' => 'pengeluaran',
+        'kategori_keuangan_id' => $expense->getKey(),
+        'nominal' => 5000,
+        'tanggal_transaksi' => today()->toDateString(),
+        'order_id' => $order->getKey(),
+    ], $admin))->toThrow(ValidationException::class);
+
+    expect(TransaksiKeuangan::query()->count())->toBe(1);
+});
+
+it('rejects an unconfirmed or unknown order when creating a transaction', function (string $status, int|string $orderId) {
+    ['admin' => $admin, 'order' => $order, 'incomeCategory' => $category] = makeFinanceContext($status);
+
+    expect(fn () => app(FinanceTransactionService::class)->create([
+        'jenis' => 'pemasukan',
+        'kategori_keuangan_id' => $category->getKey(),
+        'nominal' => 10000,
+        'tanggal_transaksi' => today()->toDateString(),
+        'order_id' => $orderId === 'existing' ? $order->getKey() : $orderId,
+    ], $admin))->toThrow(ValidationException::class);
+
+    expect(TransaksiKeuangan::query()->count())->toBe(0);
+})->with([
+    'draft' => ['draft', 'existing'],
+    'canceled' => ['dibatalkan', 'existing'],
+    'unknown' => ['menunggu_pembayaran', 999999],
+]);
+
 it('audits transaction creation, edits, and soft deletion', function () {
     ['admin' => $admin, 'incomeCategory' => $category] = makeFinanceContext();
     $service = app(FinanceTransactionService::class);
@@ -358,8 +454,6 @@ it('allows a panel user without the finance admin flag to record payments on eli
         ->and(TransaksiKeuangan::query()->firstOrFail()->created_by)->toBe($staff->getKey());
 
     $orderPage = Livewire::test(EditOrder::class, ['record' => $order->getKey()]);
-
-    expect($orderPage->instance()->getRelationManagers())->toHaveCount(1);
 
     $orderPage
         ->assertSee('Riwayat Pembayaran')

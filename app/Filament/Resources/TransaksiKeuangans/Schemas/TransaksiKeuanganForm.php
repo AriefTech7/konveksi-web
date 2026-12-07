@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TransaksiKeuangans\Schemas;
 
 use App\Models\KategoriKeuangan;
+use App\Models\TransaksiKeuangan;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -11,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class TransaksiKeuanganForm
 {
@@ -24,7 +26,10 @@ class TransaksiKeuanganForm
                             ->label('Jenis')
                             ->options(['pemasukan' => 'Pemasukan', 'pengeluaran' => 'Pengeluaran'])
                             ->live()
-                            ->afterStateUpdated(fn (Set $set): mixed => $set('kategori_keuangan_id', null))
+                            ->afterStateUpdated(function (Set $set): void {
+                                $set('kategori_keuangan_id', null);
+                                $set('order_id', null);
+                            })
                             ->required(),
                         Select::make('kategori_keuangan_id')
                             ->label('Kategori')
@@ -44,8 +49,22 @@ class TransaksiKeuanganForm
                             ->label('Metode Pembayaran')
                             ->options(['transfer' => 'Transfer', 'tunai' => 'Tunai', 'lainnya' => 'Lainnya'])
                             ->nullable(),
-                        TextInput::make('referensi')->label('Referensi')->maxLength(255)->nullable(),
-                        Textarea::make('deskripsi')->label('Deskripsi/Catatan')->rows(3)->nullable()->columnSpanFull(),
+                        Select::make('order_id')
+                            ->label('Nomor Order')
+                            ->relationship(
+                                name: 'order',
+                                titleAttribute: 'nomor_order',
+                                modifyQueryUsing: fn (Builder $query): Builder => $query
+                                    ->whereNotIn('status', ['draft', 'dibatalkan'])
+                                    ->where('total_harga', '>', 0),
+                            )
+                            ->searchable()
+                            ->preload()
+                            ->nullable()
+                            ->visible(fn (Get $get): bool => $get('jenis') === 'pemasukan')
+                            ->disabled(fn (?TransaksiKeuangan $record): bool => filled($record?->order_id))
+                            ->helperText('Opsional. Hanya order terkonfirmasi dengan total harga yang dapat dipilih untuk pembayaran.'),
+                        Textarea::make('deskripsi')->label('Deskripsi/Catatan')->helperText('Opsional. Jelaskan singkat tujuan transaksi.')->rows(3)->nullable()->columnSpanFull(),
                     ])->columnSpanFull(),
             ]);
     }
