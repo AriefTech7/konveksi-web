@@ -5,7 +5,7 @@
             <a href="#" class="navbar-logo">
                 <img src="" alt="">
                 <div class="logo-text">
-                    <span class="brand-name">Om Saebu</span>
+                    <span class="brand-name">Comos Project</span>
                     <span class="brand-tagline">Konveksi Baju dan Seragam</span>
                 </div>
             </a>
@@ -16,7 +16,7 @@
                         <a href="{{ url('/home') }}" class="nav-link {{ request()->is('home') || request()->is('/') ? 'active' : '' }}">HOME</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a href="#katalog" class="nav-link">
+                        <a href="{{ url('/home#katalog')}}" class="nav-link">
                             PRODUK
                         </a>
                     </li>

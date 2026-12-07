@@ -29,7 +29,7 @@
         </div>
     </div>
 </section>
-<section class="gallery-section">
+<section class="gallery-section" id="gallery-porto">
     <div class="gallery-container">
         <div class="gallery-header">
             <div class="gallery-header-text">
@@ -40,25 +40,20 @@
                 </p>
             </div>
         </div>
-        <!-- Bar Filter Kategori Horizontal -->
         <div class="gallery-filter-bar">
             <div class="filter-tabs">
-                <!-- Tab Semua Produk -->
-                <a href="{{ request()->fullUrlWithQuery(['kategori_id' => null, 'page' => null]) }}"
+                <a href="{{ request()->fullUrlWithQuery(['kategori_id' => null, 'page' => null]) . '#gallery-porto'}}"
                    class="filter-tab {{ !request('kategori_id') ? 'active' : '' }}">
                     Semua Produk <span class="tab-count">{{ $totalPortfolios }}</span>
                 </a>
 
-                <!-- Tab Per Kategori berdasarkan kategori_id -->
                 @foreach ($kategoris ?? [] as $kat)
-                    <a href="{{ request()->fullUrlWithQuery(['kategori_id' => $kat->kategori_id, 'page' => null]) }}"
+                    <a href="{{ request()->fullUrlWithQuery(['kategori_id' => $kat->kategori_id, 'page' => null]) . '#gallery-porto'}}"
                        class="filter-tab {{ (string) request('kategori_id') === (string) $kat->kategori_id ? 'active' : '' }}">
                         {{ $kat->nama_kategori }}
                     </a>
                 @endforeach
             </div>
-
-            <!-- Tombol Reset Filter / Search -->
             @if (request('kategori_id') || request('q'))
                 <a href="{{ url('/portofolio') }}" class="btn-clear-filter">
                     <i class="fas fa-times"></i> Reset Filter
@@ -66,7 +61,6 @@
             @endif
         </div>
 
-        <!-- Grid Galeri Portofolio (4 Kolom x Maksimal 2 Baris = 8 Item) -->
         <div class="gallery-grid" id="portfolioGrid">
             @forelse ($portfolios as $item)
                 <div class="gallery-card">
