@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Orders\Pages;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\KategoriKeuangan;
 use App\Services\FinanceTransactionService;
+use App\Services\OrderProgressService;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -12,6 +13,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
 class EditOrder extends EditRecord
@@ -67,7 +69,8 @@ class EditOrder extends EditRecord
                     }
 
                     $this->save();
-                    $this->record->update(['status' => 'menunggu_pembayaran']);
+                    app(OrderProgressService::class)->confirm($this->getRecord(), auth()->user());
+                    $this->record->refresh();
                     $this->refreshFormData(['status']);
                 }),
             $this->getCancelFormAction(),
@@ -83,5 +86,29 @@ class EditOrder extends EditRecord
         }
 
         return $order->transactions()->where('jenis', 'pemasukan')->sum('nominal') < $order->total_harga;
+    }
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        if (! in_array($this->getRecord()->status, ['draft', 'menunggu_pembayaran'], true)) {
+            unset($data['requires_custom_process']);
+        }
+
+        return $data;
+    }
+
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        $previousDeadline = $record->deadline_produksi?->toDateString();
+        $saved = parent::handleRecordUpdate($record, $data);
+
+        app(OrderProgressService::class)->recordDeadlineChange(
+            $saved,
+            auth()->user(),
+            $previousDeadline,
+            $saved->deadline_produksi?->toDateString(),
+        );
+
+        return $saved;
     }
 }

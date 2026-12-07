@@ -41,6 +41,18 @@
             </div>
         </div>
     </section>
+    <section class="tracking-intro" id="lacak-pesanan">
+        <div class="tracking-intro-inner">
+            <div>
+                <span class="tracking-eyebrow">PROGRES PESANAN</span>
+                <h2>Lacak pengerjaan pesananmu</h2>
+                <p>Setelah pesanan dikonfirmasi, minta tautan tracking pribadi dari tim kami. Tautan tersebut menampilkan tahap produksi dan perkiraan selesai untuk satu pesanan.</p>
+            </div>
+            @if ($whatsappUrl)
+                <a class="tracking-contact" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">Minta tautan tracking <span aria-hidden="true">↗</span></a>
+            @endif
+        </div>
+    </section>
     <section class="catalog-section" id="katalog">
         <div class="catalog-container">
             <div class="catalog-header">

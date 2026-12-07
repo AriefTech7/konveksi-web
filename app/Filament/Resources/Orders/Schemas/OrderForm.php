@@ -9,6 +9,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
@@ -85,6 +86,10 @@ class OrderForm
                                 DatePicker::make('deadline_produksi')->label('Deadline Produksi')->native(false)->nullable(),
                                 Textarea::make('ukuran_detail')->label('Detail Ukuran')->rows(3)->nullable(),
                                 Textarea::make('deskripsi_kebutuhan')->label('Deskripsi Final')->rows(4)->nullable(),
+                                Toggle::make('requires_custom_process')
+                                    ->label('Perlu Sablon/Bordir/Custom')
+                                    ->helperText('Aktifkan jika ada proses custom di tahap produksi.')
+                                    ->disabled(fn (?Order $record): bool => in_array($record?->status, ['produksi', 'selesai', 'dibatalkan'], true)),
                                 TextInput::make('file_desain')->label('File Desain')->disabled()->dehydrated(false),
                             ])->columns(2),
                     ])

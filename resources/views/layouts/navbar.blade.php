@@ -26,6 +26,9 @@
                     <li class="nav-item">
                         <a href="{{ url('/portofolio') }}" class="nav-link {{ request()->is('portofolio*') ? 'active' : '' }}">PORTOFOLIO</a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('home') }}#lacak-pesanan" class="nav-link {{ request()->is('lacak-pesanan*') ? 'active' : '' }}">LACAK PESANAN</a>
+                    </li>
                     <li class="nav-item dropdown">
                         <a href="#" class="nav-link">
                             INFO

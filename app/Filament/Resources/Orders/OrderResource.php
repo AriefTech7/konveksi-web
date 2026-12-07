@@ -43,7 +43,11 @@ class OrderResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['requestPesanan.customer', 'katalog']);
+        return parent::getEloquentQuery()
+            ->with(['requestPesanan.customer', 'katalog'])
+            ->withExists(['transactions as has_deposit' => fn (Builder $query): Builder => $query
+                ->where('jenis', 'pemasukan')
+                ->where('nominal', '>', 0)]);
     }
 
     public static function getPages(): array
