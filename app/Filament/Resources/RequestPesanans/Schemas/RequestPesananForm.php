@@ -28,7 +28,6 @@ class RequestPesananForm
                     TextInput::make('jumlah_pesanan')->label('Jumlah Pesanan')
                         ->numeric()->disabled(),
                     Textarea::make('ukuran_detail')->label('Detail Ukuran')->columnSpanFull()->disabled(),
-                    TextInput::make('teknik_custom')->label('Teknik Custom')->disabled(),
                     Textarea::make('deskripsi_kebutuhan')->label('Deskripsi Kebutuhan')->columnSpanFull()->disabled(),
                     FileUpload::make('file_desain')->label('File Desain')->disk('local')
                         ->directory('desain-pesanan')

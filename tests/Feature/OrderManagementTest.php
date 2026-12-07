@@ -2,12 +2,12 @@
 
 use App\Filament\Resources\Orders\OrderResource;
 use App\Filament\Resources\Orders\Pages\EditOrder;
-use App\Filament\Resources\RequestPesanans\Pages\EditRequestPesanan;
 use App\Filament\Resources\RequestPesanans\Pages\ListRequestPesanans;
 use App\Filament\Resources\RequestPesanans\RequestPesananResource;
 use App\Filament\Widgets\OrderOverview;
 use App\Models\customer;
 use App\Models\katalog;
+use App\Models\katalog_bahan;
 use App\Models\kategori_produk;
 use App\Models\Order;
 use App\Models\RequestPesanan;
@@ -15,6 +15,7 @@ use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -46,12 +47,15 @@ it('allows dashboard staff to update status, notes and deadline on a public requ
     $this->actingAs(User::factory()->create());
 
     $order = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
-    Livewire::test(EditRequestPesanan::class, ['record' => $order->getKey()])
+    Livewire::test(ListRequestPesanans::class)
+        ->mountTableAction('edit', $order)
+        ->assertMountedActionModalSee('Ubah Permintaan Pesanan')
+        ->assertMountedActionModalSee('Tindak Lanjut Admin')
         ->fillForm([
             'status' => 'dihubungi',
             'catatan_admin' => 'Sudah dihubungi',
             'deadline_kebutuhan' => today()->addDays(3)->toDateString(),
-        ])->call('save')->assertHasNoFormErrors();
+        ])->callMountedAction()->assertHasNoActionErrors();
 
     expect($order->fresh()->status)->toBe('dihubungi')
         ->and($order->fresh()->catatan_admin)->toBe('Sudah dihubungi')
@@ -63,12 +67,32 @@ it('does not let admins alter customer-submitted order details in the edit form'
     $order = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
         ->create(['jumlah_pesanan' => 20]);
 
-    Livewire::test(EditRequestPesanan::class, ['record' => $order->getKey()])
+    Livewire::test(ListRequestPesanans::class)
+        ->mountTableAction('edit', $order)
         ->fillForm(['jumlah_pesanan' => 999, 'status' => 'diperiksa'])
-        ->call('save')->assertHasNoFormErrors();
+        ->callMountedAction()->assertHasNoActionErrors();
 
     expect($order->fresh()->jumlah_pesanan)->toBe(20)
         ->and($order->fresh()->status)->toBe('diperiksa');
+});
+
+it('opens the request edit modal from a dashboard link', function () {
+    $this->actingAs(User::factory()->create());
+    $request = RequestPesanan::factory()
+        ->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
+        ->create();
+
+    $this->get(RequestPesananResource::getUrl(parameters: [
+        'tableAction' => 'edit',
+        'tableActionRecord' => $request->getKey(),
+    ]))->assertOk();
+
+    Livewire::withQueryParams([
+        'tableAction' => 'edit',
+        'tableActionRecord' => $request->getKey(),
+    ])->test(ListRequestPesanans::class)
+        ->call('mountDefaultActions')
+        ->assertMountedActionModalSee('Ubah Permintaan Pesanan');
 });
 
 it('disables dashboard creation even for signed-in users', function () {
@@ -278,6 +302,7 @@ it('accepts a valid public request with a private design upload', function () {
         'nama_customer' => 'Pelanggan Baru',
         'nomor_whatsapp' => '+6281234567890',
         'kota' => 'Pekanbaru',
+        'teknik_custom' => 'Sablon',
         'katalog_id' => $this->katalog->getKey(),
         'jumlah_pesanan' => 20,
         'file_desain' => UploadedFile::fake()->create('design.pdf', 100, 'application/pdf'),
@@ -291,8 +316,9 @@ it('accepts a valid public request with a private design upload', function () {
     expect($order->status)->toBe('baru')
         ->and($order->catatan_admin)->toBeNull()
         ->and($order->customer->nama_customer)->toBe('Pelanggan Baru')
-        ->and($order->customer->nomor_whatsapp)->toBe('6281234567890')
-        ->and($order->customer->kota)->toBeNull();
+        ->and($order->customer->nomor_whatsapp)->toBe('6281234567890');
+    expect(Schema::hasColumn('customer', 'kota'))->toBeFalse();
+    expect(Schema::hasColumn('request_pesanan', 'teknik_custom'))->toBeFalse();
 });
 
 it('rejects invalid public requests without creating customers or orders', function () {
@@ -341,6 +367,57 @@ it('redirects browser form submissions to the public page with confirmation', fu
     expect(RequestPesanan::firstOrFail()->customer->nomor_whatsapp)->toBe('6281234567890');
 });
 
+it('renders a public order form with valid catalog and material choices', function () {
+    $bahan = katalog_bahan::create([
+        'nama_bahan' => 'Cotton Combed',
+        'kualitas_bahan' => 'Premium',
+        'status_ketersediaan' => 'tersedia',
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('action="'.route('order-requests.store').'"', false)
+        ->assertSee('enctype="multipart/form-data"', false)
+        ->assertSee('type="submit" class="btn-submit-order"', false)
+        ->assertSee('name="ukuran_detail"', false)
+        ->assertSee('value="'.$this->katalog->getKey().'"', false)
+        ->assertSee('value="'.$bahan->getKey().'"', false);
+});
+
+it('saves optional details submitted by the public order form', function () {
+    $bahan = katalog_bahan::create([
+        'nama_bahan' => 'Cotton Combed',
+        'kualitas_bahan' => 'Premium',
+        'status_ketersediaan' => 'tersedia',
+    ]);
+
+    $this->post(route('order-requests.store'), [
+        'nama_customer' => 'Pelanggan Baru',
+        'nomor_whatsapp' => '081234567890',
+        'katalog_id' => $this->katalog->getKey(),
+        'bahan_id' => $bahan->getKey(),
+        'jumlah_pesanan' => 24,
+        'ukuran_detail' => 'S(4), M(10), L(8), XL(2)',
+    ])->assertRedirect(route('home'))->assertSessionHas('order_submitted', true);
+
+    expect(RequestPesanan::firstOrFail())
+        ->bahan_id->toBe($bahan->getKey())
+        ->ukuran_detail->toBe('S(4), M(10), L(8), XL(2)');
+});
+
+it('shows validation feedback and keeps entered values on the public page', function () {
+    $this->followingRedirects()->from(route('home'))->post(route('order-requests.store'), [
+        'nama_customer' => 'Pelanggan Baru',
+        'nomor_whatsapp' => 'nomor tidak valid',
+        'katalog_id' => $this->katalog->getKey(),
+        'jumlah_pesanan' => 24,
+        'ukuran_detail' => 'M(24)',
+    ])->assertOk()
+        ->assertSee('Periksa kembali data berikut:')
+        ->assertSee('value="Pelanggan Baru"', false)
+        ->assertSee('value="M(24)"', false);
+});
+
 it('rate limits repeated public requests', function () {
     $payload = [
         'nama_customer' => 'Pelanggan Baru',
@@ -364,7 +441,6 @@ it('converts a request into one editable draft order without changing the origin
         ->create([
             'jumlah_pesanan' => 25,
             'ukuran_detail' => 'M: 10, L: 15',
-            'teknik_custom' => 'Sablon',
             'deskripsi_kebutuhan' => 'Logo depan',
         ]);
 
@@ -407,7 +483,8 @@ it('prevents a request from being converted twice and keeps drafts out of produc
     $order->update(['total_harga' => 100000]);
 
     Livewire::test(EditOrder::class, ['record' => $order->getKey()])
-        ->callAction('confirmOrder')
+        ->assertSeeInOrder(['Save changes', 'Konfirmasi Order', 'Cancel'])
+        ->callAction(TestAction::make('confirmOrder')->schemaComponent('form-actions', 'content'))
         ->assertHasNoActionErrors();
 
     expect($order->fresh()->status)->toBe('menunggu_pembayaran')

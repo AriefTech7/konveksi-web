@@ -74,7 +74,6 @@ class RequestPesanansTable
                                 'bahan_id' => $request->bahan_id,
                                 'jumlah_pesanan' => $request->jumlah_pesanan,
                                 'ukuran_detail' => $request->ukuran_detail,
-                                'teknik_custom' => $request->teknik_custom,
                                 'deskripsi_kebutuhan' => $request->deskripsi_kebutuhan,
                                 'file_desain' => $request->file_desain,
                                 'created_by' => auth()->id(),
@@ -92,7 +91,21 @@ class RequestPesanansTable
 
                         return redirect(OrderResource::getUrl('edit', ['record' => $order]));
                     }),
-                EditAction::make(),
+                EditAction::make()
+                    ->label('Edit')
+                    ->modal()
+                    ->modalHeading('Ubah Permintaan Pesanan')
+                    ->modalSubmitAction(
+                        fn (Action $action) => $action
+                            ->label('Simpan')
+                            ->icon('heroicon-o-check')
+                            ->color('success')
+                    )
+                    ->modalCancelAction(
+                        fn (Action $action) => $action
+                            ->label('Batal')
+                            ->color('danger')
+                    ),
                 Action::make('downloadDesign')->label('Unduh Desain')
                     ->visible(fn (RequestPesanan $record): bool => filled($record->file_desain))
                     ->url(fn (RequestPesanan $record): string => route('orders.design.download', $record))

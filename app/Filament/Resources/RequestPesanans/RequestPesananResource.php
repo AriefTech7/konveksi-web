@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\RequestPesanans;
 
-use App\Filament\Resources\RequestPesanans\Pages\EditRequestPesanan;
 use App\Filament\Resources\RequestPesanans\Pages\ListRequestPesanans;
 use App\Filament\Resources\RequestPesanans\Schemas\RequestPesananForm;
 use App\Filament\Resources\RequestPesanans\Tables\RequestPesanansTable;
@@ -57,7 +56,6 @@ class RequestPesananResource extends Resource
     {
         return [
             'index' => ListRequestPesanans::route('/'),
-            'edit' => EditRequestPesanan::route('/{record}/edit'),
         ];
     }
 }

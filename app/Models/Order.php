@@ -29,7 +29,6 @@ class Order extends Model
         'bahan_id',
         'jumlah_pesanan',
         'ukuran_detail',
-        'teknik_custom',
         'deskripsi_kebutuhan',
         'file_desain',
         'created_by',

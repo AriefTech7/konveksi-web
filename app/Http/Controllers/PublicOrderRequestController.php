@@ -27,7 +27,6 @@ class PublicOrderRequestController extends Controller
                     'nama_customer' => $data['nama_customer'],
                     'nomor_whatsapp' => $phoneNumber,
                     'alamat' => $data['alamat'] ?? null,
-                    'kota' => $data['kota'] ?? null,
                 ]);
 
                 return RequestPesanan::create([
@@ -36,7 +35,6 @@ class PublicOrderRequestController extends Controller
                     'bahan_id' => $data['bahan_id'] ?? null,
                     'jumlah_pesanan' => $data['jumlah_pesanan'],
                     'ukuran_detail' => $data['ukuran_detail'] ?? null,
-                    'teknik_custom' => $data['teknik_custom'] ?? null,
                     'deskripsi_kebutuhan' => $data['deskripsi_kebutuhan'] ?? null,
                     'deadline_kebutuhan' => $data['deadline_kebutuhan'] ?? null,
                     'file_desain' => $designPath,

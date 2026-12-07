@@ -21,22 +21,6 @@ class EditOrder extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('confirmOrder')
-                ->label('Konfirmasi Order')
-                ->color('success')
-                ->requiresConfirmation()
-                ->visible(fn (): bool => $this->record->status === 'draft')
-                ->action(function (): void {
-                    if ((int) ($this->data['total_harga'] ?? 0) < 1) {
-                        throw ValidationException::withMessages([
-                            'data.total_harga' => 'Masukkan nilai kesepakatan sebelum mengonfirmasi Order.',
-                        ]);
-                    }
-
-                    $this->save();
-                    $this->record->update(['status' => 'menunggu_pembayaran']);
-                    $this->refreshFormData(['status']);
-                }),
             Action::make('recordPayment')
                 ->label('Catat Pembayaran')
                 ->icon('heroicon-o-banknotes')
@@ -63,6 +47,30 @@ class EditOrder extends EditRecord
                     );
                     Notification::make()->title('Pembayaran berhasil dicatat')->success()->send();
                 }),
+        ];
+    }
+
+    protected function getFormActions(): array
+    {
+        return [
+            $this->getSaveFormAction(),
+            Action::make('confirmOrder')
+                ->label('Konfirmasi Order')
+                ->color('success')
+                ->requiresConfirmation()
+                ->visible(fn (): bool => $this->record->status === 'draft')
+                ->action(function (): void {
+                    if ((int) ($this->data['total_harga'] ?? 0) < 1) {
+                        throw ValidationException::withMessages([
+                            'data.total_harga' => 'Masukkan nilai kesepakatan sebelum mengonfirmasi Order.',
+                        ]);
+                    }
+
+                    $this->save();
+                    $this->record->update(['status' => 'menunggu_pembayaran']);
+                    $this->refreshFormData(['status']);
+                }),
+            $this->getCancelFormAction(),
         ];
     }
 
