@@ -42,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
                 'info' => Color::Blue,
             ])
             ->globalSearch(false)
+            ->resourceEditPageRedirect('index')
             ->navigationGroups([
                 NavigationGroup::make()->label('Operasional')->icon('heroicon-o-clipboard-document-list'),
                 NavigationGroup::make()->label('Produk')->icon('heroicon-o-cube'),
