@@ -1073,6 +1073,34 @@
         margin-bottom: 20px;
     }
 
+    .order-feedback {
+        padding: 14px 18px;
+        margin: 0 0 24px;
+        border-radius: 10px;
+        font-size: 13.5px;
+    }
+
+    .order-feedback-success {
+        background-color: #ECFDF5;
+        color: #166534;
+        border: 1px solid #86EFAC;
+    }
+
+    .order-feedback-error {
+        background-color: #FEF2F2;
+        color: #991B1B;
+        border: 1px solid #FCA5A5;
+    }
+
+    .order-feedback-error p {
+        margin: 0 0 8px;
+    }
+
+    .order-feedback-error ul {
+        margin: 0;
+        padding-left: 20px;
+    }
+
     .form-field label {
         font-size: 13px;
         font-weight: 700;
@@ -1094,6 +1122,7 @@
     .form-field input[type="tel"],
     .form-field input[type="number"],
     .form-field input[type="date"],
+    .form-field select,
     .form-field textarea {
         width: 100%;
         box-sizing: border-box;
@@ -1114,6 +1143,7 @@
     }
 
     .form-field input:focus,
+    .form-field select:focus,
     .form-field textarea:focus {
         background-color: #ffffff;
         border-color: var(--primary-orange);

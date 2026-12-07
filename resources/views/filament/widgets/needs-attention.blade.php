@@ -7,7 +7,7 @@
                     <a href="{{ $requestsUrl }}">Lihat semua <span aria-hidden="true">→</span></a>
                 </div>
                 @forelse ($requests as $request)
-                    <a class="cosmos-attention-item" href="{{ \App\Filament\Resources\RequestPesanans\RequestPesananResource::getUrl('edit', ['record' => $request]) }}">
+                    <a class="cosmos-attention-item" href="{{ \App\Filament\Resources\RequestPesanans\RequestPesananResource::getUrl(parameters: ['tableAction' => 'edit', 'tableActionRecord' => $request->getKey()]) }}">
                         <span class="cosmos-attention-copy">
                             <strong>{{ $request->customer?->nama_customer ?? 'Pelanggan' }}</strong>
                             <small>Permintaan #{{ $request->getKey() }} · {{ $request->created_at?->diffForHumans() }}</small>

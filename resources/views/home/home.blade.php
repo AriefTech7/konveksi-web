@@ -83,7 +83,8 @@
                     <span class="portfolio-eyebrow">PORTFOLIO PRODUKSI</span>
                     <h2 class="portfolio-title">Cek detail jahitan, bordir, dan sablon kami.</h2>
                     <p class="portfolio-subtitle">
-                        Lihat hasil pengerjaan asli mulai dari pemilihan bahan hingga finishing sebelum kamu memutuskan pesan.
+                        Lihat hasil pengerjaan asli mulai dari pemilihan bahan hingga finishing sebelum kamu memutuskan
+                        pesan.
                     </p>
                 </div>
                 <div class="portfolio-header-right">
@@ -99,7 +100,8 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Jahitan Rapi &amp; Presisi</h3>
-                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Necessitatibus exercitationem ducimus perferendis?</p>
+                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Necessitatibus exercitationem
+                                ducimus perferendis?</p>
                         </div>
                     </div>
 
@@ -132,12 +134,28 @@
                 <span class="order-eyebrow">FORMULIR PEMESANAN CUSTOM</span>
                 <h1 class="order-title">Mulai Konsultasi &amp; Pesan <span>Seragam Custom</span></h1>
                 <p class="order-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Deserunt nobis eius officia, earum quis porro. Dolore quaerat expedita quas architecto possimus voluptatibus necessitatibus quasi aspernatur?
+                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Deserunt nobis eius officia, earum quis porro.
+                    Dolore quaerat expedita quas architecto possimus voluptatibus necessitatibus quasi aspernatur?
                 </p>
             </div>
 
             <div class="order-form-card">
-                <form class="order-form">
+                @if (session('order_submitted'))
+                    <p class="order-feedback order-feedback-success" role="status">Permintaan pesanan berhasil dikirim.</p>
+                @endif
+                @if ($errors->any())
+                    <div class="order-feedback order-feedback-error" role="alert">
+                        <p>Periksa kembali data berikut:</p>
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+                <form class="order-form" action="{{ route('order-requests.store') }}" method="POST"
+                    enctype="multipart/form-data">
+                    @csrf
                     <div class="form-group-block">
                         <h3 class="form-block-title">
                             <span class="step-number">01</span> Informasi Pemesan
@@ -146,26 +164,22 @@
                         <div class="form-row-2">
                             <div class="form-field">
                                 <label for="nama_customer">Nama Customer / Instansi <span class="req">*</span></label>
-                                <input type="text"
-                                    id="nama_customer"
-                                    name="nama_customer"
+                                <input type="text" id="nama_customer" name="nama_customer"
+                                    value="{{ old('nama_customer') }}" required
                                     placeholder="Contoh: Budi Santoso / Himpunan TI PCR">
                             </div>
                             <div class="form-field">
                                 <label for="nomor_whatsapp">Nomor WhatsApp Aktif <span class="req">*</span></label>
-                                <input type="tel"
-                                    id="nomor_whatsapp"
-                                    name="nomor_whatsapp"
+                                <input type="tel" id="nomor_whatsapp" name="nomor_whatsapp"
+                                    value="{{ old('nomor_whatsapp') }}" required
                                     placeholder="Contoh: 081234567890">
                             </div>
                         </div>
 
                         <div class="form-field">
-                            <label for="alamat">Alamat Lengkap Pengiriman / Domisili <span class="req">*</span></label>
-                            <textarea id="alamat"
-                                    name="alamat"
-                                    rows="2"
-                                    placeholder="Masukkan alamat lengkap (Jalan, Kelurahan, Kecamatan, Kota)"></textarea>
+                                <label for="alamat">Alamat Lengkap Pengiriman / Domisili <span class="opt">(Opsional)</span></label>
+                                <textarea id="alamat" name="alamat" rows="2"
+                                placeholder="Masukkan alamat lengkap (Jalan, Kelurahan, Kecamatan, Kota)">{{ old('alamat') }}</textarea>
                         </div>
                     </div>
 
@@ -178,50 +192,51 @@
 
                         <div class="form-row-2">
                             <div class="form-field">
-                                <label for="nama_baju">Nama / Jenis Baju <span class="req">*</span></label>
-                                <input type="text"
-                                    id="nama_baju"
-                                    name="nama_baju"
-                                    placeholder="Contoh: Kemeja PDL, Jaket Himpunan, Kaos Event">
+                                <label for="katalog_id">Nama / Jenis Baju <span class="req">*</span></label>
+                                <select id="katalog_id" name="katalog_id" required>
+                                    <option value="">Pilih produk</option>
+                                    @foreach ($katalog as $produk)
+                                        <option value="{{ $produk->katalog_id }}" @selected(old('katalog_id') == $produk->katalog_id)>
+                                            {{ $produk->nama_katalog }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div class="form-field">
-                                <label for="bahan_baju">Pilihan Bahan Baju <span class="req">*</span></label>
-                                <input type="text"
-                                    id="bahan_baju"
-                                    name="bahan_baju"
-                                    placeholder="Contoh: American Drill, Cotton Combed 24s, Nagata">
+                                <label for="bahan_id">Pilihan Bahan Baju (Opsional)</label>
+                                <select id="bahan_id" name="bahan_id">
+                                    <option value="">Belum menentukan bahan</option>
+                                    @foreach ($katalogBahan as $bahan)
+                                        <option value="{{ $bahan->bahan_id }}" @selected(old('bahan_id') == $bahan->bahan_id)>
+                                            {{ $bahan->nama_bahan }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
 
                         <div class="form-row-3">
                             <div class="form-field">
                                 <label for="jumlah_pesanan">Jumlah Pesanan (Pcs) <span class="req">*</span></label>
-                                <input type="number"
-                                    id="jumlah_pesanan"
-                                    name="jumlah_pesanan"
-                                    min="1"
-                                    placeholder="Contoh: 24">
+                                <input type="number" id="jumlah_pesanan" name="jumlah_pesanan" min="1"
+                                    max="1000000" value="{{ old('jumlah_pesanan') }}" required placeholder="Contoh: 24">
                             </div>
                             <div class="form-field">
-                                <label for="ukuran">Rincian Ukuran <span class="req">*</span></label>
-                                <input type="text"
-                                    id="ukuran"
-                                    name="ukuran"
-                                    placeholder="Contoh: S(4), M(10), L(8), XL(2)">
+                                <label for="ukuran_detail">Rincian Ukuran <span class="opt">(Opsional)</span></label>
+                                <input type="text" id="ukuran_detail" name="ukuran_detail"
+                                    value="{{ old('ukuran_detail') }}" placeholder="Contoh: S(4), M(10), L(8), XL(2)">
                             </div>
                             <div class="form-field">
-                                <label for="deadline_kebutuhan">Deadline Kebutuhan <span class="req">*</span></label>
-                                <input type="date"
-                                    id="deadline_kebutuhan"
-                                    name="deadline_kebutuhan">
+                                <label for="deadline_kebutuhan">Deadline Kebutuhan <span class="opt">(Opsional)</span></label>
+                                <input type="date" id="deadline_kebutuhan" name="deadline_kebutuhan"
+                                    value="{{ old('deadline_kebutuhan') }}">
                             </div>
                         </div>
                         <div class="form-field">
-                            <label for="deskripsi_kebutuhan">Deskripsi Kebutuhan &amp; Detail Bordir/Sablon <span class="req">*</span></label>
-                            <textarea id="deskripsi_kebutuhan"
-                                    name="deskripsi_kebutuhan"
-                                    rows="4"
-                                    placeholder="Jelaskan warna kain, posisi bordir/sablon (dada kiri, punggung, lengan), variasi list, kancing, atau catatan khusus lainnya..."></textarea>
+                            <label for="deskripsi_kebutuhan">Deskripsi Kebutuhan &amp; Detail Bordir/Sablon <span
+                                    class="opt">(Opsional)</span></label>
+                            <textarea id="deskripsi_kebutuhan" name="deskripsi_kebutuhan" rows="4"
+                                placeholder="Jelaskan warna kain, posisi bordir/sablon (dada kiri, punggung, lengan), variasi list, kancing, atau catatan khusus lainnya...">{{ old('deskripsi_kebutuhan') }}</textarea>
                         </div>
 
                         <div class="form-field">
@@ -229,20 +244,19 @@
                                 File Desain / Referensi Gambar <span class="opt">(Opsional)</span>
                             </label>
                             <div class="file-upload-box">
-                                <input type="file"
-                                    id="file_desain"
-                                    name="file_desain"
-                                    accept=".jpg,.jpeg,.png,.pdf,.cdr,.ai,.zip">
+                                <input type="file" id="file_desain" name="file_desain"
+                                    accept=".jpg,.jpeg,.png,.pdf,.webp">
                                 <div class="file-upload-hint">
                                     <i class="fas fa-cloud-upload-alt"></i>
-                                    <span>Unggah file mockup, logo, atau referensi model (JPG, PNG, PDF, CDR, AI, ZIP — Maks. 10MB). Kosongkan jika belum ada desain.</span>
+                                    <span>Unggah file mockup, logo, atau referensi model (JPG/JPEG, PNG, PDF, WEBP — maks.
+                                        10MB). Kosongkan jika belum ada desain.</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="form-submit-bar">
-                        <button type="button" class="btn-submit-order">
+                        <button type="submit" class="btn-submit-order">
                             <span>Kirim Data Pemesanan</span>
                             <i class="fas fa-paper-plane"></i>
                         </button>
@@ -259,17 +273,17 @@
             </div>
             <div class="faq-list">
                 @foreach ($faqs as $faq)
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>{{ $faq->pertanyaan }}</span>
-                        <i class="fas fa-chevron-down faq-icon"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>
-                            {!! str($faq->jawaban)->sanitizeHtml() !!}
-                        </p>
-                    </div>
-                </details>
+                    <details class="faq-item">
+                        <summary class="faq-question">
+                            <span>{{ $faq->pertanyaan }}</span>
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </summary>
+                        <div class="faq-answer">
+                            <p>
+                                {!! str($faq->jawaban)->sanitizeHtml() !!}
+                            </p>
+                        </div>
+                    </details>
                 @endforeach
             </div>
         </div>

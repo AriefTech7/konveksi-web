@@ -169,7 +169,6 @@ class DemoDataSeeder extends Seeder
                 'bahan_id' => $material->getKey(),
                 'jumlah_pesanan' => $request->jumlah_pesanan,
                 'ukuran_detail' => $request->ukuran_detail,
-                'teknik_custom' => $request->teknik_custom,
                 'deskripsi_kebutuhan' => $request->deskripsi_kebutuhan,
                 'created_by' => $actor->getKey(),
             ]));
