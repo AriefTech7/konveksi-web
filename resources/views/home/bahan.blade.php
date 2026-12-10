@@ -13,12 +13,15 @@
                 </p>
 
                 <div class="fabric-hero-actions">
-                    <a href="https://wa.me/6285272212488?text={{ urlencode('Halo Comos Project, saya ingin konsultasi pemilihan jenis bahan kain untuk produksi.') }}"
-                       target="_blank"
-                       class="btn-fabric-primary">
-                        <i class="fab fa-whatsapp"></i>
-                        <span>Konsultasi Bahan via WhatsApp</span>
-                    </a>
+                    @if ($whatsappUrl)
+                        <a href="{{ $whatsappUrl }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn-fabric-primary">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>Konsultasi Bahan via WhatsApp</span>
+                        </a>
+                    @endif
                     <a href="#katalog-bahan" class="btn-fabric-outline">
                         <span>Lihat Katalog Bahan</span>
                         <i class="fas fa-arrow-down"></i>

@@ -134,11 +134,14 @@
                 <h3>Lorem ipsum dolor, sit amet consectetur adipisicing.</h3>
                 <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Molestiae sint quis saepe cum..</p>
             </div>
-            <a href="https://wa.me/6285272212488?text={{ urlencode('Halo Comos Project, saya ingin konsultasi pembuatan seragam custom.') }}"
-               target="_blank"
-               class="btn-bottom-cta">
-                <i class="fab fa-whatsapp"></i> Konsultasi Desain Gratis
-            </a>
+            @if ($whatsappUrl)
+                <a href="{{ $whatsappUrl }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn-bottom-cta">
+                    <i class="fab fa-whatsapp"></i> Konsultasi Desain Gratis
+                </a>
+            @endif
         </div>
     </div>
 </section>

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\katalog_bahan;
+use App\Services\WhatsappLinkService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class BahanController extends Controller
@@ -10,11 +12,12 @@ class BahanController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request, WhatsappLinkService $whatsappLinks): View
     {
         $bahans = katalog_bahan::latest('bahan_id')->get();
+        $whatsappUrl = $whatsappLinks->url('Halo Comos Project, saya ingin konsultasi pemilihan jenis bahan kain untuk produksi.');
 
-        return view('home.bahan', compact('bahans'));
+        return view('home.bahan', compact('bahans', 'whatsappUrl'));
     }
 
     /**

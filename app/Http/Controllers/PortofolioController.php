@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\kategori_produk;
 use App\Models\portfolio;
+use App\Services\WhatsappLinkService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class PortofolioController extends Controller
@@ -11,7 +13,7 @@ class PortofolioController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request, WhatsappLinkService $whatsappLinks): View
     {
         $filterableColumns = ['kategori_id'];
         $searchableColumns = ['nama_portofolio', 'deskripsi_portofolio'];
@@ -25,8 +27,9 @@ class PortofolioController extends Controller
 
         $totalPortfolios = portfolio::count();
         $kategoris = kategori_produk::all();
+        $whatsappUrl = $whatsappLinks->url('Halo Comos Project, saya ingin konsultasi pembuatan seragam custom.');
 
-        return view('home.porto', compact('portfolios', 'totalPortfolios', 'kategoris'));
+        return view('home.porto', compact('portfolios', 'totalPortfolios', 'kategoris', 'whatsappUrl'));
     }
 
     /**
