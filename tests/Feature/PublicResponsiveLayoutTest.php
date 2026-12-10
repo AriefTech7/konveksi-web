@@ -19,7 +19,7 @@ it('provides an accessible mobile navigation control on public pages', function 
     expect($navigation->length)->toBe(1);
     expect($navigation->item(0)->getAttribute('aria-label'))->toBe('Navigasi utama');
     expect($xpath->query('//nav[@id="public-navigation"]//a')->length)->toBe(6);
-})->with(['/home', '/portofolio']);
+})->with(['/home', '/portofolio', '/bahan']);
 
 it('keeps an escaped search value in the labelled portfolio search form', function () {
     $search = '<script>alert("unsafe")</script>';

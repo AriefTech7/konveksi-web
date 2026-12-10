@@ -99,6 +99,35 @@
                 </div>
             @endforelse
         </div>
+        @if ($portfolios->hasPages())
+            <div class="gallery-pagination-wrapper">
+                <div class="pagination-info">
+                    Menampilkan <strong>{{ $portfolios->firstItem() }}–{{ $portfolios->lastItem() }}</strong>
+                    dari <strong>{{ $portfolios->total() }}</strong> portofolio
+                </div>
+                <nav class="custom-pagination" aria-label="Navigasi halaman portofolio">
+                    @if ($portfolios->onFirstPage())
+                        <span class="page-btn disabled" aria-disabled="true">&lsaquo;</span>
+                    @else
+                        <a class="page-btn" href="{{ $portfolios->previousPageUrl() }}" rel="prev" aria-label="Halaman sebelumnya">&lsaquo;</a>
+                    @endif
+
+                    @foreach ($portfolios->getUrlRange(1, $portfolios->lastPage()) as $page => $url)
+                        @if ($page == $portfolios->currentPage())
+                            <span class="page-btn active" aria-current="page">{{ $page }}</span>
+                        @else
+                            <a class="page-btn" href="{{ $url }}">{{ $page }}</a>
+                        @endif
+                    @endforeach
+
+                    @if ($portfolios->hasMorePages())
+                        <a class="page-btn" href="{{ $portfolios->nextPageUrl() }}" rel="next" aria-label="Halaman berikutnya">&rsaquo;</a>
+                    @else
+                        <span class="page-btn disabled" aria-disabled="true">&rsaquo;</span>
+                    @endif
+                </nav>
+            </div>
+        @endif
         <div class="gallery-bottom-cta">
             <div class="bottom-cta-text">
                 <span class="bottom-cta-eyebrow">CUSTOM APPAREL &amp; SERAGAM</span>

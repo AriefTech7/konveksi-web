@@ -10,6 +10,7 @@
     <link rel="icon" href="{{asset('images/favicon-v5.svg')}}">
     @include("layouts.css")
     @include("layouts.css-porto")
+    @include("layouts.css-bahan")
 </head>
 
 <body>

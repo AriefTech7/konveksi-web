@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\portfolio;
 use App\Models\kategori_produk;
+use App\Models\portfolio;
 use Illuminate\Http\Request;
 
 class PortofolioController extends Controller
@@ -17,7 +17,7 @@ class PortofolioController extends Controller
         $searchableColumns = ['nama_portofolio', 'deskripsi_portofolio'];
 
         $portfolios = portfolio::with('kategori')
-            ->latest()
+            ->latest('portofolio_id')
             ->filter($request, $filterableColumns)
             ->search($request, $searchableColumns)
             ->paginate(8) // 4 kolom x 2 baris = maksimal 8 item per halaman
