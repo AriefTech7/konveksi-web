@@ -62,7 +62,7 @@ function recordTrackingDeposit(Order $order, User $admin, KategoriKeuangan $cate
 {
     return app(FinanceTransactionService::class)->recordOrderPayment($order, [
         'kategori_keuangan_id' => $category->getKey(),
-        'nominal' => 25000,
+        'nominal' => 30000,
         'tanggal_transaksi' => today()->toDateString(),
         'metode_pembayaran' => 'transfer',
     ], $admin);

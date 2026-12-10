@@ -19,6 +19,7 @@
                     <input
                         type="text"
                         name="q"
+                        aria-label="Cari portofolio"
                         value="{{ request('q') }}"
                         placeholder="Cari portofolio (misal: Kemeja PDL, Kaos, Jaket)..."
                         class="portfolio-search-input"

@@ -6,6 +6,9 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -16,6 +19,7 @@ class KatalogBahansTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('nama_bahan')
                     ->label('Nama Bahan')
@@ -24,6 +28,7 @@ class KatalogBahansTable
                     ->label('Kualitas Bahan')
                     ->searchable(),
                 TextColumn::make('deskripsi')
+                    ->visibleFrom('md')
                     ->label('Deskripsi')
                     ->searchable()
                     ->limit(55),
@@ -58,8 +63,23 @@ class KatalogBahansTable
                     ]),
             ])
             ->recordActions([
+                ViewAction::make()
+                    ->label('Detail')
+                    ->schema([
+                        TextEntry::make('nama_bahan')->label('Nama Bahan'),
+                        TextEntry::make('kualitas_bahan')->label('Kualitas Bahan'),
+                        TextEntry::make('status_ketersediaan')->label('Status Ketersediaan')
+                            ->formatStateUsing(fn (string $state): string => match ($state) {
+                                'perlu_konfirmasi' => 'Perlu Konfirmasi',
+                                'tersedia' => 'Tersedia',
+                                'tidak_tersedia' => 'Tidak Tersedia',
+                                default => $state,
+                            }),
+                        TextEntry::make('deskripsi')->label('Deskripsi'),
+                        ImageEntry::make('gambar_bahan')->label('Gambar')->disk('public'),
+                    ]),
                 EditAction::make()
-                    ->label('Edit')
+                    ->label('Ubah')
                     ->modal(),
                 DeleteAction::make()
                     ->label('Hapus'),

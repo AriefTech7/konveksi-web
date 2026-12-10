@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\TransaksiKeuangans\Schemas;
 
 use App\Models\KategoriKeuangan;
+use App\Models\Order;
 use App\Models\TransaksiKeuangan;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -13,6 +15,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class TransaksiKeuanganForm
 {
@@ -22,6 +25,7 @@ class TransaksiKeuanganForm
             ->components([
                 Section::make('Detail Transaksi')
                     ->schema([
+                        Hidden::make('payment_key')->default(fn (): string => (string) Str::uuid()),
                         Select::make('jenis')
                             ->label('Jenis')
                             ->options(['pemasukan' => 'Pemasukan', 'pengeluaran' => 'Pengeluaran'])
@@ -55,7 +59,10 @@ class TransaksiKeuanganForm
                                 name: 'order',
                                 titleAttribute: 'nomor_order',
                                 modifyQueryUsing: fn (Builder $query): Builder => $query
-                                    ->whereNotIn('status', ['draft', 'dibatalkan'])
+                                    ->when(! (auth()->user()?->can('verify-order-payment') ?? false), fn (Builder $query): Builder => $query->whereNull('quote_id'))
+                                    ->where('status', '!=', 'dibatalkan')
+                                    ->where(fn (Builder $query): Builder => $query->where('status', '!=', 'draft')
+                                        ->orWhereHas('quote', fn (Builder $quote): Builder => $quote->where('status', 'approved')))
                                     ->where('total_harga', '>', 0),
                             )
                             ->searchable()
@@ -63,7 +70,12 @@ class TransaksiKeuanganForm
                             ->nullable()
                             ->visible(fn (Get $get): bool => $get('jenis') === 'pemasukan')
                             ->disabled(fn (?TransaksiKeuangan $record): bool => filled($record?->order_id))
-                            ->helperText('Opsional. Hanya order terkonfirmasi dengan total harga yang dapat dipilih untuk pembayaran.'),
+                            ->helperText('Draft penawaran yang disetujui juga bisa menerima DP. Pencatatan berarti pembayaran sudah diverifikasi.'),
+                        TextInput::make('referensi')->label('Referensi/Bukti Pembayaran')->maxLength(255)
+                            ->required(fn (Get $get): bool => filled(Order::query()->find($get('order_id'))?->quote_id)),
+                        Textarea::make('correction_reason')->label('Alasan Koreksi')
+                            ->visible(fn (?TransaksiKeuangan $record): bool => filled($record?->order?->quote_id))
+                            ->required()->maxLength(2000),
                         Textarea::make('deskripsi')->label('Deskripsi/Catatan')->helperText('Opsional. Jelaskan singkat tujuan transaksi.')->rows(3)->nullable()->columnSpanFull(),
                     ])->columnSpanFull(),
             ]);

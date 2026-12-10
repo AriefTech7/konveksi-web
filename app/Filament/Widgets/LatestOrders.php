@@ -16,9 +16,9 @@ class LatestOrders extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Aktivitas Order Terbaru')
-            ->description('Cari order, pantau status, dan lanjutkan pekerjaan.')
-            ->query(Order::query()->with('requestPesanan.customer'))
+            ->heading('Order Terbaru')
+            ->query(Order::query()->with('requestPesanan.customer')->where('status', '!=', 'draft'))
+            ->stackedOnMobile()
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('nomor_order')->label('Order')->searchable()->sortable()->limit(24),
@@ -37,7 +37,7 @@ class LatestOrders extends TableWidget
             ->filters([SelectFilter::make('status')->options(Order::STATUSES)])
             ->recordUrl(fn (Order $record): string => OrderResource::getUrl('edit', ['record' => $record]))
             ->emptyStateHeading('Belum ada order')
-            ->emptyStateDescription('Order yang dibuat dari permintaan pelanggan akan tampil di sini.')
+            ->emptyStateDescription('Draft internal tersedia di daftar Order.')
             ->defaultPaginationPageOption(5)
             ->paginationPageOptions([5, 10, 25]);
     }

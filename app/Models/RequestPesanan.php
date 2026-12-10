@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Validation\ValidationException;
 
 class RequestPesanan extends Model
 {
@@ -22,6 +24,8 @@ class RequestPesanan extends Model
         'selesai' => 'Selesai',
         'dibatalkan' => 'Dibatalkan',
         'dikonversi' => 'Dikonversi',
+        'menunggu_persetujuan' => 'Menunggu Persetujuan Pelanggan',
+        'menunggu_dp' => 'Menunggu DP 30%',
     ];
 
     protected $table = 'request_pesanan';
@@ -39,6 +43,7 @@ class RequestPesanan extends Model
         'file_desain',
         'catatan_admin',
         'status',
+        'active_quote_id',
     ];
 
     protected $attributes = [
@@ -71,6 +76,41 @@ class RequestPesanan extends Model
     public function order(): HasOne
     {
         return $this->hasOne(Order::class, 'request_id', 'request_id');
+    }
+
+    public function activeQuote(): BelongsTo
+    {
+        return $this->belongsTo(OrderQuote::class, 'active_quote_id');
+    }
+
+    public function quotes(): HasMany
+    {
+        return $this->hasMany(OrderQuote::class, 'request_id', 'request_id')->orderByDesc('version');
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $request): void {
+            if (! $request->isDirty('status')) {
+                return;
+            }
+            $order = $request->order()->first();
+            if ($request->getOriginal('status') === 'dikonversi' && $request->status !== 'dikonversi') {
+                throw ValidationException::withMessages(['status' => 'Permintaan yang sudah dikonversi tidak dapat diubah statusnya.']);
+            }
+            if ($request->status === 'dikonversi' && (! $order || $order->status === 'draft' || $order->total_harga < 1 || $order->paidAmount() < $order->minimumDeposit())) {
+                throw ValidationException::withMessages(['status' => 'Konversi hanya dilakukan otomatis setelah DP terverifikasi mencapai 30%.']);
+            }
+            if ($request->status === 'menunggu_dp' && $request->activeQuote()->value('status') !== 'approved') {
+                throw ValidationException::withMessages(['status' => 'Persetujuan penawaran wajib dicatat terlebih dahulu.']);
+            }
+            if ($request->status === 'menunggu_persetujuan' && $request->activeQuote()->value('status') !== 'pending') {
+                throw ValidationException::withMessages(['status' => 'Buat penawaran terlebih dahulu.']);
+            }
+            if ($request->active_quote_id && in_array($request->status, ['dibatalkan', 'baru', 'diperiksa', 'dihubungi', 'diproses', 'selesai'], true)) {
+                throw ValidationException::withMessages(['status' => 'Gunakan aksi penawaran atau pembatalan untuk mengubah alur ini.']);
+            }
+        });
     }
 
     public function scopeDueSoon(Builder $query): Builder

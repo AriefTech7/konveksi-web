@@ -46,20 +46,20 @@ class Settings extends Page implements HasSchemas
                 Section::make('Pengaturan WhatsApp')
                     ->schema([
                         TextInput::make('display_name')
-                            ->label('Nama Whatsapp')
+                            ->label('Nama WhatsApp')
                             ->maxLength(255)
                             ->required(),
                         TextInput::make('phone_number')
-                            ->label('Nomor Whatsapp')
+                            ->label('Nomor WhatsApp')
                             ->tel()
                             ->maxLength(25)
                             ->rule('regex:/^\+?[0-9\s\-()]{8,25}$/')
                             ->required(),
                         Textarea::make('default_message')
-                            ->label('Pesan Default')
+                            ->label('Pesan Awal')
                             ->rows(3)
                             ->maxLength(1000)
-                            ->placeholder('Masukkan pesan default yang akan dikirim ke pelanggan.'),
+                            ->placeholder('Contoh: Halo, saya ingin menanyakan pesanan kaos.'),
                         Toggle::make('is_active')
                             ->label('WhatsApp Aktif')
                             ->default(true),

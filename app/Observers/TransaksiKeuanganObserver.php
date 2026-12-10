@@ -53,14 +53,20 @@ class TransaksiKeuanganObserver
     /**
      * Handle the TransaksiKeuangan "restored" event.
      */
+    public function restoring(TransaksiKeuangan $transaksiKeuangan): void
+    {
+        $transaksiKeuangan->auditBefore = $transaksiKeuangan->auditSnapshot();
+    }
+
     public function restored(TransaksiKeuangan $transaksiKeuangan): void
     {
         $this->record(
             $transaksiKeuangan,
             'dipulihkan',
-            $transaksiKeuangan->auditSnapshot(),
+            $transaksiKeuangan->auditBefore,
             $transaksiKeuangan->auditSnapshot(),
         );
+        $transaksiKeuangan->auditBefore = null;
     }
 
     /**
@@ -90,7 +96,7 @@ class TransaksiKeuanganObserver
     ): void {
         TransaksiKeuanganAudit::query()->create([
             'transaksi_keuangan_id' => $preserveTransactionId ? $transaction->getKey() : null,
-            'actor_id' => auth()->id(),
+            'actor_id' => $transaction->auditActorId ?? auth()->id(),
             'aksi' => $action,
             'sebelum' => $before,
             'sesudah' => $after,

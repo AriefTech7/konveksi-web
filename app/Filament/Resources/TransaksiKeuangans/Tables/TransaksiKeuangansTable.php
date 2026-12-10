@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\TransaksiKeuangans\Tables;
 
 use App\Models\TransaksiKeuangan;
+use App\Services\FinanceTransactionService;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Textarea;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -46,9 +48,25 @@ class TransaksiKeuangansTable
                     ->when($data['sampai'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('tanggal_transaksi', '<=', $date))),
             ])
             ->recordActions([
-                EditAction::make(),
-                DeleteAction::make()->label('Hapus')->visible(fn (TransaksiKeuangan $record): bool => ! $record->trashed()),
-                RestoreAction::make()->visible(fn (TransaksiKeuangan $record): bool => $record->trashed()),
+                EditAction::make()
+                    ->visible(fn (TransaksiKeuangan $record): bool => ! $record->order?->quote_id || (auth()->user()?->can('verify-order-payment') ?? false)),
+                DeleteAction::make()->label('Hapus')
+                    ->visible(fn (TransaksiKeuangan $record): bool => ! $record->trashed()
+                        && (! $record->order?->quote_id || (auth()->user()?->can('verify-order-payment') ?? false)))
+                    ->schema([Textarea::make('reason')->label('Alasan Pembatalan Pembayaran')->required(fn (TransaksiKeuangan $record): bool => filled($record->order?->quote_id))->maxLength(2000)])
+                    ->using(function (TransaksiKeuangan $record, array $data, FinanceTransactionService $service): bool {
+                        $service->void($record, $data['reason'] ?? 'Hapus transaksi', auth()->user());
+
+                        return true;
+                    }),
+                RestoreAction::make()->visible(fn (TransaksiKeuangan $record): bool => $record->trashed()
+                    && (! $record->order?->quote_id || (auth()->user()?->can('verify-order-payment') ?? false)))
+                    ->schema([Textarea::make('reason')->label('Alasan Pemulihan Pembayaran')->required(fn (TransaksiKeuangan $record): bool => filled($record->order?->quote_id))->maxLength(2000)])
+                    ->using(function (TransaksiKeuangan $record, array $data, FinanceTransactionService $service): bool {
+                        $service->restore($record, $data['reason'] ?? 'Pulihkan transaksi', auth()->user());
+
+                        return true;
+                    }),
             ])
             ->toolbarActions([]);
     }

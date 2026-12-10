@@ -13,9 +13,14 @@
 
     .portfolio-header-grid {
         display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
         gap: 40px;
         align-items: flex-end;
+    }
+
+    .portfolio-header-grid > * {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     .portfolio-page-eyebrow {
@@ -80,7 +85,9 @@
     }
 
     .portfolio-search-input {
-        flex: 1;
+        flex: 1 1 0;
+        min-width: 0;
+        width: 100%;
         border: none;
         background: transparent;
         font-family: inherit;
@@ -95,6 +102,7 @@
     }
 
     .btn-search-portfolio {
+        flex-shrink: 0;
         background-color: var(--primary-orange);
         color: #ffffff;
         border: none;
@@ -113,7 +121,7 @@
 
     @media (max-width: 960px) {
         .portfolio-header-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 24px;
         }
         .portfolio-page-title {

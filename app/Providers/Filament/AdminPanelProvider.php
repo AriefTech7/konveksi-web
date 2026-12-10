@@ -14,6 +14,7 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -43,6 +44,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->globalSearch(false)
             ->resourceEditPageRedirect('index')
+            ->renderHook(TablesRenderHook::CONTENT_BEFORE, fn () => view('filament.tables.scroll-hint'))
             ->navigationGroups([
                 NavigationGroup::make()->label('Operasional')->icon('heroicon-o-clipboard-document-list'),
                 NavigationGroup::make()->label('Produk')->icon('heroicon-o-cube'),

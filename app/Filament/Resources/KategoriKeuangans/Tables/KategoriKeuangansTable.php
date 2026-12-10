@@ -14,6 +14,7 @@ class KategoriKeuangansTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('nama')->label('Kategori')->searchable()->sortable(),
                 TextColumn::make('jenis')
@@ -34,10 +35,10 @@ class KategoriKeuangansTable
             ])
             ->recordActions([
                 EditAction::make()
-                    ->label('Edit')
+                    ->label('Ubah')
                     ->modal(),
                 DeleteAction::make()
-                    ->label('Delete'),
+                    ->label('Hapus'),
             ])
             ->toolbarActions([]);
     }

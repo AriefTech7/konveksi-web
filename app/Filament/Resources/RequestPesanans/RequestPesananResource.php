@@ -24,7 +24,7 @@ class RequestPesananResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Request Order';
+    protected static ?string $modelLabel = 'Permintaan Pesanan';
 
     protected static ?string $pluralModelLabel = 'Permintaan Pesanan';
 
@@ -39,7 +39,7 @@ class RequestPesananResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['customer', 'katalog', 'bahan']);
+        return parent::getEloquentQuery()->with(['customer', 'katalog', 'bahan', 'activeQuote', 'order']);
     }
 
     public static function form(Schema $schema): Schema

@@ -27,29 +27,28 @@ class OrderForm
                         Grid::make(1)
                             ->extraAttributes(['style' => 'align-self: start'])
                             ->schema([
-                                Section::make('Referensi Request')
-                                    ->description(fn (?Order $record): string => $record
-                                        ? "Request #{$record->request_id} · {$record->requestPesanan->customer->nama_customer} · WhatsApp {$record->requestPesanan->customer->nomor_whatsapp}"
-                                        : 'Order dibuat melalui konversi request.')
+                                Section::make('Permintaan Awal')
                                     ->schema([
                                         TextInput::make('nomor_order')->label('Nomor Order')->disabled()->dehydrated(false),
                                         TextInput::make('request_id')->label('ID Request')->disabled()->dehydrated(false),
-                                    ])->description(fn (?Order $record): string => $record
-                                        ? "Data request awal — produk: {$record->requestPesanan->katalog->nama_katalog}; bahan: ".($record->requestPesanan->bahan?->nama_bahan ?? 'Belum dipilih')."; jumlah: {$record->requestPesanan->jumlah_pesanan}; ukuran: ".($record->requestPesanan->ukuran_detail ?? '-').'; deskripsi: '.($record->requestPesanan->deskripsi_kebutuhan ?? '-')
-                                        : 'Order dibuat melalui konversi request.')
+                                        TextEntry::make('requestPesanan.customer.nama_customer')->label('Pelanggan'),
+                                        TextEntry::make('requestPesanan.customer.nomor_whatsapp')->label('WhatsApp'),
+                                        TextEntry::make('requestPesanan.jumlah_pesanan')->label('Jumlah Awal'),
+                                        TextEntry::make('requestPesanan.ukuran_detail')->label('Ukuran Awal')->placeholder('Belum diisi'),
+                                        TextEntry::make('requestPesanan.deskripsi_kebutuhan')->label('Catatan Pemesan')->columnSpanFull()->placeholder('Belum diisi'),
+                                    ])
                                     ->columns(2),
                                 Section::make('Pembayaran')
-                                    ->description(function (?Order $record): string {
-                                        if (! $record) {
-                                            return 'Simpan Order terlebih dahulu untuk mencatat pembayaran.';
-                                        }
-
-                                        $paid = (int) $record->transactions()->where('jenis', 'pemasukan')->sum('nominal');
-
-                                        return 'Harga kesepakatan: Rp '.number_format((int) $record->total_harga, 0, ',', '.')
-                                            .' · Sudah dibayar: Rp '.number_format($paid, 0, ',', '.')
-                                            .' · Sisa: Rp '.number_format(max(0, (int) $record->total_harga - $paid), 0, ',', '.');
-                                    })
+                                    ->schema([
+                                        TextEntry::make('agreement_total')->label('Harga Kesepakatan')->state(fn (?Order $record): int => (int) $record?->total_harga)->money('IDR'),
+                                        TextEntry::make('paid_total')->label('Sudah Dibayar')->state(fn (?Order $record): int => $record?->paidAmount() ?? 0)->money('IDR'),
+                                        TextEntry::make('minimum_deposit')->label('Minimum DP 30%')->state(fn (?Order $record): int => $record?->minimumDeposit() ?? 0)->money('IDR'),
+                                        TextEntry::make('remaining_total')->label('Sisa Tagihan')->state(fn (?Order $record): int => max(0, (int) $record?->total_harga - ($record?->paidAmount() ?? 0)))->money('IDR'),
+                                        TextEntry::make('deposit_status')->label('Status DP')
+                                            ->state(fn (?Order $record): string => $record && $record->total_harga > 0 && $record->paidAmount() >= $record->minimumDeposit()
+                                                ? 'DP terpenuhi' : 'DP belum cukup. Produksi belum dapat dilanjutkan.')
+                                            ->columnSpanFull(),
+                                    ])->columns(2)
                                     ->visible(fn (): bool => auth()->check()),
                                 Section::make('Riwayat Pembayaran')
                                     ->schema([
@@ -73,10 +72,14 @@ class OrderForm
                                     ->visible(fn (?Order $record): bool => $record !== null && auth()->check()),
                             ]),
                         Section::make('Detail Final Order')
+                            ->description(fn (?Order $record): ?string => $record?->quote_id
+                                ? 'Sesuai penawaran yang disetujui pelanggan. Revisi hanya sebelum pembayaran pertama.'
+                                : null)
+                            ->disabled(fn (?Order $record): bool => filled($record?->quote_id))
                             ->schema([
                                 Select::make('katalog_id')->label('Produk')->options(fn (): array => katalog::query()->orderBy('nama_katalog')->pluck('nama_katalog', 'katalog_id')->all())->searchable()->required(),
                                 Select::make('bahan_id')->label('Bahan')->options(fn (): array => katalog_bahan::query()->orderBy('nama_bahan')->pluck('nama_bahan', 'bahan_id')->all())->searchable()->nullable(),
-                                TextInput::make('jumlah_pesanan')->label('Jumlah')->numeric()->minValue(1)->required(),
+                                TextInput::make('jumlah_pesanan')->label('Jumlah')->integer()->minValue(1)->required(),
                                 TextInput::make('total_harga')
                                     ->label('Total Harga Kesepakatan (Rp)')
                                     ->numeric()

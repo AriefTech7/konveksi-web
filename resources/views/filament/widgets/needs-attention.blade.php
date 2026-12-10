@@ -1,40 +1,25 @@
 <x-filament-widgets::widget>
-    <x-filament::section heading="Perlu Perhatian" description="Permintaan baru dan tenggat produksi tujuh hari ke depan.">
+    <x-filament::section heading="Perlu Perhatian">
         <div class="cosmos-attention-grid">
-            <section aria-labelledby="cosmos-new-requests">
+            @forelse ($groups as $group)
+            <section aria-label="{{ $group['title'] }}">
                 <div class="cosmos-attention-heading">
-                    <h3 id="cosmos-new-requests">Permintaan Baru</h3>
-                    <a href="{{ $requestsUrl }}">Lihat semua <span aria-hidden="true">→</span></a>
+                    <h3>{{ $group['title'] }} <span class="cosmos-attention-count">{{ $group['count'] }}</span></h3>
+                    <a href="{{ $group['url'] }}">Lihat semua</a>
                 </div>
-                @forelse ($requests as $request)
-                    <a class="cosmos-attention-item" href="{{ \App\Filament\Resources\RequestPesanans\RequestPesananResource::getUrl(parameters: ['tableAction' => 'edit', 'tableActionRecord' => $request->getKey()]) }}">
+                @foreach ($group['items'] as $item)
+                    <a class="cosmos-attention-item" href="{{ $item['url'] }}">
                         <span class="cosmos-attention-copy">
-                            <strong>{{ $request->customer?->nama_customer ?? 'Pelanggan' }}</strong>
-                            <small>Permintaan #{{ $request->getKey() }} · {{ $request->created_at?->diffForHumans() }}</small>
+                            <strong>{{ $item['label'] }}</strong>
+                            <small>{{ $item['detail'] }}</small>
                         </span>
-                        <span class="cosmos-attention-status cosmos-attention-status-new">Baru</span>
+                        <span class="cosmos-attention-action">{{ $item['action'] }}</span>
                     </a>
-                @empty
-                    <p class="cosmos-attention-empty">Tidak ada permintaan baru. Permintaan masuk akan tampil di sini.</p>
-                @endforelse
+                @endforeach
             </section>
-            <section aria-labelledby="cosmos-due-orders">
-                <div class="cosmos-attention-heading">
-                    <h3 id="cosmos-due-orders">Deadline Produksi</h3>
-                    <a href="{{ $ordersUrl }}">Lihat semua <span aria-hidden="true">→</span></a>
-                </div>
-                @forelse ($orders as $order)
-                    <a class="cosmos-attention-item" href="{{ \App\Filament\Resources\Orders\OrderResource::getUrl('edit', ['record' => $order]) }}">
-                        <span class="cosmos-attention-copy">
-                            <strong>{{ $order->nomor_order }}</strong>
-                            <small>{{ $order->requestPesanan?->customer?->nama_customer ?? 'Pelanggan' }} · {{ $order->deadline_produksi->translatedFormat('d M Y') }}</small>
-                        </span>
-                        <span class="cosmos-attention-status cosmos-attention-status-warning">Segera</span>
-                    </a>
-                @empty
-                    <p class="cosmos-attention-empty">Tidak ada tenggat produksi dalam tujuh hari ke depan.</p>
-                @endforelse
-            </section>
+            @empty
+                <p class="cosmos-attention-empty">Tidak ada pekerjaan yang perlu ditindaklanjuti.</p>
+            @endforelse
         </div>
     </x-filament::section>
 </x-filament-widgets::widget>

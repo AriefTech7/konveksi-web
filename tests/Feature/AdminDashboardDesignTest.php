@@ -48,8 +48,7 @@ it('shows empty attention and order states when there is no work', function () {
     filament()->setCurrentPanel(filament()->getPanel('admin'));
 
     Livewire::test(NeedsAttention::class)
-        ->assertSee('Tidak ada permintaan baru')
-        ->assertSee('Tidak ada tenggat produksi');
+        ->assertSee('Tidak ada pekerjaan yang perlu ditindaklanjuti.');
 
     Livewire::test(LatestOrders::class)->assertSee('Belum ada order');
 });

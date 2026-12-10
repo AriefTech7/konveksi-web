@@ -10,7 +10,7 @@
                 </div>
             </a>
 
-            <nav class="navbar-menu">
+            <nav class="navbar-menu" id="public-navigation" aria-label="Navigasi utama">
                 <ul class="nav-list">
                     <li class="nav-item">
                         <a href="{{ url('/home') }}" class="nav-link {{ request()->is('home') || request()->is('/') ? 'active' : '' }}">HOME</a>
@@ -41,5 +41,16 @@
                     <span>Join With Us</span>
                 </a>
             </div>
+            <button
+                class="navbar-toggle"
+                type="button"
+                aria-controls="public-navigation"
+                aria-expanded="false"
+                aria-label="Buka menu navigasi"
+            >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
         </div>
     </header>

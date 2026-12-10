@@ -358,7 +358,8 @@ it('allows panel users without the finance admin flag to access finance pages', 
         ->assertSee('Pengelompokan Grafik')
         ->assertSee('Buka Buku Transaksi');
 
-    expect(app(Dashboard::class)->getWidgets())->toContain(OrderOverview::class, FinanceActivityOverview::class);
+    expect(app(Dashboard::class)->getWidgets())->toContain(OrderOverview::class);
+    expect(app(Dashboard::class)->getWidgets())->not->toContain(FinanceActivityOverview::class);
     expect(app(Dashboard::class)->getWidgets())->not->toContain(FinanceOverview::class);
     expect(app(Dashboard::class)->getWidgets())->not->toContain(FinanceCashflowChart::class);
     expect(app(FinanceDashboard::class)->getWidgets())->toContain(FinanceOverview::class, FinanceCashflowChart::class);

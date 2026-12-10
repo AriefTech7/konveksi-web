@@ -33,6 +33,9 @@ class OrderProgressService
         DB::transaction(function () use ($order, $actor): void {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->getKey());
 
+            if ($locked->quote_id) {
+                throw ValidationException::withMessages(['order' => 'Konfirmasi otomatis dilakukan setelah DP terverifikasi mencapai 30%.']);
+            }
             if ($locked->status !== 'draft' || (int) $locked->total_harga < 1) {
                 throw ValidationException::withMessages(['order' => 'Order harus berupa draft dengan nilai kesepakatan.']);
             }
@@ -42,13 +45,16 @@ class OrderProgressService
         });
     }
 
-    public function startProduction(Order $order, User $actor): void
+    public function startProduction(Order $order, User $actor, bool $productionReady = false): void
     {
         Gate::forUser($actor)->authorize('update', $order);
 
-        DB::transaction(function () use ($order, $actor): void {
+        DB::transaction(function () use ($order, $actor, $productionReady): void {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->getKey());
 
+            if ($locked->quote_id && (! $productionReady || $locked->bahan?->status_ketersediaan !== 'tersedia')) {
+                throw ValidationException::withMessages(['production_ready' => 'Pastikan bahan tersedia dan desain/spesifikasi siap diproduksi.']);
+            }
             if ($locked->status !== 'menunggu_pembayaran' || ! $locked->deadline_produksi || ! $this->hasDeposit($locked)) {
                 throw ValidationException::withMessages(['order' => 'Produksi membutuhkan order terkonfirmasi, DP, dan deadline produksi.']);
             }
@@ -86,6 +92,9 @@ class OrderProgressService
     public function cancel(Order $order, User $actor, string $reason): void
     {
         Gate::forUser($actor)->authorize('update', $order);
+        if ($order->quote_id) {
+            throw ValidationException::withMessages(['order' => 'Gunakan pembatalan penawaran dengan keputusan refund.']);
+        }
 
         DB::transaction(function () use ($order, $actor, $reason): void {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->getKey());
@@ -186,12 +195,22 @@ class OrderProgressService
     {
         $events = $this->events($order);
         $completed = $this->completedStages($events);
-        $deposit = $order->transactions()
+        $payments = $order->transactions()
             ->where('jenis', 'pemasukan')
             ->where('nominal', '>', 0)
-            ->orderBy('created_at')
+            ->when($order->quote_id !== null, fn ($query) => $query->whereNotNull('verified_at'))
+            ->when($order->quote_id !== null, fn ($query) => $query->orderBy('verified_at'), fn ($query) => $query->orderBy('created_at'))
             ->orderBy('id')
-            ->first(['created_at']);
+            ->get(['created_at', 'verified_at', 'nominal']);
+        $deposit = null;
+        $paid = 0;
+        foreach ($payments as $payment) {
+            $paid += $payment->nominal;
+            if ($order->total_harga > 0 && $paid >= $order->minimumDeposit()) {
+                $deposit = $payment;
+                break;
+            }
+        }
 
         $stages = self::STAGES;
 
@@ -202,7 +221,7 @@ class OrderProgressService
         $steps = [];
 
         foreach ($stages as $key => $label) {
-            $date = $key === 'payment' ? $deposit?->created_at : ($completed[$key] ?? null);
+            $date = $key === 'payment' ? ($deposit?->verified_at ?? $deposit?->created_at) : ($completed[$key] ?? null);
             $done = $key === 'payment' ? $deposit !== null : isset($completed[$key]);
 
             if ($key === 'confirmed' && $order->status !== 'draft' && ! $done) {
@@ -243,7 +262,7 @@ class OrderProgressService
 
     public function hasDeposit(Order $order): bool
     {
-        return $order->transactions()->where('jenis', 'pemasukan')->where('nominal', '>', 0)->exists();
+        return $order->total_harga > 0 && $order->paidAmount() >= $order->minimumDeposit();
     }
 
     /**

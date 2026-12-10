@@ -29,7 +29,7 @@
             </div>
 
             <div class="tracking-summary">
-                <div><span>Produk</span><strong>{{ $order->katalog->nama_katalog }}</strong></div>
+                <div><span>Produk</span><strong>{{ $order->agreement_snapshot['product_name'] ?? $order->katalog->nama_katalog }}</strong></div>
                 <div><span>Jumlah</span><strong>{{ $order->jumlah_pesanan }} pcs</strong></div>
                 <div>
                     <span>Estimasi selesai</span>

@@ -7,6 +7,8 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -15,6 +17,7 @@ class CustomersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('nama_customer')
                     ->label('Nama Pelanggan')
@@ -22,6 +25,7 @@ class CustomersTable
                 TextColumn::make('nomor_whatsapp')
                     ->label('Nomor WhatsApp'),
                 TextColumn::make('alamat')
+                    ->visibleFrom('md')
                     ->label('Alamat')
                     ->searchable(),
             ])
@@ -29,8 +33,15 @@ class CustomersTable
                 //
             ])
             ->recordActions([
+                ViewAction::make()
+                    ->label('Detail')
+                    ->schema([
+                        TextEntry::make('nama_customer')->label('Nama Pelanggan'),
+                        TextEntry::make('nomor_whatsapp')->label('Nomor WhatsApp'),
+                        TextEntry::make('alamat')->label('Alamat')->placeholder('Belum diisi'),
+                    ]),
                 EditAction::make()
-                    ->label('Edit')
+                    ->label('Ubah')
                     ->modal()
                     ->modalHeading('Ubah Pelanggan')
                     ->modalSubmitAction(
@@ -45,7 +56,7 @@ class CustomersTable
                             ->color('danger')
                     ),
                 DeleteAction::make()
-                    ->label('Delete'),
+                    ->label('Hapus'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -9,14 +9,17 @@ use App\Models\customer;
 use App\Models\katalog;
 use App\Models\katalog_bahan;
 use App\Models\kategori_produk;
+use App\Models\KategoriKeuangan;
 use App\Models\Order;
 use App\Models\RequestPesanan;
 use App\Models\User;
+use App\Services\OrderQuotationService;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -132,15 +135,17 @@ it('links each order statistic to the matching order list', function () {
     $this->actingAs(User::factory()->create());
 
     Livewire::test(OrderOverview::class)
-        ->assertSee('Total Order')
+        ->assertSee('Order Aktif')
+        ->assertSee('Draft Internal')
         ->assertSee('Dalam Produksi')
-        ->assertSee('Deadline Produksi 7 Hari')
-        ->assertSeeHtml('href="'.e(OrderResource::getUrl('index')).'"')
+        ->assertSeeHtml('href="'.e(OrderResource::getUrl('index', [
+            'filters' => ['aktif' => ['isActive' => true]],
+        ])).'"')
         ->assertSeeHtml('href="'.e(OrderResource::getUrl('index', [
             'filters' => ['status' => ['value' => 'produksi']],
         ])).'"')
         ->assertSeeHtml('href="'.e(OrderResource::getUrl('index', [
-            'filters' => ['deadline_mendekat' => ['isActive' => true]],
+            'filters' => ['status' => ['value' => 'draft']],
         ])).'"');
 });
 
@@ -434,8 +439,10 @@ it('rate limits repeated public requests', function () {
     expect(RequestPesanan::count())->toBe(5);
 });
 
-it('converts a request into one editable draft order without changing the original request', function () {
-    $this->actingAs(User::factory()->create());
+it('creates a locked quotation draft without changing the original public request', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['is_admin' => true])->save();
+    $this->actingAs($admin);
     $request = RequestPesanan::factory()
         ->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
         ->create([
@@ -444,8 +451,18 @@ it('converts a request into one editable draft order without changing the origin
             'deskripsi_kebutuhan' => 'Logo depan',
         ]);
 
+    $material = katalog_bahan::query()->create(['nama_bahan' => 'Cotton', 'kualitas_bahan' => 'Premium', 'status_ketersediaan' => 'tersedia']);
+    $quote = app(OrderQuotationService::class)->issue($request, [
+        'katalog_id' => $this->katalog->getKey(), 'bahan_id' => $material->getKey(),
+        'jumlah_pesanan' => 25, 'ukuran' => ['M' => 10, 'L' => 15],
+        'deskripsi_kebutuhan' => 'Logo depan', 'total_harga' => 1500000,
+        'deadline_produksi' => today()->addDays(14)->toDateString(), 'requires_custom_process' => true,
+        'revision_reason' => 'Penawaran awal',
+    ], $admin);
     Livewire::test(ListRequestPesanans::class)
-        ->callAction(TestAction::make('convertToOrder')->table($request));
+        ->callAction(TestAction::make('approveQuote')->table($request), [
+            'quote_id' => $quote->getKey(), 'approval_reference' => 'WhatsApp pelanggan setuju',
+        ])->assertHasNoActionErrors();
 
     $order = Order::query()->sole();
     expect($order->request_id)->toBe($request->getKey())
@@ -453,7 +470,7 @@ it('converts a request into one editable draft order without changing the origin
         ->and($order->created_by)->toBe(auth()->id())
         ->and($order->nomor_order)->toStartWith('ORD-'.now()->format('Y').'-')
         ->and($order->jumlah_pesanan)->toBe(25)
-        ->and($request->fresh()->status)->toBe('dikonversi')
+        ->and($request->fresh()->status)->toBe('menunggu_dp')
         ->and($order->requestPesanan->deskripsi_kebutuhan)->toBe('Logo depan');
 
     Livewire::test(EditOrder::class, ['record' => $order->getKey()])
@@ -462,29 +479,43 @@ it('converts a request into one editable draft order without changing the origin
         ->assertHasNoFormErrors();
 
     expect($request->fresh()->jumlah_pesanan)->toBe(25)
-        ->and($order->fresh()->jumlah_pesanan)->toBe(30)
+        ->and($order->fresh()->jumlah_pesanan)->toBe(25)
         ->and($order->fresh()->total_harga)->toBe(1500000);
 });
 
 it('prevents a request from being converted twice and keeps drafts out of production counts', function () {
-    $this->actingAs(User::factory()->create());
+    $admin = User::factory()->create();
+    $admin->forceFill(['is_admin' => true])->save();
+    $this->actingAs($admin);
     $request = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
 
+    $material = katalog_bahan::query()->create(['nama_bahan' => 'Cotton', 'kualitas_bahan' => 'Premium', 'status_ketersediaan' => 'tersedia']);
+    $quote = app(OrderQuotationService::class)->issue($request, [
+        'katalog_id' => $this->katalog->getKey(), 'bahan_id' => $material->getKey(),
+        'jumlah_pesanan' => 24, 'ukuran' => ['M' => 24],
+        'deskripsi_kebutuhan' => 'Logo depan', 'total_harga' => 100000,
+        'deadline_produksi' => today()->addDays(14)->toDateString(), 'requires_custom_process' => true,
+        'revision_reason' => 'Penawaran awal',
+    ], $admin);
     Livewire::test(ListRequestPesanans::class)
-        ->callAction(TestAction::make('convertToOrder')->table($request));
+        ->callAction(TestAction::make('approveQuote')->table($request), [
+            'quote_id' => $quote->getKey(), 'approval_reference' => 'WhatsApp pelanggan setuju',
+        ])->assertHasNoActionErrors();
 
     Livewire::test(ListRequestPesanans::class)
-        ->assertTableActionHidden('convertToOrder', $request);
+        ->assertTableActionHidden('approveQuote', $request->fresh());
 
     expect(Order::query()->count())->toBe(1)
         ->and(Order::query()->where('status', 'produksi')->count())->toBe(0);
 
     $order = Order::query()->firstOrFail();
-    $order->update(['total_harga' => 100000]);
-
+    $category = KategoriKeuangan::query()->create(['nama' => 'Pembayaran', 'jenis' => 'pemasukan', 'aktif' => true]);
     Livewire::test(EditOrder::class, ['record' => $order->getKey()])
-        ->assertSeeInOrder(['Save changes', 'Konfirmasi Order', 'Cancel'])
-        ->callAction(TestAction::make('confirmOrder')->schemaComponent('form-actions', 'content'))
+        ->callAction('recordPayment', [
+            'kategori_keuangan_id' => $category->getKey(), 'nominal' => 30000,
+            'tanggal_transaksi' => today()->toDateString(), 'metode_pembayaran' => 'transfer',
+            'referensi' => 'DP-TEST', 'payment_key' => (string) Str::uuid(),
+        ])
         ->assertHasNoActionErrors();
 
     expect($order->fresh()->status)->toBe('menunggu_pembayaran')

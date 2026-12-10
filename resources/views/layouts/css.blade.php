@@ -171,6 +171,26 @@
         background-color: var(--brand-brown);
     }
 
+    .navbar-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid #E7E5E4;
+        border-radius: 8px;
+        background: #ffffff;
+        color: var(--brand-brown);
+        cursor: pointer;
+    }
+
+    .navbar-toggle:focus-visible,
+    .nav-link:focus-visible {
+        outline: 2px solid var(--primary-orange);
+        outline-offset: 3px;
+    }
+
     @media (max-width: 1024px) {
         .nav-list {
             gap: 16px;
@@ -182,8 +202,67 @@
     }
 
     @media (max-width: 860px) {
+        .navbar-container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            gap: 12px 8px;
+            height: auto;
+            min-height: 84px;
+            box-sizing: border-box;
+            padding: 16px;
+        }
+
+        .navbar-logo {
+            min-width: 0;
+        }
+
+        .navbar-logo > img {
+            display: none;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            line-height: 1.15;
+        }
+
+        .navbar-action .btn-join {
+            font-size: 11px;
+            padding: 12px;
+            white-space: nowrap;
+        }
+
+        .navbar-toggle {
+            display: inline-flex;
+        }
+
         .navbar-menu {
             display: none;
+            grid-column: 1 / -1;
+            grid-row: 2;
+            max-height: calc(100dvh - 100px);
+            overflow-y: auto;
+            border-top: 1px solid #EFECE6;
+            padding-top: 12px;
+        }
+
+        .navbar[data-menu-open="true"] .navbar-menu {
+            display: block;
+        }
+
+        .nav-list {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            min-height: 44px;
+            box-sizing: border-box;
+            padding: 12px;
+            font-size: 13px;
         }
     }
     /* Navbar End */
