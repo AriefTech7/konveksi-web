@@ -153,7 +153,7 @@
         transform: translateY(0);
     }
 
-    .btn-join {
+    .btn-request {
         display: inline-flex;
         align-items: center;
         gap: 10px;
@@ -167,8 +167,17 @@
         transition: background-color 0.2s ease, transform 0.15s ease;
     }
 
-    .btn-join:hover {
+    .btn-request:hover {
         background-color: var(--brand-brown);
+    }
+
+    .btn-request:focus-visible {
+        outline: 2px solid var(--brand-brown);
+        outline-offset: 3px;
+    }
+
+    .nav-request-mobile {
+        display: none;
     }
 
     .navbar-toggle {
@@ -225,7 +234,7 @@
             line-height: 1.15;
         }
 
-        .navbar-action .btn-join {
+        .navbar-action .btn-request {
             font-size: 11px;
             padding: 12px;
             white-space: nowrap;
@@ -263,6 +272,20 @@
             box-sizing: border-box;
             padding: 12px;
             font-size: 13px;
+        }
+    }
+
+    @media (max-width: 540px) {
+        .navbar-container {
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        .navbar-action {
+            display: none;
+        }
+
+        .nav-request-mobile {
+            display: list-item;
         }
     }
     /* Navbar End */
@@ -1055,6 +1078,22 @@
         padding: 25px 24px 88px;
     }
 
+    .order-page {
+        padding-top: 48px;
+    }
+
+    .order-page .order-container {
+        max-width: 960px;
+    }
+
+    .order-teaser {
+        padding-top: 64px;
+    }
+
+    .order-teaser .order-header {
+        margin-bottom: 24px;
+    }
+
     .order-container {
         max-width: 1280px;
         margin: 0 auto;
@@ -1093,6 +1132,13 @@
         color: #6B625B;
         margin: 0;
         line-height: 1.65;
+    }
+
+    .cta-guidance {
+        margin: 12px 0 0;
+        color: #635a52;
+        font-size: 13px;
+        line-height: 1.6;
     }
 
     /* Card Formulir Full Width */
@@ -1163,6 +1209,43 @@
         background-color: #ECFDF5;
         color: #166534;
         border: 1px solid #86EFAC;
+    }
+
+    .order-confirmation h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+    }
+
+    .order-confirmation {
+        scroll-margin-top: 90px;
+    }
+
+    .order-confirmation p {
+        margin: 8px 0;
+        line-height: 1.6;
+    }
+
+    .order-confirmation-link {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 12px;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background-color: #166534;
+        color: #ffffff;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .order-confirmation-link:hover {
+        background-color: #14532d;
+    }
+
+    .order-again-link {
+        color: var(--brand-brown);
+        font-weight: 700;
+        text-underline-offset: 3px;
     }
 
     .order-feedback-error {
@@ -1285,6 +1368,12 @@
         cursor: pointer;
         box-shadow: 0 6px 18px rgba(255, 102, 0, 0.25);
         transition: all 0.2s ease;
+        box-sizing: border-box;
+    }
+
+    .order-teaser-link {
+        width: fit-content;
+        text-decoration: none;
     }
 
     .btn-submit-order:hover {
@@ -1307,6 +1396,14 @@
         .btn-submit-order {
             width: 100%;
             justify-content: center;
+        }
+
+        .order-page {
+            padding: 32px 16px 64px;
+        }
+
+        .order-teaser {
+            padding: 48px 20px;
         }
     }
     /* Order Form Section End */

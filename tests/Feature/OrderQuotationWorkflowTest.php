@@ -391,6 +391,8 @@ it('hides restricted quotation actions from ordinary staff', function () {
     Livewire::test(ListRequestPesanans::class)
         ->assertTableActionHidden('approveQuote', $context['request']->fresh())
         ->assertTableActionHidden('cancelQuotation', $context['request']->fresh())
+        ->assertTableActionHidden('edit', $context['request']->fresh())
+        ->assertTableActionVisible('viewRequest', $context['request']->fresh())
         ->assertTableActionVisible('reviseQuote', $context['request']->fresh());
 });
 

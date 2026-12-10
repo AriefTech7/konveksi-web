@@ -50,6 +50,11 @@ class RequestPesanan extends Model
         'status' => 'baru',
     ];
 
+    public function reference(): string
+    {
+        return 'REQ-'.str_pad((string) $this->getKey(), 6, '0', STR_PAD_LEFT);
+    }
+
     protected function casts(): array
     {
         return [

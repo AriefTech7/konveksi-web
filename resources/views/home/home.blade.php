@@ -12,15 +12,18 @@
 
             <div class="centered-cta">
                 @if ($whatsappUrl)
-                    <a href="{{ $whatsappUrl }}" target="_blank" class="btn-bento-primary">
+                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn-bento-primary">
                         <i class="fab fa-whatsapp"></i>
-                        Pesan Sekarang
+                        Konsultasi via WhatsApp
                     </a>
                 @endif
                 <a href="#daftar-harga" class="btn-bento-outline">
                     Lihat Daftar Harga
                 </a>
             </div>
+            @if ($whatsappUrl)
+                <p class="cta-guidance">Konsultasi lewat chat tidak otomatis membuat permintaan pesanan.</p>
+            @endif
 
             <div class="centered-cards">
                 <div class="showcase-box">
@@ -140,141 +143,16 @@
             </div>
         </div>
     </section>
-    <section class="order-section" id="form-pemesanan">
+    <section class="order-section order-teaser">
         <div class="order-container">
             <div class="order-header">
-                <span class="order-eyebrow">FORMULIR PEMESANAN CUSTOM</span>
-                <h1 class="order-title">Mulai Konsultasi &amp; Pesan <span>Seragam Custom</span></h1>
-                <p class="order-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Deserunt nobis eius officia, earum quis porro.
-                    Dolore quaerat expedita quas architecto possimus voluptatibus necessitatibus quasi aspernatur?
-                </p>
+                <span class="order-eyebrow">PERMINTAAN SERAGAM CUSTOM</span>
+                <h2 class="order-title">Sudah punya detail <span>pesanan?</span></h2>
+                <p class="order-subtitle">Kirim spesifikasi Anda untuk ditinjau tim kami. Kami akan menghubungi Anda melalui WhatsApp untuk membahas penawaran.</p>
             </div>
-
-            <div class="order-form-card">
-                @if (session('order_submitted'))
-                    <p class="order-feedback order-feedback-success" role="status">Permintaan pesanan berhasil dikirim.</p>
-                @endif
-                @if ($errors->any())
-                    <div class="order-feedback order-feedback-error" role="alert">
-                        <p>Periksa kembali data berikut:</p>
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-                <form class="order-form" action="{{ route('order-requests.store') }}" method="POST"
-                    enctype="multipart/form-data">
-                    @csrf
-                    <div class="form-group-block">
-                        <h3 class="form-block-title">
-                            <span class="step-number">01</span> Informasi Pemesan
-                        </h3>
-
-                        <div class="form-row-2">
-                            <div class="form-field">
-                                <label for="nama_customer">Nama Customer / Instansi <span class="req">*</span></label>
-                                <input type="text" id="nama_customer" name="nama_customer"
-                                    value="{{ old('nama_customer') }}" required
-                                    placeholder="Contoh: Budi Santoso / Himpunan TI PCR">
-                            </div>
-                            <div class="form-field">
-                                <label for="nomor_whatsapp">Nomor WhatsApp Aktif <span class="req">*</span></label>
-                                <input type="tel" id="nomor_whatsapp" name="nomor_whatsapp"
-                                    value="{{ old('nomor_whatsapp') }}" required
-                                    placeholder="Contoh: 081234567890">
-                            </div>
-                        </div>
-
-                        <div class="form-field">
-                                <label for="alamat">Alamat Lengkap Pengiriman / Domisili <span class="opt">(Opsional)</span></label>
-                                <textarea id="alamat" name="alamat" rows="2"
-                                placeholder="Masukkan alamat lengkap (Jalan, Kelurahan, Kecamatan, Kota)">{{ old('alamat') }}</textarea>
-                        </div>
-                    </div>
-
-                    <hr class="form-divider">
-
-                    <div class="form-group-block">
-                        <h3 class="form-block-title">
-                            <span class="step-number">02</span> Detail Spesifikasi Baju
-                        </h3>
-
-                        <div class="form-row-2">
-                            <div class="form-field">
-                                <label for="katalog_id">Nama / Jenis Baju <span class="req">*</span></label>
-                                <select id="katalog_id" name="katalog_id" required>
-                                    <option value="">Pilih produk</option>
-                                    @foreach ($katalog as $produk)
-                                        <option value="{{ $produk->katalog_id }}" @selected(old('katalog_id') == $produk->katalog_id)>
-                                            {{ $produk->nama_katalog }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="form-field">
-                                <label for="bahan_id">Pilihan Bahan Baju (Opsional)</label>
-                                <select id="bahan_id" name="bahan_id">
-                                    <option value="">Belum menentukan bahan</option>
-                                    @foreach ($katalogBahan as $bahan)
-                                        <option value="{{ $bahan->bahan_id }}" @selected(old('bahan_id') == $bahan->bahan_id)>
-                                            {{ $bahan->nama_bahan }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-row-3">
-                            <div class="form-field">
-                                <label for="jumlah_pesanan">Jumlah Pesanan (Pcs) <span class="req">*</span></label>
-                                <input type="number" id="jumlah_pesanan" name="jumlah_pesanan" min="1"
-                                    max="1000000" value="{{ old('jumlah_pesanan') }}" required placeholder="Contoh: 24">
-                            </div>
-                            <div class="form-field">
-                                <label for="ukuran_detail">Rincian Ukuran <span class="opt">(Opsional)</span></label>
-                                <input type="text" id="ukuran_detail" name="ukuran_detail"
-                                    value="{{ old('ukuran_detail') }}" placeholder="Contoh: S(4), M(10), L(8), XL(2)">
-                            </div>
-                            <div class="form-field">
-                                <label for="deadline_kebutuhan">Deadline Kebutuhan <span class="opt">(Opsional)</span></label>
-                                <input type="date" id="deadline_kebutuhan" name="deadline_kebutuhan"
-                                    value="{{ old('deadline_kebutuhan') }}">
-                            </div>
-                        </div>
-                        <div class="form-field">
-                            <label for="deskripsi_kebutuhan">Deskripsi Kebutuhan &amp; Detail Bordir/Sablon <span
-                                    class="opt">(Opsional)</span></label>
-                            <textarea id="deskripsi_kebutuhan" name="deskripsi_kebutuhan" rows="4"
-                                placeholder="Jelaskan warna kain, posisi bordir/sablon (dada kiri, punggung, lengan), variasi list, kancing, atau catatan khusus lainnya...">{{ old('deskripsi_kebutuhan') }}</textarea>
-                        </div>
-
-                        <div class="form-field">
-                            <label for="file_desain">
-                                File Desain / Referensi Gambar <span class="opt">(Opsional)</span>
-                            </label>
-                            <div class="file-upload-box">
-                                <input type="file" id="file_desain" name="file_desain"
-                                    accept=".jpg,.jpeg,.png,.pdf,.webp">
-                                <div class="file-upload-hint">
-                                    <i class="fas fa-cloud-upload-alt"></i>
-                                    <span>Unggah file mockup, logo, atau referensi model (JPG/JPEG, PNG, PDF, WEBP — maks.
-                                        10MB). Kosongkan jika belum ada desain.</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="form-submit-bar">
-                        <button type="submit" class="btn-submit-order">
-                            <span>Kirim Data Pemesanan</span>
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
-                </form>
-            </div>
+            <a href="{{ route('order-requests.create') }}" class="btn-submit-order order-teaser-link">
+                Buat Permintaan <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </div>
     </section>
     <section class="faq-section" id="faq">

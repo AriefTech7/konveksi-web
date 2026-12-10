@@ -34,11 +34,16 @@
                             INFO
                         </a>
                     </li>
+                    <li class="nav-item nav-request-mobile">
+                        <a href="{{ route('order-requests.create') }}" class="nav-link {{ request()->routeIs('order-requests.create') ? 'active' : '' }}"
+                           @if (request()->routeIs('order-requests.create')) aria-current="page" @endif>BUAT PERMINTAAN</a>
+                    </li>
                 </ul>
             </nav>
             <div class="navbar-action">
-                <a href="#" class="btn-join">
-                    <span>Join With Us</span>
+                <a href="{{ route('order-requests.create') }}" class="btn-request"
+                   @if (request()->routeIs('order-requests.create')) aria-current="page" @endif>
+                    <span>Buat Permintaan</span>
                 </a>
             </div>
             <button

@@ -55,6 +55,8 @@ class PublicOrderRequestController extends Controller
             ], 201);
         }
 
-        return redirect()->route('home')->with('order_submitted', true);
+        return redirect()->to(route('order-requests.create').'#konfirmasi-permintaan')
+            ->with('order_submitted', true)
+            ->with('order_reference', $order->reference());
     }
 }

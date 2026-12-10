@@ -6,11 +6,13 @@ use App\Http\Controllers\OrderDesignDownloadController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\PortofolioController;
 use App\Http\Controllers\PublicOrderRequestController;
+use App\Http\Controllers\PublicOrderRequestFormController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::get('/portofolio', [PortofolioController::class, 'index'])->name('portofolio');
 Route::get('/bahan', [BahanController::class, 'index'])->name('bahan');
+Route::get('/permintaan-pesanan', PublicOrderRequestFormController::class)->name('order-requests.create');
 Route::post('/order-requests', PublicOrderRequestController::class)
     ->middleware('throttle:5,1')
     ->name('order-requests.store');

@@ -13,6 +13,7 @@ use App\Models\KategoriKeuangan;
 use App\Models\Order;
 use App\Models\RequestPesanan;
 use App\Models\User;
+use App\Models\whatsapp_settings;
 use App\Services\OrderQuotationService;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,7 +53,7 @@ it('allows dashboard staff to update status, notes and deadline on a public requ
     $order = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
     Livewire::test(ListRequestPesanans::class)
         ->mountTableAction('edit', $order)
-        ->assertMountedActionModalSee('Ubah Permintaan Pesanan')
+        ->assertMountedActionModalSee('Catat Tindak Lanjut Permintaan')
         ->assertMountedActionModalSee('Tindak Lanjut Admin')
         ->fillForm([
             'status' => 'dihubungi',
@@ -95,7 +96,7 @@ it('opens the request edit modal from a dashboard link', function () {
         'tableActionRecord' => $request->getKey(),
     ])->test(ListRequestPesanans::class)
         ->call('mountDefaultActions')
-        ->assertMountedActionModalSee('Ubah Permintaan Pesanan');
+        ->assertMountedActionModalSee('Catat Tindak Lanjut Permintaan');
 });
 
 it('disables dashboard creation even for signed-in users', function () {
@@ -256,6 +257,64 @@ it('searches order requests by customer name and WhatsApp number', function () {
     }
 });
 
+it('shows the request reference and finds it by the value customers receive', function (string $search) {
+    $this->actingAs(User::factory()->create());
+    $matching = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
+    $other = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
+
+    Livewire::test(ListRequestPesanans::class)
+        ->searchTable($search)
+        ->assertCanSeeTableRecords([$matching])
+        ->assertCanNotSeeTableRecords([$other])
+        ->assertSee($matching->reference());
+})->with([
+    'formatted reference' => 'REQ-000001',
+    'short reference' => 'req-1',
+]);
+
+it('shows customer and specification details without changing the request', function () {
+    $this->actingAs(User::factory()->create());
+    $this->customer->update(['alamat' => 'Jalan Mawar 123']);
+    $request = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
+        ->create([
+            'jumlah_pesanan' => 24,
+            'ukuran_detail' => 'M: 10, L: 14',
+            'deskripsi_kebutuhan' => 'Bordir di dada kiri',
+            'file_desain' => 'desain-pesanan/desain.pdf',
+            'deadline_kebutuhan' => today()->addDays(7),
+        ]);
+
+    Livewire::test(ListRequestPesanans::class)
+        ->mountTableAction('viewRequest', $request)
+        ->assertMountedActionModalSee($request->reference())
+        ->assertMountedActionModalSee('Jalan Mawar 123')
+        ->assertMountedActionModalSee('M: 10, L: 14')
+        ->assertMountedActionModalSee('Bordir di dada kiri')
+        ->assertMountedActionModalSee('Tersedia (unduh melalui menu Lainnya)');
+
+    expect($request->fresh()->status)->toBe('baru');
+});
+
+it('keeps request details private even when someone knows the reference', function () {
+    $request = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
+    $order = Order::query()->create([
+        'request_id' => $request->getKey(),
+        'nomor_order' => 'ORD-PRIVATE-000001',
+        'status' => 'menunggu_pembayaran',
+        'katalog_id' => $this->katalog->getKey(),
+        'jumlah_pesanan' => 20,
+        'created_by' => User::factory()->create()->getKey(),
+    ]);
+
+    $this->get(RequestPesananResource::getUrl('index', [
+        'tableAction' => 'viewRequest',
+        'tableActionRecord' => $request->getKey(),
+    ]))->assertRedirect(route('filament.admin.auth.login'));
+
+    $this->get(route('orders.track', ['order' => $order->getKey(), 'key' => $request->reference()]))
+        ->assertForbidden();
+});
+
 it('requires login and an existing private design file to download', function () {
     Storage::fake('local');
     $order = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
@@ -367,9 +426,79 @@ it('redirects browser form submissions to the public page with confirmation', fu
         'nomor_whatsapp' => '081234567890',
         'katalog_id' => $this->katalog->getKey(),
         'jumlah_pesanan' => 20,
-    ])->assertRedirect(route('home'))->assertSessionHas('order_submitted', true);
+    ])->assertRedirect(route('order-requests.create').'#konfirmasi-permintaan')
+        ->assertSessionHas('order_submitted', true)
+        ->assertSessionHas('order_reference', 'REQ-000001');
 
     expect(RequestPesanan::firstOrFail()->customer->nomor_whatsapp)->toBe('6281234567890');
+});
+
+it('shows the saved reference and prepares an optional WhatsApp message after submission', function () {
+    whatsapp_settings::updateCurrent([
+        'display_name' => 'Tim Pesanan',
+        'phone_number' => '6281234567890',
+        'default_message' => 'Pesan umum',
+        'is_active' => true,
+    ]);
+
+    $response = $this->followingRedirects()->post(route('order-requests.store'), [
+        'nama_customer' => 'Pelanggan Baru',
+        'nomor_whatsapp' => '081234567890',
+        'katalog_id' => $this->katalog->getKey(),
+        'jumlah_pesanan' => 20,
+    ]);
+
+    $request = RequestPesanan::firstOrFail();
+    $response->assertOk()
+        ->assertSee('Permintaan diterima, belum menjadi order')
+        ->assertSee($request->reference())
+        ->assertSee('Tanyakan permintaan ini via WhatsApp')
+        ->assertSee('https://wa.me/6281234567890?text=Halo+Comos+Project%2C+saya+ingin+menanyakan+permintaan+REQ-000001.')
+        ->assertSee('Anda tetap perlu mengirimnya di WhatsApp.')
+        ->assertSee('Buat permintaan lain')
+        ->assertDontSee('action="'.route('order-requests.store').'"', false);
+
+    expect(RequestPesanan::count())->toBe(1);
+    $this->get(route('order-requests.create'))->assertOk()->assertDontSee('Referensi permintaan:');
+});
+
+it('confirms the saved request without a chat link when WhatsApp is inactive', function () {
+    whatsapp_settings::updateCurrent([
+        'display_name' => 'Tim Pesanan',
+        'phone_number' => '6281234567890',
+        'default_message' => 'Pesan umum',
+        'is_active' => false,
+    ]);
+
+    $this->followingRedirects()->post(route('order-requests.store'), [
+        'nama_customer' => 'Pelanggan Baru',
+        'nomor_whatsapp' => '081234567890',
+        'katalog_id' => $this->katalog->getKey(),
+        'jumlah_pesanan' => 20,
+    ])->assertOk()
+        ->assertSee('REQ-000001')
+        ->assertDontSee('https://wa.me/', false)
+        ->assertSee('href="'.route('order-requests.create').'"', false);
+
+    expect(RequestPesanan::count())->toBe(1);
+});
+
+it('does not create a request by visiting the consultation WhatsApp CTA', function () {
+    whatsapp_settings::updateCurrent([
+        'display_name' => 'Tim Pesanan',
+        'phone_number' => '6281234567890',
+        'default_message' => 'Konsultasi',
+        'is_active' => true,
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Konsultasi via WhatsApp')
+        ->assertSee('Konsultasi lewat chat tidak otomatis membuat permintaan pesanan.')
+        ->assertSee('href="'.route('order-requests.create').'"', false)
+        ->assertDontSee('action="'.route('order-requests.store').'"', false);
+
+    expect(RequestPesanan::count())->toBe(0);
 });
 
 it('renders a public order form with valid catalog and material choices', function () {
@@ -378,15 +507,21 @@ it('renders a public order form with valid catalog and material choices', functi
         'kualitas_bahan' => 'Premium',
         'status_ketersediaan' => 'tersedia',
     ]);
+    $unavailableBahan = katalog_bahan::create([
+        'nama_bahan' => 'Bahan Kosong',
+        'kualitas_bahan' => 'Standar',
+        'status_ketersediaan' => 'tidak_tersedia',
+    ]);
 
-    $this->get(route('home'))
+    $this->get(route('order-requests.create'))
         ->assertOk()
         ->assertSee('action="'.route('order-requests.store').'"', false)
         ->assertSee('enctype="multipart/form-data"', false)
         ->assertSee('type="submit" class="btn-submit-order"', false)
         ->assertSee('name="ukuran_detail"', false)
         ->assertSee('value="'.$this->katalog->getKey().'"', false)
-        ->assertSee('value="'.$bahan->getKey().'"', false);
+        ->assertSee('value="'.$bahan->getKey().'"', false)
+        ->assertDontSee('value="'.$unavailableBahan->getKey().'"', false);
 });
 
 it('saves optional details submitted by the public order form', function () {
@@ -403,7 +538,7 @@ it('saves optional details submitted by the public order form', function () {
         'bahan_id' => $bahan->getKey(),
         'jumlah_pesanan' => 24,
         'ukuran_detail' => 'S(4), M(10), L(8), XL(2)',
-    ])->assertRedirect(route('home'))->assertSessionHas('order_submitted', true);
+    ])->assertRedirect(route('order-requests.create').'#konfirmasi-permintaan')->assertSessionHas('order_submitted', true);
 
     expect(RequestPesanan::firstOrFail())
         ->bahan_id->toBe($bahan->getKey())
@@ -411,7 +546,7 @@ it('saves optional details submitted by the public order form', function () {
 });
 
 it('shows validation feedback and keeps entered values on the public page', function () {
-    $this->followingRedirects()->from(route('home'))->post(route('order-requests.store'), [
+    $this->followingRedirects()->from(route('order-requests.create'))->post(route('order-requests.store'), [
         'nama_customer' => 'Pelanggan Baru',
         'nomor_whatsapp' => 'nomor tidak valid',
         'katalog_id' => $this->katalog->getKey(),
@@ -420,7 +555,8 @@ it('shows validation feedback and keeps entered values on the public page', func
     ])->assertOk()
         ->assertSee('Periksa kembali data berikut:')
         ->assertSee('value="Pelanggan Baru"', false)
-        ->assertSee('value="M(24)"', false);
+        ->assertSee('value="M(24)"', false)
+        ->assertSee('action="'.route('order-requests.store').'"', false);
 });
 
 it('rate limits repeated public requests', function () {

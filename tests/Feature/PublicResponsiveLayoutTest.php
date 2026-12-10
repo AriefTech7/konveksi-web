@@ -18,8 +18,21 @@ it('provides an accessible mobile navigation control on public pages', function 
     expect($toggle->item(0)->getAttribute('aria-label'))->toBe('Buka menu navigasi');
     expect($navigation->length)->toBe(1);
     expect($navigation->item(0)->getAttribute('aria-label'))->toBe('Navigasi utama');
-    expect($xpath->query('//nav[@id="public-navigation"]//a')->length)->toBe(6);
-})->with(['/home', '/portofolio', '/bahan']);
+    expect($xpath->query('//nav[@id="public-navigation"]//a')->length)->toBe(7);
+    expect($xpath->query('//nav[@id="public-navigation"]//a[@href="'.route('order-requests.create').'"]')->length)->toBe(1);
+    expect($xpath->query('//div[contains(@class, "navbar-action")]//a[@href="'.route('order-requests.create').'"]')->length)->toBe(1);
+})->with(['/home', '/portofolio', '/bahan', '/permintaan-pesanan']);
+
+it('marks the request form as active in both navbar entry points', function () {
+    $response = $this->get(route('order-requests.create'))->assertOk();
+
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//li[contains(@class, "nav-request-mobile")]//a[@aria-current="page"]')->length)->toBe(1);
+    expect($xpath->query('//div[contains(@class, "navbar-action")]//a[@aria-current="page"]')->length)->toBe(1);
+});
 
 it('keeps an escaped search value in the labelled portfolio search form', function () {
     $search = '<script>alert("unsafe")</script>';
