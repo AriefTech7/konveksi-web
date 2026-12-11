@@ -440,26 +440,21 @@
         display: none;
     }
 
-    /* Aturan otomatis untuk setiap kategori_id dari database */
     @foreach (\App\Models\kategori_produk::all() as $kat)
-        /* Nyalakan tombol tab kategori saat diklik */
         #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-filter-bar .filter-tab[for="porto-cat-{{ $kat->kategori_id }}"] {
             background-color: var(--primary-orange);
             border-color: var(--primary-orange);
             color: #ffffff;
         }
 
-        /* Sembunyikan semua kartu dahulu */
         #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card {
             display: none;
         }
 
-        /* Tampilkan hanya kartu sesuai kategori_id terpilih */
         #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card[data-kat="{{ $kat->kategori_id }}"] {
             display: flex;
         }
 
-        /* Batasi maksimal 8 kartu (2 baris) pada kategori tersebut */
         #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card[data-kat="{{ $kat->kategori_id }}"]:nth-of-type(n + 9) {
             display: none;
         }
@@ -488,6 +483,7 @@
         }
     }
     /* Portfolio Gallery Section End */
+    
     /* Tombol Reset Filter */
     .btn-clear-filter {
         display: inline-flex;

@@ -41,7 +41,6 @@
             </div>
         </div>
 
-        <!-- Radio tersembunyi untuk kontrol filter tanpa reload & tanpa ubah URL -->
         <input type="radio" name="porto_filter" id="porto-cat-all" class="porto-radio" checked>
         @foreach ($kategoris ?? [] as $kat)
             <input type="radio" name="porto_filter" id="porto-cat-{{ $kat->kategori_id }}" class="porto-radio">

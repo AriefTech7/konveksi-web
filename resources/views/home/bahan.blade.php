@@ -77,8 +77,11 @@
             </p>
         </div>
 
-        <!-- Checkbox tersembunyi untuk membuka baris ke-3 dst tanpa ubah URL -->
         <input type="checkbox" id="toggle-load-more" class="load-more-checkbox">
+
+        @php
+            $bahans = $bahans ?? \App\Models\katalog_bahan::latest('bahan_id')->get();
+        @endphp
 
         <div class="fabric-grid">
             @forelse ($bahans as $bahan)
@@ -136,10 +139,64 @@
                         </div>
 
                         <div class="fabric-card-actions" style="grid-template-columns: 1fr;">
-                            <a href="{{ url('/pemesanan') }}" class="btn-fabric-pdf">
-                                <i class="fas fa-shopping-bag"></i>
+                            <label for="modal-bahan-{{ $bahan->bahan_id }}" class="btn-fabric-pdf" style="cursor: pointer;">
+                                <i class="fas fa-eye"></i>
                                 <span>Detail Bahan</span>
-                            </a>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Detail Bahan (Muncul tanpa reload & tanpa ubah URL) -->
+                <input type="checkbox" id="modal-bahan-{{ $bahan->bahan_id }}" class="fabric-modal-toggle">
+                <div class="fabric-modal-overlay">
+                    <label for="modal-bahan-{{ $bahan->bahan_id }}" class="fabric-modal-backdrop"></label>
+
+                    <div class="fabric-modal-box">
+                        <label for="modal-bahan-{{ $bahan->bahan_id }}" class="fabric-modal-close" title="Tutup">
+                            <i class="fas fa-times"></i>
+                        </label>
+
+                        <div class="fabric-modal-header">
+                            @if ($bahan->gambar_bahan)
+                                <img src="{{ asset('storage/' . $bahan->gambar_bahan) }}" alt="{{ $bahan->nama_bahan }}">
+                            @else
+                                <img src="{{ asset('images/default-fabric.png') }}" alt="{{ $bahan->nama_bahan }}">
+                            @endif
+
+                            <div class="fabric-modal-badges">
+                                @if (!empty($bahan->kualitas_bahan))
+                                    <span class="modal-quality-tag">{{ $bahan->kualitas_bahan }}</span>
+                                @endif
+                                @if ($isTersedia)
+                                    <span class="stock-badge available">
+                                        <span class="stock-dot"></span> Tersedia
+                                    </span>
+                                @else
+                                    <span class="stock-badge unavailable">
+                                        <span class="stock-dot"></span> Pre-Order / Kosong
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="fabric-modal-content">
+                            <span class="modal-eyebrow">SPESIFIKASI LENGKAP MATERIAL</span>
+                            <h3 class="modal-title">{{ $bahan->nama_bahan }}</h3>
+
+                            <div class="modal-desc-scroll">
+                                {!! nl2br(e($bahan->deskripsi)) !!}
+                            </div>
+
+                            <div class="fabric-modal-footer">
+                                <label for="modal-bahan-{{ $bahan->bahan_id }}" class="btn-modal-secondary">
+                                    Tutup
+                                </label>
+                                <a href="{{ url('/pemesanan') }}" class="btn-modal-primary">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    <span>Pesan Sekarang</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -160,5 +217,6 @@
             </div>
         @endif
     </div>
+</section>
 </section>
 @endsection

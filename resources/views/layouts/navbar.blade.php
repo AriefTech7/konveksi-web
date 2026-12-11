@@ -16,7 +16,7 @@
                         <a href="{{ url('/home') }}" class="nav-link {{ request()->is('home') || request()->is('/') ? 'active' : '' }}">HOME</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a href="{{ url('/home#katalog')}}" class="nav-link">
+                        <a href="{{ url('/home#katalog')}}" class="nav-link {{ request()->is('home#katalog') ? 'active' : '' }}">
                             PRODUK
                         </a>
                     </li>
