@@ -33,6 +33,7 @@ class KategoriKeuangansTable
                     'pengeluaran' => 'Pengeluaran',
                 ]),
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 EditAction::make()
                     ->label('Ubah')

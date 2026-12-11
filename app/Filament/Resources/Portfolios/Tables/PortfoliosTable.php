@@ -39,6 +39,7 @@ class PortfoliosTable
             ->filters([
                 //
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 ViewAction::make()
                     ->label('Detail')

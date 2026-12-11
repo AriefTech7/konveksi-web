@@ -45,6 +45,7 @@ class FAQSTable
                     };
                 }),
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 ViewAction::make()
                     ->label('Detail')

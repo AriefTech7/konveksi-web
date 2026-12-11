@@ -36,11 +36,12 @@ class AuditsRelationManager extends RelationManager
             ->defaultPaginationPageOption(5)
             ->columns([
                 TextColumn::make('terjadi_pada')->label('Waktu')->dateTime()->sortable(),
-                TextColumn::make('aksi')->label('Aksi')->badge(),
+                TextColumn::make('aksi')->label('Jenis Perubahan')->badge(),
                 TextColumn::make('actor.name')->label('Oleh')->placeholder('Sistem'),
             ])
             ->filters([])
             ->headerActions([])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 Action::make('detail')
                     ->label('Detail')

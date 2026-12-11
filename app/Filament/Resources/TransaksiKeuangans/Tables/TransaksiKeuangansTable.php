@@ -47,6 +47,7 @@ class TransaksiKeuangansTable
                     ->when($data['dari'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('tanggal_transaksi', '>=', $date))
                     ->when($data['sampai'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('tanggal_transaksi', '<=', $date))),
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 EditAction::make()
                     ->visible(fn (TransaksiKeuangan $record): bool => ! $record->order?->quote_id || (auth()->user()?->can('verify-order-payment') ?? false)),

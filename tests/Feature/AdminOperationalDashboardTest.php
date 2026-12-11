@@ -116,6 +116,25 @@ it('keeps expired and valid quotations in separate linked filters', function () 
         ->assertCanSeeTableRecords([$pending])->assertCanNotSeeTableRecords([$expired]);
 });
 
+it('prioritizes a ready quotation without claiming it has been sent', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+    $ready = operationalRequest('Siap Kirim');
+    $quote = OrderQuote::factory()->create([
+        'request_id' => $ready->getKey(), 'created_by' => $user->getKey(),
+        'status' => 'ready', 'expires_at' => null,
+    ]);
+    $ready->update(['active_quote_id' => $quote->getKey(), 'status' => 'siap_dikirim']);
+
+    Livewire::test(NeedsAttention::class)
+        ->assertSee('Penawaran Siap Dikirim')
+        ->assertSee('Siap Kirim')
+        ->assertSee('belum dicatat dikirim')
+        ->assertDontSee('Menunggu Persetujuan');
+    Livewire::test(ListRequestPesanans::class)->filterTable('penawaran_siap_dikirim')
+        ->assertCanSeeTableRecords([$ready]);
+});
+
 it('prioritizes overdue work and excludes draft and completed deadlines', function () {
     $this->freezeTime();
     $user = User::factory()->create();

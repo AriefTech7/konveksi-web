@@ -290,7 +290,7 @@ it('shows customer and specification details without changing the request', func
         ->assertMountedActionModalSee('Jalan Mawar 123')
         ->assertMountedActionModalSee('M: 10, L: 14')
         ->assertMountedActionModalSee('Bordir di dada kiri')
-        ->assertMountedActionModalSee('Tersedia (unduh melalui menu Lainnya)');
+        ->assertMountedActionModalSee('Tersedia (Opsi → Unduh Desain)');
 
     expect($request->fresh()->status)->toBe('baru');
 });
@@ -595,6 +595,7 @@ it('creates a locked quotation draft without changing the original public reques
         'deadline_produksi' => today()->addDays(14)->toDateString(), 'requires_custom_process' => true,
         'revision_reason' => 'Penawaran awal',
     ], $admin);
+    app(OrderQuotationService::class)->recordDelivery($request, $quote->getKey(), $this->customer->nomor_whatsapp, null, $admin);
     Livewire::test(ListRequestPesanans::class)
         ->callAction(TestAction::make('approveQuote')->table($request), [
             'quote_id' => $quote->getKey(), 'approval_reference' => 'WhatsApp pelanggan setuju',
@@ -633,6 +634,7 @@ it('prevents a request from being converted twice and keeps drafts out of produc
         'deadline_produksi' => today()->addDays(14)->toDateString(), 'requires_custom_process' => true,
         'revision_reason' => 'Penawaran awal',
     ], $admin);
+    app(OrderQuotationService::class)->recordDelivery($request, $quote->getKey(), $this->customer->nomor_whatsapp, null, $admin);
     Livewire::test(ListRequestPesanans::class)
         ->callAction(TestAction::make('approveQuote')->table($request), [
             'quote_id' => $quote->getKey(), 'approval_reference' => 'WhatsApp pelanggan setuju',

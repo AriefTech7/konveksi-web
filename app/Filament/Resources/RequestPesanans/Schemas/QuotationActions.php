@@ -32,9 +32,11 @@ class QuotationActions
             Action::make('issueQuote')
                 ->label(fn (RequestPesanan $record): string => $record->active_quote_id ? 'Perbarui Penawaran' : 'Buat Penawaran')
                 ->icon('heroicon-o-document-text')
+                ->labeledFrom('md')
+                ->tooltip(fn (RequestPesanan $record): string => $record->active_quote_id ? 'Perbarui Penawaran' : 'Buat Penawaran')
                 ->authorize(fn (RequestPesanan $record): bool => auth()->user()?->can('update', $record) ?? false)
                 ->visible(fn (RequestPesanan $record): bool => self::canIssueQuote($record)
-                    && (! $record->active_quote_id || $record->activeQuote?->expires_at->lte(now())))
+                    && (! $record->active_quote_id || ($record->activeQuote?->expires_at?->lte(now()) ?? false)))
                 ->fillForm(function (RequestPesanan $record): array {
                     $snapshot = $record->activeQuote?->snapshot ?? [];
 
@@ -68,9 +70,13 @@ class QuotationActions
                 }),
             Action::make('approveQuote')
                 ->label('Catat Persetujuan Pelanggan')
+                ->icon('heroicon-o-hand-thumb-up')
+                ->labeledFrom('md')
+                ->tooltip('Catat Persetujuan Pelanggan')
                 ->authorize(fn (): bool => auth()->user()?->can('approve-order-quote') ?? false)
                 ->visible(fn (RequestPesanan $record): bool => $record->status === 'menunggu_persetujuan'
-                    && ($record->activeQuote?->expires_at->gt(now()) ?? false))
+                    && ($record->activeQuote?->expires_at?->gt(now()) ?? false)
+                    && $record->activeQuote->deliveries()->exists())
                 ->fillForm(fn (RequestPesanan $record): array => ['quote_id' => $record->active_quote_id])
                 ->schema([
                     Hidden::make('quote_id')->required()->rules(['integer']),
@@ -85,9 +91,13 @@ class QuotationActions
                     return redirect(OrderResource::getUrl('edit', ['record' => $order]));
                 }),
             Action::make('sendQuote')
-                ->label('Kirim Penawaran WhatsApp')
+                ->label('Buka WhatsApp')
                 ->icon('heroicon-o-chat-bubble-left-right')
-                ->visible(fn (RequestPesanan $record): bool => $record->status === 'menunggu_persetujuan')
+                ->labeledFrom('md')
+                ->tooltip('Buka WhatsApp')
+                ->authorize(fn (RequestPesanan $record): bool => auth()->user()?->can('update', $record) ?? false)
+                ->visible(fn (RequestPesanan $record): bool => in_array($record->status, ['siap_dikirim', 'menunggu_persetujuan'], true)
+                    && ($record->activeQuote?->expires_at === null || $record->activeQuote->expires_at->gt(now())))
                 ->url(function (RequestPesanan $record): string {
                     $quote = $record->activeQuote;
                     $snapshot = $quote->snapshot;
@@ -101,21 +111,51 @@ class QuotationActions
                         ."\nSpesifikasi: {$snapshot['deskripsi_kebutuhan']}\n"
                         .'Total final: Rp '.number_format($quote->total_harga, 0, ',', '.')
                         ."\nMinimum DP 30%: Rp ".number_format($deposit, 0, ',', '.')
-                        ."\nEstimasi selesai: {$snapshot['deadline_produksi']}\nBerlaku sampai: ".$quote->expires_at->format('d M Y H:i')
+                        ."\nEstimasi selesai: {$snapshot['deadline_produksi']}\n"
+                        .($quote->expires_at
+                            ? 'Berlaku sampai: '.$quote->expires_at->format('d M Y H:i')
+                            : 'Berlaku '.max(1, (int) config('orders.quote_validity_days', 7)).' hari sejak pengiriman dicatat di sistem.')
                         ."\nMohon konfirmasi persetujuan terhadap versi penawaran ini. Produksi dimulai setelah DP dan kesiapan bahan/desain diverifikasi.";
 
                     return 'https://wa.me/'.$phone.'?text='.rawurlencode($text);
                 })->openUrlInNewTab(),
+            Action::make('recordQuoteDelivery')
+                ->label('Catat Sudah Dikirim')
+                ->icon('heroicon-o-check-circle')
+                ->labeledFrom('md')
+                ->tooltip('Catat Sudah Dikirim')
+                ->authorize(fn (RequestPesanan $record): bool => auth()->user()?->can('update', $record) ?? false)
+                ->visible(fn (RequestPesanan $record): bool => in_array($record->status, ['siap_dikirim', 'menunggu_persetujuan'], true)
+                    && ($record->activeQuote?->expires_at === null || $record->activeQuote->expires_at->gt(now())))
+                ->modalHeading('Catat pengiriman WhatsApp')
+                ->modalDescription('Isi hanya setelah pesan benar-benar dikirim. Catatan ini bukan bukti pesan diterima pelanggan.')
+                ->fillForm(fn (RequestPesanan $record): array => [
+                    'quote_id' => $record->active_quote_id,
+                    'phone_number' => $record->customer->nomor_whatsapp,
+                ])
+                ->schema([
+                    Hidden::make('quote_id')->required()->rules(['integer']),
+                    TextInput::make('phone_number')->label('Nomor WhatsApp tujuan')->required()
+                        ->helperText('Periksa nomor percakapan tempat penawaran dikirim.'),
+                    Textarea::make('note')->label('Catatan (opsional)')->maxLength(2000),
+                ])
+                ->action(function (RequestPesanan $record, array $data, OrderQuotationService $service): void {
+                    $service->recordDelivery($record, (int) $data['quote_id'], $data['phone_number'], $data['note'] ?? null, auth()->user());
+                    Notification::make()->title('Pengiriman penawaran dicatat secara manual')->success()->send();
+                }),
             Action::make('openDraft')
                 ->label(fn (RequestPesanan $record): string => $record->status === 'menunggu_dp' ? 'Lihat Pembayaran' : 'Buka Order')
-                ->visible(fn (RequestPesanan $record): bool => $record->status !== 'menunggu_persetujuan' && $record->order()->exists())
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->labeledFrom('md')
+                ->tooltip(fn (RequestPesanan $record): string => $record->status === 'menunggu_dp' ? 'Lihat Pembayaran' : 'Buka Order')
+                ->visible(fn (RequestPesanan $record): bool => ! in_array($record->status, ['siap_dikirim', 'menunggu_persetujuan'], true) && $record->order()->exists())
                 ->url(fn (RequestPesanan $record): string => OrderResource::getUrl('edit', ['record' => $record->order()->value('order_id')])),
             Action::make('quoteHistory')
                 ->label('Penawaran & Riwayat')
                 ->visible(fn (RequestPesanan $record): bool => $record->quotes()->exists())
                 ->modalHeading('Penawaran, Persetujuan, dan Riwayat')
                 ->modalContent(fn (RequestPesanan $record) => view('filament.resources.quote-history', [
-                    'quotes' => $record->quotes()->get(),
+                    'quotes' => $record->quotes()->with('deliveries')->get(),
                     'audits' => OrderWorkflowAudit::query()->where('request_id', $record->getKey())->with('actor')->latest('id')->get(),
                 ]))
                 ->modalSubmitAction(false)->modalCancelActionLabel('Tutup'),
@@ -146,12 +186,26 @@ class QuotationActions
         $revision = clone $actions[0];
         $revision->name('reviseQuote')->label('Revisi Penawaran')
             ->visible(fn (RequestPesanan $record): bool => self::canIssueQuote($record)
-                && $record->active_quote_id !== null && ($record->activeQuote?->expires_at->gt(now()) ?? false));
+                && $record->active_quote_id !== null
+                && ($record->activeQuote?->expires_at === null || $record->activeQuote->expires_at->gt(now())));
+
+        $openWhatsappAgain = clone $actions[2];
+        $openWhatsappAgain->name('openWhatsappAgain')->label('Buka WhatsApp Lagi')
+            ->visible(fn (RequestPesanan $record): bool => $record->status === 'menunggu_persetujuan'
+                && ($record->activeQuote?->expires_at?->gt(now()) ?? false));
+
+        $recordQuoteResend = clone $actions[3];
+        $recordQuoteResend->name('recordQuoteResend')->label('Catat Pengiriman Ulang')
+            ->visible(fn (RequestPesanan $record): bool => $record->status === 'menunggu_persetujuan'
+                && ($record->activeQuote?->expires_at?->gt(now()) ?? false));
+
+        $actions[2]->visible(fn (RequestPesanan $record): bool => $record->status === 'siap_dikirim');
+        $actions[3]->visible(fn (RequestPesanan $record): bool => $record->status === 'siap_dikirim');
 
         return [
-            $actions[0], $actions[1], $actions[3],
-            ActionGroup::make([$actions[2], $revision, $actions[4], ...$secondaryActions, $actions[5]])
-                ->label('Lainnya')->icon('heroicon-o-ellipsis-horizontal')->link()->color('gray'),
+            $actions[0], $actions[2], $actions[3], $actions[1], $actions[4],
+            ActionGroup::make([$revision, $openWhatsappAgain, $recordQuoteResend, $actions[5], ...$secondaryActions, $actions[6]])
+                ->label('Opsi')->icon('heroicon-o-ellipsis-horizontal')->button()->color('gray'),
         ];
     }
 

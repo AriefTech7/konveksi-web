@@ -37,6 +37,8 @@ class NeedsAttention extends Widget
             ->where('status', 'menunggu_persetujuan')
             ->whereHas('activeQuote', fn (Builder $query): Builder => $query->where('status', 'pending')->where('expires_at', '>', now()))
             ->oldest()->orderBy('request_id');
+        $ready = RequestPesanan::query()->with(['customer', 'activeQuote'])
+            ->where('status', 'siap_dikirim')->oldest()->orderBy('request_id');
         $new = RequestPesanan::query()->with('customer')->where('status', 'baru')->oldest()->orderBy('request_id');
         $deposit = RequestPesanan::query()->with(['customer', 'order'])
             ->where('status', 'menunggu_dp')->whereHas('order', fn (Builder $query): Builder => $query->where('status', 'draft'))
@@ -44,6 +46,7 @@ class NeedsAttention extends Widget
         $groups = [
             $this->group('Lewat Tenggat', $overdue, OrderResource::getUrl('index', ['filters' => ['terlambat' => ['isActive' => true]]]), 'overdue'),
             $this->group('Penawaran Kedaluwarsa', $expired, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_kedaluwarsa' => ['isActive' => true]]]), 'expired'),
+            $this->group('Penawaran Siap Dikirim', $ready, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_siap_dikirim' => ['isActive' => true]]]), 'ready'),
             $this->group('Permintaan Baru', $new, RequestPesananResource::getUrl('index', ['filters' => ['status' => ['value' => 'baru']]]), 'new'),
             $this->group('Menunggu Persetujuan', $pending, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_menunggu' => ['isActive' => true]]]), 'pending'),
             $this->group('Menunggu DP 30%', $deposit, RequestPesananResource::getUrl('index', ['filters' => ['status' => ['value' => 'menunggu_dp']]]), 'deposit'),
@@ -71,11 +74,13 @@ class NeedsAttention extends Widget
                 }
                 $action = match ($kind) {
                     'expired' => 'issueQuote',
+                    'ready' => 'recordQuoteDelivery',
                     'pending' => auth()->user()?->can('approve-order-quote') ? 'approveQuote' : 'quoteHistory',
                     default => 'edit',
                 };
                 $detail = match ($kind) {
                     'expired' => 'Penawaran v'.$record->activeQuote->version.' perlu diperbarui',
+                    'ready' => 'Penawaran v'.$record->activeQuote->version.' belum dicatat dikirim',
                     'pending' => 'Penawaran v'.$record->activeQuote->version.' · berlaku sampai '.$record->activeQuote->expires_at->format('d M'),
                     'deposit' => 'Kekurangan DP: Rp '.number_format(max(0, $record->order->minimumDeposit() - $record->order->paidAmount()), 0, ',', '.'),
                     default => 'Permintaan #'.$record->getKey().' · '.$record->created_at->diffForHumans(),
@@ -89,6 +94,7 @@ class NeedsAttention extends Widget
                         : RequestPesananResource::getUrl('index', ['tableAction' => $action, 'tableActionRecord' => $record->getKey()]),
                     'action' => match ($kind) {
                         'expired' => 'Perbarui penawaran',
+                        'ready' => 'Catat pengiriman',
                         'pending' => auth()->user()?->can('approve-order-quote') ? 'Catat persetujuan' : 'Lihat penawaran',
                         'deposit' => auth()->user()?->can('verify-order-payment') ? 'Verifikasi pembayaran' : 'Lihat pembayaran',
                         default => 'Tindak lanjuti',

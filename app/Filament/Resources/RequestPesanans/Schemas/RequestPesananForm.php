@@ -19,7 +19,7 @@ class RequestPesananForm
                     Select::make('status')
                         ->options(fn (?RequestPesanan $record): array => $record?->active_quote_id || $record?->status === 'dikonversi'
                             ? RequestPesanan::STATUSES
-                            : array_diff_key(RequestPesanan::STATUSES, array_flip(['dikonversi', 'menunggu_persetujuan', 'menunggu_dp'])))
+                            : array_diff_key(RequestPesanan::STATUSES, array_flip(['dikonversi', 'siap_dikirim', 'menunggu_persetujuan', 'menunggu_dp'])))
                         ->disabled(fn (?RequestPesanan $record): bool => filled($record?->active_quote_id) || $record?->status === 'dikonversi')
                         ->helperText('Status penawaran dan konversi ditentukan otomatis oleh persetujuan dan DP 30%.')
                         ->required()->default('baru'),

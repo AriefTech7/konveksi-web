@@ -49,10 +49,10 @@
             <div>
                 <span class="tracking-eyebrow">PROGRES PESANAN</span>
                 <h2>Lacak pengerjaan pesananmu</h2>
-                <p>Setelah pesanan dikonfirmasi, minta tautan tracking pribadi dari tim kami. Tautan tersebut menampilkan tahap produksi dan perkiraan selesai untuk satu pesanan.</p>
+                <p>Setelah pesanan dikonfirmasi, minta tautan tracking pribadi dari tim kami. Siapkan nama pemesan dan nomor order atau referensi permintaan agar kami dapat menemukan pesanan Anda. Tautan tersebut menampilkan tahap produksi dan perkiraan selesai untuk satu pesanan.</p>
             </div>
-            @if ($whatsappUrl)
-                <a class="tracking-contact" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">Minta tautan tracking <span aria-hidden="true">↗</span></a>
+            @if ($trackingWhatsappUrl)
+                <a class="tracking-contact" href="{{ $trackingWhatsappUrl }}" target="_blank" rel="noopener noreferrer">Minta tautan tracking <span aria-hidden="true">↗</span></a>
             @endif
         </div>
     </section>

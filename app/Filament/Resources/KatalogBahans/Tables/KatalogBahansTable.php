@@ -62,6 +62,7 @@ class KatalogBahansTable
                         'tidak_tersedia' => 'Tidak Tersedia',
                     ]),
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 ViewAction::make()
                     ->label('Detail')

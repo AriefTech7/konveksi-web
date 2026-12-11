@@ -32,6 +32,7 @@ class CustomersTable
             ->filters([
                 //
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 ViewAction::make()
                     ->label('Detail')

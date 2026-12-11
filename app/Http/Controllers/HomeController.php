@@ -18,8 +18,13 @@ class HomeController extends Controller
         $produks = kategori_produk::take(10)->get();
         $faqs = Faq::published()->ordered()->get();
         $whatsappUrl = $whatsappLinks->url();
+        $trackingWhatsappUrl = $whatsappLinks->url(
+            "Halo Comos Project, saya ingin meminta tautan tracking pesanan saya.\n"
+            ."Nama pemesan: [isi nama]\n"
+            .'Nomor order (ORD-...) atau referensi permintaan (REQ-...): [isi nomor]'
+        );
 
-        return view('home.home', compact('produks', 'faqs', 'whatsappUrl'));
+        return view('home.home', compact('produks', 'faqs', 'whatsappUrl', 'trackingWhatsappUrl'));
     }
 
     public function create()

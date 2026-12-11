@@ -27,7 +27,11 @@ it('renders an admin page with demo data', function (string $page, ?string $reso
 
     $url = $resourcePage ? $page::getUrl($resourcePage) : $page::getUrl();
 
-    $this->get($url)->assertOk();
+    $response = $this->get($url)->assertOk();
+
+    if ($resourcePage) {
+        $response->assertSee('Aksi');
+    }
 })->with([
     'dashboard' => [Dashboard::class, null],
     'ringkasan keuangan' => [FinanceDashboard::class, null],

@@ -87,6 +87,24 @@ it('shows the saved number and encoded default message on the public website', f
         ->assertSee('https://wa.me/6281234567890?text=Halo%2C+saya+ingin+pesan+%26+bertanya.');
 });
 
+it('uses a separate tracking request message that asks for the customer and order reference', function () {
+    WhatsappSetting::updateCurrent([
+        'display_name' => 'WhatsApp Penjualan',
+        'phone_number' => '6281234567890',
+        'default_message' => 'Halo, saya ingin berkonsultasi.',
+        'is_active' => true,
+    ]);
+    $trackingMessage = "Halo Comos Project, saya ingin meminta tautan tracking pesanan saya.\n"
+        ."Nama pemesan: [isi nama]\n"
+        .'Nomor order (ORD-...) atau referensi permintaan (REQ-...): [isi nomor]';
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Minta tautan tracking')
+        ->assertSee('https://wa.me/6281234567890?text='.urlencode($trackingMessage))
+        ->assertSee('https://wa.me/6281234567890?text=Halo%2C+saya+ingin+berkonsultasi.');
+});
+
 it('hides the public WhatsApp button when the setting is inactive', function () {
     WhatsappSetting::updateCurrent([
         'display_name' => 'WhatsApp Penjualan',
@@ -98,6 +116,7 @@ it('hides the public WhatsApp button when the setting is inactive', function () 
     $this->get(route('home'))
         ->assertOk()
         ->assertDontSee('Konsultasi via WhatsApp')
+        ->assertDontSee('Minta tautan tracking')
         ->assertDontSee('https://wa.me/', false);
 });
 

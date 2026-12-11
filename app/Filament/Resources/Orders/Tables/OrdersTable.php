@@ -49,6 +49,7 @@ class OrdersTable
                 Filter::make('deadline_mendekat')->label('Deadline 7 hari')
                     ->query(fn (Builder $query): Builder => $query->dueSoon()),
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 Action::make('viewDesign')
                     ->label('Lihat Desain')

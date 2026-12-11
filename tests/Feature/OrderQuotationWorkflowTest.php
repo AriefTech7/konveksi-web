@@ -9,6 +9,7 @@ use App\Models\katalog_bahan;
 use App\Models\kategori_produk;
 use App\Models\KategoriKeuangan;
 use App\Models\Order;
+use App\Models\OrderQuoteDelivery;
 use App\Models\OrderWorkflowAudit;
 use App\Models\RequestPesanan;
 use App\Models\TransaksiKeuangan;
@@ -45,6 +46,10 @@ function makeQuotationContext(bool $approved = false, int $total = 1000000): arr
     ];
     $income = KategoriKeuangan::query()->create(['nama' => 'Pembayaran', 'jenis' => 'pemasukan', 'aktif' => true]);
     $quote = app(OrderQuotationService::class)->issue($request, $data, $admin);
+    if ($approved) {
+        app(OrderQuotationService::class)->recordDelivery($request, $quote->getKey(), $customer->nomor_whatsapp, null, $admin);
+        $quote->refresh();
+    }
     $order = $approved ? app(OrderQuotationService::class)->approve($request, $quote->getKey(), 'WhatsApp pelanggan setuju versi 1', $admin) : null;
 
     return compact('admin', 'request', 'product', 'material', 'data', 'income', 'quote', 'order');
@@ -64,10 +69,172 @@ it('stores a versioned quotation without overwriting the public request', functi
     $this->freezeTime();
     $context = makeQuotationContext();
     expect($context['quote']->version)->toBe(1);
-    expect($context['quote']->expires_at->toDateTimeString())->toBe(now()->addDays(7)->toDateTimeString());
-    expect($context['request']->fresh()->status)->toBe('menunggu_persetujuan');
+    expect($context['quote']->expires_at)->toBeNull();
+    expect($context['request']->fresh()->status)->toBe('siap_dikirim');
     expect($context['request']->order()->exists())->toBeFalse();
     expect($context['request']->fresh()->jumlah_pesanan)->toBe(24);
+});
+
+it('does not approve or start validity until the first delivery is recorded', function () {
+    $this->freezeTime();
+    $context = makeQuotationContext();
+    $service = app(OrderQuotationService::class);
+
+    expect(fn () => $service->approve($context['request'], $context['quote']->getKey(), 'Setuju', $context['admin']))
+        ->toThrow(ValidationException::class);
+    expect($context['request']->order()->exists())->toBeFalse();
+    $this->travel(2)->days();
+    $service->recordDelivery($context['request'], $context['quote']->getKey(), '081234567890', null, $context['admin']);
+
+    expect($context['request']->fresh()->status)->toBe('menunggu_persetujuan');
+    expect($context['quote']->fresh()->expires_at->toDateTimeString())->toBe(now()->addDays(7)->toDateTimeString());
+    $this->assertDatabaseHas('order_quote_deliveries', [
+        'order_quote_id' => $context['quote']->getKey(),
+        'phone_number' => '6281234567890',
+        'note' => null,
+    ]);
+});
+
+it('records resends separately without changing the first delivery deadline', function () {
+    $this->freezeTime();
+    $context = makeQuotationContext();
+    $service = app(OrderQuotationService::class);
+    $service->recordDelivery($context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin']);
+    $expiresAt = $context['quote']->fresh()->expires_at->toDateTimeString();
+    $this->travel(1)->day();
+
+    $service->recordDelivery($context['request'], $context['quote']->getKey(), '628999888777', 'Kirim ulang ke nomor baru', $context['admin']);
+
+    expect($context['quote']->fresh()->expires_at->toDateTimeString())->toBe($expiresAt);
+    expect($context['quote']->deliveries()->pluck('phone_number')->all())->toBe(['6281234567890', '628999888777']);
+    expect($context['quote']->deliveries()->reorder()->latest('id')->first()->note)->toBe('Kirim ulang ke nomor baru');
+    expect(OrderWorkflowAudit::query()->where('action', 'quote_delivery_recorded')->count())->toBe(2);
+});
+
+it('rejects delivery for an old version and does not revive an expired quote', function () {
+    $this->freezeTime();
+    $context = makeQuotationContext();
+    $service = app(OrderQuotationService::class);
+    $next = $service->issue($context['request'], $context['data'], $context['admin']);
+
+    expect(fn () => $service->recordDelivery($context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin']))
+        ->toThrow(ValidationException::class);
+    $service->recordDelivery($context['request'], $next->getKey(), '6281234567890', null, $context['admin']);
+    $this->travel(8)->days();
+    expect(fn () => $service->recordDelivery($context['request'], $next->getKey(), '6281234567890', null, $context['admin']))
+        ->toThrow(ValidationException::class);
+    expect(OrderQuoteDelivery::query()->count())->toBe(1);
+});
+
+it('keeps legacy quotations unverified and preserves their original deadline', function () {
+    $this->freezeTime();
+    $context = makeQuotationContext();
+    $context['quote']->update(['status' => 'pending', 'expires_at' => now()->addDays(3)]);
+    $context['request']->fresh()->update(['status' => 'menunggu_persetujuan']);
+    $service = app(OrderQuotationService::class);
+
+    expect(fn () => $service->approve($context['request'], $context['quote']->getKey(), 'Setuju', $context['admin']))
+        ->toThrow(ValidationException::class);
+    $this->actingAs($context['admin']);
+    Livewire::test(ListRequestPesanans::class)
+        ->mountAction(TestAction::make('quoteHistory')->table($context['request']->fresh()))
+        ->assertMountedActionModalSee('Riwayat pengiriman belum tersedia');
+    $service->recordDelivery($context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin']);
+
+    expect($context['quote']->fresh()->expires_at->toDateTimeString())->toBe(now()->addDays(3)->toDateTimeString());
+    expect($context['quote']->deliveries()->count())->toBe(1);
+});
+
+it('requires a valid WhatsApp destination before recording delivery', function () {
+    $context = makeQuotationContext();
+
+    expect(fn () => app(OrderQuotationService::class)->recordDelivery($context['request'], $context['quote']->getKey(), '123', null, $context['admin']))
+        ->toThrow(ValidationException::class);
+    expect($context['request']->fresh()->status)->toBe('siap_dikirim');
+    expect(OrderQuoteDelivery::query()->count())->toBe(0);
+});
+
+it('rolls back delivery and status together if the audit cannot be saved', function () {
+    $this->freezeTime();
+    $context = makeQuotationContext();
+    OrderWorkflowAudit::creating(function (): void {
+        throw new RuntimeException('Audit unavailable');
+    });
+
+    try {
+        expect(fn () => app(OrderQuotationService::class)->recordDelivery(
+            $context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin'],
+        ))->toThrow(RuntimeException::class);
+    } finally {
+        OrderWorkflowAudit::flushEventListeners();
+    }
+
+    expect($context['quote']->fresh()->status)->toBe('ready');
+    expect($context['quote']->fresh()->expires_at)->toBeNull();
+    expect($context['request']->fresh()->status)->toBe('siap_dikirim');
+    expect(OrderQuoteDelivery::query()->count())->toBe(0);
+});
+
+it('shows a ready-to-send queue and records delivery through the admin action', function () {
+    $this->freezeTime();
+    $context = makeQuotationContext();
+    $this->actingAs($context['admin']);
+
+    Livewire::test(ListRequestPesanans::class)
+        ->filterTable('penawaran_siap_dikirim')
+        ->assertCanSeeTableRecords([$context['request']])
+        ->assertSee('Aksi')
+        ->assertSee('Buka WhatsApp')
+        ->assertSee('Catat Sudah Dikirim')
+        ->assertSee('Opsi')
+        ->assertDontSee('Lainnya')
+        ->assertSee('Belum dicatat dikirim')
+        ->assertTableActionHidden('approveQuote', $context['request']->fresh())
+        ->assertTableActionVisible('sendQuote', $context['request']->fresh())
+        ->assertTableActionVisible('recordQuoteDelivery', $context['request']->fresh());
+    Livewire::test(ListRequestPesanans::class)
+        ->callAction(TestAction::make('recordQuoteDelivery')->table($context['request']), [
+            'quote_id' => $context['quote']->getKey(), 'phone_number' => '6281234567890',
+        ])->assertHasNoActionErrors();
+
+    Livewire::test(ListRequestPesanans::class)
+        ->filterTable('penawaran_siap_dikirim')
+        ->assertCanNotSeeTableRecords([$context['request']]);
+    Livewire::test(ListRequestPesanans::class)
+        ->mountAction(TestAction::make('quoteHistory')->table($context['request']->fresh()))
+        ->assertMountedActionModalSee('Pengiriman dicatat')
+        ->assertMountedActionModalSee('6281234567890');
+});
+
+it('keeps only the relevant primary actions visible as a quotation progresses', function () {
+    $context = makeQuotationContext();
+    $this->actingAs($context['admin']);
+    $request = $context['request']->fresh();
+
+    Livewire::test(ListRequestPesanans::class)
+        ->assertTableActionVisible('sendQuote', $request)
+        ->assertTableActionVisible('recordQuoteDelivery', $request)
+        ->assertTableActionHidden('approveQuote', $request)
+        ->assertTableActionVisible('reviseQuote', $request);
+
+    $service = app(OrderQuotationService::class);
+    $service->recordDelivery($request, $context['quote']->getKey(), '6281234567890', null, $context['admin']);
+    $request = $request->fresh();
+
+    Livewire::test(ListRequestPesanans::class)
+        ->assertTableActionVisible('approveQuote', $request)
+        ->assertTableActionHidden('sendQuote', $request)
+        ->assertTableActionHidden('recordQuoteDelivery', $request)
+        ->assertTableActionVisible('openWhatsappAgain', $request)
+        ->assertTableActionVisible('recordQuoteResend', $request);
+
+    $service->approve($request, $context['quote']->getKey(), 'Pelanggan setuju', $context['admin']);
+    $request = $request->fresh();
+
+    Livewire::test(ListRequestPesanans::class)
+        ->assertTableActionVisible('openDraft', $request)
+        ->assertTableActionHidden('approveQuote', $request)
+        ->assertTableActionHidden('openWhatsappAgain', $request);
 });
 
 it('requires a new version and approval when an approved unpaid quotation changes', function () {
@@ -80,8 +247,9 @@ it('requires a new version and approval when an approved unpaid quotation change
     expect($next->version)->toBe(2);
     expect($context['quote']->fresh()->status)->toBe('superseded');
     expect($context['quote']->fresh()->total_harga)->toBe(1000000);
-    expect($context['request']->fresh()->status)->toBe('menunggu_persetujuan');
+    expect($context['request']->fresh()->status)->toBe('siap_dikirim');
     expect(fn () => app(FinanceTransactionService::class)->recordOrderPayment($context['order'], quotationPayment($context, 300000), $context['admin']))->toThrow(ValidationException::class);
+    app(OrderQuotationService::class)->recordDelivery($context['request'], $next->getKey(), '6281234567890', null, $context['admin']);
     $order = app(OrderQuotationService::class)->approve($context['request'], $next->getKey(), 'WhatsApp setuju versi 2', $context['admin']);
     expect($order->getKey())->toBe($context['order']->getKey());
     expect($order->total_harga)->toBe(1200000);
@@ -108,6 +276,7 @@ it('rejects invalid final quotations without creating another version', function
 it('rejects expired and stale quotation approvals', function () {
     $this->freezeTime();
     $context = makeQuotationContext();
+    app(OrderQuotationService::class)->recordDelivery($context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin']);
     $this->travel(8)->days();
     expect(fn () => app(OrderQuotationService::class)->approve($context['request'], $context['quote']->getKey(), 'setuju', $context['admin']))->toThrow(ValidationException::class);
     expect(Order::query()->count())->toBe(0);
@@ -210,6 +379,7 @@ it('restricts approvals payment verification and cancellation to finance adminis
     $context = makeQuotationContext();
     $staff = User::factory()->create();
     expect(fn () => app(OrderQuotationService::class)->approve($context['request'], $context['quote']->getKey(), 'Setuju', $staff))->toThrow(AuthorizationException::class);
+    app(OrderQuotationService::class)->recordDelivery($context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin']);
     $order = app(OrderQuotationService::class)->approve($context['request'], $context['quote']->getKey(), 'Setuju', $context['admin']);
     expect(fn () => app(FinanceTransactionService::class)->recordOrderPayment($order, quotationPayment($context, 300000), $staff))->toThrow(AuthorizationException::class);
     expect(fn () => app(OrderQuotationService::class)->cancel($context['request'], 'Batal', 'not_applicable', 0, 'Tanpa pembayaran', $staff))->toThrow(AuthorizationException::class);
@@ -228,6 +398,10 @@ it('keeps historical product and material names when the catalog changes', funct
 it('exposes quotation approval history and verified payment through dashboard actions', function () {
     $context = makeQuotationContext();
     $this->actingAs($context['admin']);
+    Livewire::test(ListRequestPesanans::class)
+        ->callAction(TestAction::make('recordQuoteDelivery')->table($context['request']), [
+            'quote_id' => $context['quote']->getKey(), 'phone_number' => '6281234567890',
+        ])->assertHasNoActionErrors();
     Livewire::test(ListRequestPesanans::class)
         ->callAction(TestAction::make('approveQuote')->table($context['request']), [
             'quote_id' => $context['quote']->getKey(), 'approval_reference' => 'WhatsApp setuju versi 1',
@@ -272,6 +446,7 @@ it('requires the approval reference and rejects repeated approvals without creat
     $context = makeQuotationContext();
     $service = app(OrderQuotationService::class);
     expect(fn () => $service->approve($context['request'], $context['quote']->getKey(), '', $context['admin']))->toThrow(ValidationException::class);
+    $service->recordDelivery($context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin']);
     $service->approve($context['request'], $context['quote']->getKey(), 'WhatsApp setuju', $context['admin']);
     expect(fn () => $service->approve($context['request'], $context['quote']->getKey(), 'WhatsApp setuju', $context['admin']))->toThrow(ValidationException::class);
     expect(Order::query()->count())->toBe(1);

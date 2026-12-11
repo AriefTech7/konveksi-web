@@ -24,6 +24,7 @@ class RequestPesanan extends Model
         'selesai' => 'Selesai',
         'dibatalkan' => 'Dibatalkan',
         'dikonversi' => 'Dikonversi',
+        'siap_dikirim' => 'Siap Dikirim',
         'menunggu_persetujuan' => 'Menunggu Persetujuan Pelanggan',
         'menunggu_dp' => 'Menunggu DP 30%',
     ];
@@ -108,6 +109,9 @@ class RequestPesanan extends Model
             }
             if ($request->status === 'menunggu_dp' && $request->activeQuote()->value('status') !== 'approved') {
                 throw ValidationException::withMessages(['status' => 'Persetujuan penawaran wajib dicatat terlebih dahulu.']);
+            }
+            if ($request->status === 'siap_dikirim' && $request->activeQuote()->value('status') !== 'ready') {
+                throw ValidationException::withMessages(['status' => 'Buat penawaran yang siap dikirim terlebih dahulu.']);
             }
             if ($request->status === 'menunggu_persetujuan' && $request->activeQuote()->value('status') !== 'pending') {
                 throw ValidationException::withMessages(['status' => 'Buat penawaran terlebih dahulu.']);

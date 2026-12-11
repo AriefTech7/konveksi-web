@@ -316,6 +316,8 @@ it('shows five recent audit entries and opens their full details on demand', fun
         'pageClass' => EditTransaksiKeuangan::class,
     ])
         ->assertOk()
+        ->assertSee('Jenis Perubahan')
+        ->assertSee('Aksi')
         ->assertCanSeeTableRecords($audits->take(5))
         ->assertCanNotSeeTableRecords($audits->skip(5))
         ->assertDontSee('Catatan awal')

@@ -68,17 +68,52 @@ class OrderQuotationService
             $snapshot['file_desain'] = $locked->file_desain;
             $quote = $locked->quotes()->create([
                 'version' => ((int) $locked->quotes()->max('version')) + 1,
-                'status' => 'pending',
+                'status' => 'ready',
                 'snapshot' => $snapshot,
                 'total_harga' => $data['total_harga'],
-                'expires_at' => now()->addDays(max(1, (int) config('orders.quote_validity_days', 7))),
+                'expires_at' => null,
                 'created_by' => $actor->getKey(),
                 'revision_reason' => $data['revision_reason'],
             ]);
-            $locked->update(['active_quote_id' => $quote->getKey(), 'status' => 'menunggu_persetujuan']);
+            $locked->update(['active_quote_id' => $quote->getKey(), 'status' => 'siap_dikirim']);
             $this->audit($locked, $actor, 'quote_issued', $data['revision_reason'], $before, $quote->toArray(), $order);
 
             return $quote;
+        }, 3);
+    }
+
+    public function recordDelivery(RequestPesanan $request, int $quoteId, string $phoneNumber, ?string $note, User $actor): void
+    {
+        Gate::forUser($actor)->authorize('update', $request);
+        $phone = preg_replace('/\D/', '', $phoneNumber);
+        $phone = str_starts_with($phone, '0') ? '62'.substr($phone, 1) : $phone;
+        Validator::make(['phone' => $phone, 'note' => $note], [
+            'phone' => ['required', 'regex:/^628[0-9]{7,12}$/'],
+            'note' => ['nullable', 'string', 'max:2000'],
+        ])->validate();
+
+        DB::transaction(function () use ($request, $quoteId, $phone, $note, $actor): void {
+            $locked = RequestPesanan::query()->lockForUpdate()->findOrFail($request->getKey());
+            $quote = $locked->activeQuote()->lockForUpdate()->first();
+            if (! $quote || $quote->getKey() !== $quoteId
+                || ! in_array($locked->status, ['siap_dikirim', 'menunggu_persetujuan'], true)
+                || ! in_array($quote->status, ['ready', 'pending'], true)
+                || ($quote->expires_at && $quote->expires_at->lte(now()))) {
+                throw ValidationException::withMessages(['quote' => 'Penawaran sudah berubah, kedaluwarsa, atau tidak dapat dicatat pengirimannya.']);
+            }
+
+            $firstDelivery = $quote->status === 'ready';
+            $sentAt = now();
+            $quote->deliveries()->create(['phone_number' => $phone, 'sent_at' => $sentAt, 'note' => $note]);
+            if ($firstDelivery) {
+                $quote->update([
+                    'status' => 'pending',
+                    'expires_at' => $sentAt->copy()->addDays(max(1, (int) config('orders.quote_validity_days', 7))),
+                ]);
+                $locked->update(['status' => 'menunggu_persetujuan']);
+            }
+            $this->audit($locked, $actor, 'quote_delivery_recorded', $note ?? 'Pengiriman WhatsApp dicatat secara manual.',
+                null, ['version' => $quote->version, 'phone_number' => $phone, 'sent_at' => $sentAt->toDateTimeString()], $locked->order);
         }, 3);
     }
 
@@ -91,7 +126,8 @@ class OrderQuotationService
             $locked = RequestPesanan::query()->lockForUpdate()->findOrFail($request->getKey());
             $quote = $locked->activeQuote()->lockForUpdate()->first();
             if (! $quote || $quote->getKey() !== $quoteId || $quote->status !== 'pending'
-                || $quote->expires_at->lte(now()) || $locked->status !== 'menunggu_persetujuan') {
+                || ! $quote->expires_at || $quote->expires_at->lte(now()) || ! $quote->deliveries()->exists()
+                || $locked->status !== 'menunggu_persetujuan') {
                 throw ValidationException::withMessages(['quote' => 'Penawaran kedaluwarsa, sudah berubah, atau tidak dapat disetujui.']);
             }
             $before = $quote->toArray();

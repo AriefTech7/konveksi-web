@@ -50,6 +50,7 @@ class KatalogsTable
             ->filters([
                 //
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 ViewAction::make()
                     ->label('Detail')

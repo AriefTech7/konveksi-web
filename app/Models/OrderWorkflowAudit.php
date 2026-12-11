@@ -24,6 +24,7 @@ class OrderWorkflowAudit extends Model
     {
         return match ($this->action) {
             'quote_issued' => 'Membuat penawaran',
+            'quote_delivery_recorded' => 'Mencatat pengiriman WhatsApp',
             'quote_approved' => 'Mencatat persetujuan pelanggan',
             'payment_verified' => 'Memverifikasi pembayaran',
             'payment_corrected' => 'Mengoreksi pembayaran',
@@ -51,6 +52,8 @@ class OrderWorkflowAudit extends Model
             'deadline_produksi' => 'Deadline produksi',
             'expires_at' => 'Batas persetujuan',
             'approval_reference' => 'Referensi persetujuan',
+            'phone_number' => 'Nomor tujuan',
+            'sent_at' => 'Waktu pengiriman dicatat',
             'nominal' => 'Nominal pembayaran',
             'paid' => 'Pembayaran terkumpul',
             'tanggal_transaksi' => 'Tanggal pembayaran',
@@ -85,8 +88,8 @@ class OrderWorkflowAudit extends Model
         if (is_array($value)) {
             return collect($value)->map(fn ($count, $size): string => $size.': '.$count)->implode(', ');
         }
-        if (in_array($field, ['deadline_produksi', 'tanggal_transaksi', 'expires_at'], true)) {
-            return Carbon::parse($value)->translatedFormat($field === 'expires_at' ? 'd M Y H:i' : 'd M Y');
+        if (in_array($field, ['deadline_produksi', 'tanggal_transaksi', 'expires_at', 'sent_at'], true)) {
+            return Carbon::parse($value)->translatedFormat(in_array($field, ['expires_at', 'sent_at'], true) ? 'd M Y H:i' : 'd M Y');
         }
         if (! in_array($field, ['status', 'refund_decision', 'metode_pembayaran'], true)) {
             return (string) $value;

@@ -43,10 +43,18 @@ class RequestPesanansTable
                         'baru' => 'warning',
                         default => 'info',
                     }),
+                TextColumn::make('delivery_status')->label('Pengiriman')
+                    ->state(fn (RequestPesanan $record): string => match ($record->status) {
+                        'siap_dikirim' => 'Belum dicatat dikirim',
+                        'menunggu_persetujuan' => $record->activeQuote?->deliveries_exists ? 'Pengiriman dicatat' : 'Riwayat belum tersedia',
+                        default => '—',
+                    }),
                 TextColumn::make('created_at')->label('Tanggal Masuk')->dateTime()->sortable()->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('status')->options(RequestPesanan::STATUSES),
+                Filter::make('penawaran_siap_dikirim')->label('Penawaran siap dikirim')
+                    ->query(fn (Builder $query): Builder => $query->where('status', 'siap_dikirim')),
                 Filter::make('penawaran_menunggu')->label('Penawaran menunggu persetujuan')
                     ->query(fn (Builder $query): Builder => $query->where('status', 'menunggu_persetujuan')
                         ->whereHas('activeQuote', fn (Builder $quote): Builder => $quote->where('status', 'pending')->where('expires_at', '>', now()))),
@@ -62,10 +70,13 @@ class RequestPesanansTable
                     ->when($data['dari'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('created_at', '>=', $date))
                     ->when($data['sampai'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate('created_at', '<=', $date))),
             ])
+            ->recordActionsColumnLabel('Aksi')
             ->recordActions([
                 Action::make('viewRequest')
                     ->label('Lihat Detail')
                     ->icon('heroicon-o-eye')
+                    ->iconButton()
+                    ->tooltip('Lihat Detail')
                     ->authorize(fn (RequestPesanan $record): bool => auth()->user()?->can('view', $record) ?? false)
                     ->modalHeading(fn (RequestPesanan $record): string => 'Detail Permintaan '.$record->reference())
                     ->schema([
@@ -83,7 +94,7 @@ class RequestPesanansTable
                             TextEntry::make('deskripsi_kebutuhan')->label('Deskripsi')->placeholder('Belum diisi')->columnSpanFull(),
                             TextEntry::make('deadline_kebutuhan')->label('Deadline Kebutuhan')->date()->placeholder('Belum ditentukan'),
                             TextEntry::make('file_desain')->label('File Desain')
-                                ->state(fn (RequestPesanan $record): string => filled($record->file_desain) ? 'Tersedia (unduh melalui menu Lainnya)' : 'Belum diunggah'),
+                                ->state(fn (RequestPesanan $record): string => filled($record->file_desain) ? 'Tersedia (Opsi → Unduh Desain)' : 'Belum diunggah'),
                         ])->columns(2),
                         Section::make('Tindak Lanjut')->schema([
                             TextEntry::make('status')->label('Status')->formatStateUsing(fn (string $state): string => RequestPesanan::STATUSES[$state] ?? $state),

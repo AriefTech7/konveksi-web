@@ -12,6 +12,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use UnitEnum;
 
 class RequestPesananResource extends Resource
@@ -39,7 +40,10 @@ class RequestPesananResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['customer', 'katalog', 'bahan', 'activeQuote', 'order']);
+        return parent::getEloquentQuery()->with([
+            'customer', 'katalog', 'bahan', 'order',
+            'activeQuote' => fn (BelongsTo $query): BelongsTo => $query->withExists('deliveries'),
+        ]);
     }
 
     public static function form(Schema $schema): Schema
