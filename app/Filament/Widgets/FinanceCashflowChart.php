@@ -14,6 +14,8 @@ class FinanceCashflowChart extends ChartWidget
 
     protected ?string $heading = 'Tren Pemasukan dan Pengeluaran';
 
+    protected ?string $maxHeight = '320px';
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getData(): array
