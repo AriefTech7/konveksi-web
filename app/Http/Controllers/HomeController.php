@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Faq;
 use App\Models\kategori_produk;
-use App\Models\whatsapp_settings;
+use App\Services\WhatsappLinkService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -13,25 +13,15 @@ class HomeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(WhatsappLinkService $whatsappLinks): View
     {
         $produks = kategori_produk::take(10)->get();
         $faqs = Faq::published()->ordered()->get();
-        $whatsapp = whatsapp_settings::current();
-
-        $whatsappUrl = null;
-
-        if ($whatsapp?->is_active && $whatsapp->phone_number) {
-            $default_message = urlencode($whatsapp->default_message ?? '');
-            $whatsappUrl = "https://wa.me/{$whatsapp->phone_number}?text={$default_message}";
-        }
+        $whatsappUrl = $whatsappLinks->url();
 
         return view('home.home', compact('produks', 'faqs', 'whatsappUrl'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         //

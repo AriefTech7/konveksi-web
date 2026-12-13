@@ -3,51 +3,64 @@
     <section class="hero-centered">
         <div class="centered-container">
             <span class="centered-tag">COMOS PROJECT &bull; PEKANBARU</span>
-            <h1 class="centered-title">Lorem, ipsum. &amp; Lorem ipsum dolor sit.</h1>
+            <h1 class="centered-title">Wujudkan Desain Seragam &amp; Apparel Custom Impianmu.</h1>
             <p class="centered-subtitle">
-                Lorem ipsum dolor sit amet, consectetur adipisicing elit. Mollitia, dolore quas. Illum veritatis, rerum,
-                quaerat ipsa labore ipsam mollitia maxime laboriosam officiis eaque consectetur, et ex deleniti quod iure.
-                Reiciendis?.
+                Melayani pembuatan kemeja PDL/PDH, kaos komunitas, jaket himpunan, hingga seragam instansi dengan pilihan kain terbaik dan jahitan rapi. Konsultasikan kebutuhan desain serta estimasi anggaranmu langsung bersama tim kami.
             </p>
 
             <div class="centered-cta">
                 @if ($whatsappUrl)
-                    <a href="{{ $whatsappUrl }}" target="_blank" class="btn-bento-primary">
+                    <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn-bento-primary">
                         <i class="fab fa-whatsapp"></i>
-                        Pesan Sekarang
+                        Konsultasi via WhatsApp
                     </a>
                 @endif
-                <a href="#daftar-harga" class="btn-bento-outline">
-                    Lihat Daftar Harga
+                <a href="{{ url('/produk') }}" class="btn-bento-outline">
+                    Lihat Produk
                 </a>
             </div>
+            @if ($whatsappUrl)
+                <p class="cta-guidance">Konsultasi lewat chat tidak otomatis membuat permintaan pesanan.</p>
+            @endif
 
             <div class="centered-cards">
                 <div class="showcase-box">
-                    <span class="box-badge">Lorem.</span>
-                    <h4>Lorem, ipsum. &amp; Lorem.</h4>
-                    <p>Lorem, ipsum dolor. &amp; Lorem ipsum dolor sit amet consectetur..</p>
+                    <span class="box-badge">KUALITAS MATERIAL</span>
+                    <h4>Pilihan Kain Lengkap &amp; Teruji.</h4>
+                    <p>Tersedia berbagai jenis bahan mulai dari American Drill, Cotton Combed, hingga Fleece yang nyaman dipakai dan awet.</p>
                 </div>
                 <div class="showcase-box active-box">
-                    <span class="box-badge badge-yellow">Lorem, ipsum.</span>
-                    <h4>Lorem. &amp; Lorem, ipsum.</h4>
-                    <p>Lorem ipsum dolor sit. &amp; Lorem ipsum dolor sit amet. Lorem.</p>
+                    <span class="box-badge badge-yellow">CUSTOM & PRESISI</span>
+                    <h4>Desain Bebas &amp; Bordir Rapi.</h4>
+                    <p>Sesuaikan model, kombinasi warna, serta detail bordir komputer maupun sablon agar identitas tim atau instansimu tampil maksimal.</p>
                 </div>
                 <div class="showcase-box">
-                    <span class="box-badge">Lorem, ipsum. &amp; Lorem.</span>
-                    <h4>Lorem. &amp; Lorem, ipsum.</h4>
-                    <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                    <span class="box-badge">PROGRES TRANSPARAN</span>
+                    <h4>Tepat Waktu &amp; Terpantau</h4>
+                    <p>Pengerjaan terjadwal rapi dengan update berkala hingga pesanan siap diambil atau dikirim ke seluruh wilayah Indonesia.</p>
                 </div>
             </div>
+        </div>
+    </section>
+    <section class="tracking-intro" id="lacak-pesanan">
+        <div class="tracking-intro-inner">
+            <div>
+                <span class="tracking-eyebrow">PROGRES PESANAN</span>
+                <h2>Lacak pengerjaan pesananmu</h2>
+                <p>Setelah pesanan dikonfirmasi, minta tautan tracking pribadi dari tim kami. Tautan tersebut menampilkan tahap produksi dan perkiraan selesai untuk satu pesanan.</p>
+            </div>
+            @if ($whatsappUrl)
+                <a class="tracking-contact" href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">Minta tautan tracking <span aria-hidden="true">↗</span></a>
+            @endif
         </div>
     </section>
     <section class="catalog-section" id="katalog">
         <div class="catalog-container">
             <div class="catalog-header">
                 <span class="catalog-eyebrow">CUSTOM PRODUK</span>
-                <h2 class="catalog-title">Lorem ipsum dolor sit amet..</h2>
+                <h2 class="catalog-title">Pilihan Jenis Produk Custom Kami</h2>
                 <p class="catalog-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat, eius.
+                    Pilih jenis pakaian yang sesuai dengan kebutuhan acara, komunitas, maupun seragam instansimu.
                 </p>
             </div>
             <div class="catalog-grid">
@@ -83,7 +96,8 @@
                     <span class="portfolio-eyebrow">PORTFOLIO PRODUKSI</span>
                     <h2 class="portfolio-title">Cek detail jahitan, bordir, dan sablon kami.</h2>
                     <p class="portfolio-subtitle">
-                        Lihat hasil pengerjaan asli mulai dari pemilihan bahan hingga finishing sebelum kamu memutuskan pesan.
+                        Lihat hasil pengerjaan asli mulai dari pemilihan bahan hingga finishing sebelum kamu memutuskan
+                        pesan.
                     </p>
                 </div>
                 <div class="portfolio-header-right">
@@ -99,7 +113,7 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Jahitan Rapi &amp; Presisi</h3>
-                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Necessitatibus exercitationem ducimus perferendis?</p>
+                            <p>Setiap sambungan pola, kerah, dan lipatan dikerjakan teliti agar nyaman dipakai serta tahan lama.</p>
                         </div>
                     </div>
 
@@ -109,7 +123,7 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Bordir Komputer Padat</h3>
-                            <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Consequatur, rem?</p>
+                            <p>Detail logo dan tulisan dibordir menggunakan mesin komputer sehingga hasil rapi, tebal, dan tidak mudah terurai.</p>
                         </div>
                     </div>
 
@@ -119,136 +133,23 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Sablon Tajam &amp; Awet</h3>
-                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. In atque corporis ea?</p>
+                            <p>Menggunakan tinta berkualitas tinggi dengan daya rekat kuat agar warna tetap cerah dan tidak mudah retak saat dicuci.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
-    <section class="order-section" id="form-pemesanan">
+    <section class="order-section order-teaser">
         <div class="order-container">
             <div class="order-header">
-                <span class="order-eyebrow">FORMULIR PEMESANAN CUSTOM</span>
-                <h1 class="order-title">Mulai Konsultasi &amp; Pesan <span>Seragam Custom</span></h1>
-                <p class="order-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Deserunt nobis eius officia, earum quis porro. Dolore quaerat expedita quas architecto possimus voluptatibus necessitatibus quasi aspernatur?
-                </p>
+                <span class="order-eyebrow">PERMINTAAN SERAGAM CUSTOM</span>
+                <h2 class="order-title">Sudah punya detail <span>pesanan?</span></h2>
+                <p class="order-subtitle">Kirim spesifikasi Anda untuk ditinjau tim kami. Kami akan menghubungi Anda melalui WhatsApp untuk membahas penawaran.</p>
             </div>
-
-            <div class="order-form-card">
-                <form class="order-form">
-                    <div class="form-group-block">
-                        <h3 class="form-block-title">
-                            <span class="step-number">01</span> Informasi Pemesan
-                        </h3>
-
-                        <div class="form-row-2">
-                            <div class="form-field">
-                                <label for="nama_customer">Nama Customer / Instansi <span class="req">*</span></label>
-                                <input type="text"
-                                    id="nama_customer"
-                                    name="nama_customer"
-                                    placeholder="Contoh: Budi Santoso / Himpunan TI PCR">
-                            </div>
-                            <div class="form-field">
-                                <label for="nomor_whatsapp">Nomor WhatsApp Aktif <span class="req">*</span></label>
-                                <input type="tel"
-                                    id="nomor_whatsapp"
-                                    name="nomor_whatsapp"
-                                    placeholder="Contoh: 081234567890">
-                            </div>
-                        </div>
-
-                        <div class="form-field">
-                            <label for="alamat">Alamat Lengkap Pengiriman / Domisili <span class="req">*</span></label>
-                            <textarea id="alamat"
-                                    name="alamat"
-                                    rows="2"
-                                    placeholder="Masukkan alamat lengkap (Jalan, Kelurahan, Kecamatan, Kota)"></textarea>
-                        </div>
-                    </div>
-
-                    <hr class="form-divider">
-
-                    <div class="form-group-block">
-                        <h3 class="form-block-title">
-                            <span class="step-number">02</span> Detail Spesifikasi Baju
-                        </h3>
-
-                        <div class="form-row-2">
-                            <div class="form-field">
-                                <label for="nama_baju">Nama / Jenis Baju <span class="req">*</span></label>
-                                <input type="text"
-                                    id="nama_baju"
-                                    name="nama_baju"
-                                    placeholder="Contoh: Kemeja PDL, Jaket Himpunan, Kaos Event">
-                            </div>
-                            <div class="form-field">
-                                <label for="bahan_baju">Pilihan Bahan Baju <span class="req">*</span></label>
-                                <input type="text"
-                                    id="bahan_baju"
-                                    name="bahan_baju"
-                                    placeholder="Contoh: American Drill, Cotton Combed 24s, Nagata">
-                            </div>
-                        </div>
-
-                        <div class="form-row-3">
-                            <div class="form-field">
-                                <label for="jumlah_pesanan">Jumlah Pesanan (Pcs) <span class="req">*</span></label>
-                                <input type="number"
-                                    id="jumlah_pesanan"
-                                    name="jumlah_pesanan"
-                                    min="1"
-                                    placeholder="Contoh: 24">
-                            </div>
-                            <div class="form-field">
-                                <label for="ukuran">Rincian Ukuran <span class="req">*</span></label>
-                                <input type="text"
-                                    id="ukuran"
-                                    name="ukuran"
-                                    placeholder="Contoh: S(4), M(10), L(8), XL(2)">
-                            </div>
-                            <div class="form-field">
-                                <label for="deadline_kebutuhan">Deadline Kebutuhan <span class="req">*</span></label>
-                                <input type="date"
-                                    id="deadline_kebutuhan"
-                                    name="deadline_kebutuhan">
-                            </div>
-                        </div>
-                        <div class="form-field">
-                            <label for="deskripsi_kebutuhan">Deskripsi Kebutuhan &amp; Detail Bordir/Sablon <span class="req">*</span></label>
-                            <textarea id="deskripsi_kebutuhan"
-                                    name="deskripsi_kebutuhan"
-                                    rows="4"
-                                    placeholder="Jelaskan warna kain, posisi bordir/sablon (dada kiri, punggung, lengan), variasi list, kancing, atau catatan khusus lainnya..."></textarea>
-                        </div>
-
-                        <div class="form-field">
-                            <label for="file_desain">
-                                File Desain / Referensi Gambar <span class="opt">(Opsional)</span>
-                            </label>
-                            <div class="file-upload-box">
-                                <input type="file"
-                                    id="file_desain"
-                                    name="file_desain"
-                                    accept=".jpg,.jpeg,.png,.pdf,.cdr,.ai,.zip">
-                                <div class="file-upload-hint">
-                                    <i class="fas fa-cloud-upload-alt"></i>
-                                    <span>Unggah file mockup, logo, atau referensi model (JPG, PNG, PDF, CDR, AI, ZIP — Maks. 10MB). Kosongkan jika belum ada desain.</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-submit-bar">
-                        <button type="button" class="btn-submit-order">
-                            <span>Kirim Data Pemesanan</span>
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </div>
-                </form>
-            </div>
+            <a href="{{ route('order-requests.create') }}" class="btn-submit-order order-teaser-link">
+                Buat Permintaan <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
         </div>
     </section>
     <section class="faq-section" id="faq">
@@ -259,17 +160,17 @@
             </div>
             <div class="faq-list">
                 @foreach ($faqs as $faq)
-                <details class="faq-item">
-                    <summary class="faq-question">
-                        <span>{{ $faq->pertanyaan }}</span>
-                        <i class="fas fa-chevron-down faq-icon"></i>
-                    </summary>
-                    <div class="faq-answer">
-                        <p>
-                            {!! str($faq->jawaban)->sanitizeHtml() !!}
-                        </p>
-                    </div>
-                </details>
+                    <details class="faq-item">
+                        <summary class="faq-question">
+                            <span>{{ $faq->pertanyaan }}</span>
+                            <i class="fas fa-chevron-down faq-icon"></i>
+                        </summary>
+                        <div class="faq-answer">
+                            <p>
+                                {!! str($faq->jawaban)->sanitizeHtml() !!}
+                            </p>
+                        </div>
+                    </details>
                 @endforeach
             </div>
         </div>

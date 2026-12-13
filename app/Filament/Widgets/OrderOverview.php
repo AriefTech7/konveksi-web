@@ -9,33 +9,25 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class OrderOverview extends StatsOverviewWidget
 {
-    protected int|string|array $columnSpan = [
-        'default' => 1,
-        'md' => 1,
-        'xl' => 3,
-    ];
+    protected int|string|array $columnSpan = 'full';
 
     protected function getStats(): array
     {
         return [
-            Stat::make('Total Order', Order::query()->count())
-                ->description('Order yang sudah dibuat')
-                ->descriptionIcon('heroicon-m-clipboard-document-list')
-                ->color('info')
-                ->url(OrderResource::getUrl('index')),
+            Stat::make('Order Aktif', Order::query()->whereIn('status', ['menunggu_pembayaran', 'produksi'])->count())
+                ->description('Terkonfirmasi, belum selesai')
+                ->url(OrderResource::getUrl('index', [
+                    'filters' => ['aktif' => ['isActive' => true]],
+                ])),
+            Stat::make('Draft Internal', Order::query()->where('status', 'draft')->count())
+                ->description('Belum menjadi order terkonfirmasi')
+                ->url(OrderResource::getUrl('index', [
+                    'filters' => ['status' => ['value' => 'draft']],
+                ])),
             Stat::make('Dalam Produksi', Order::query()->where('status', 'produksi')->count())
-                ->description('Sedang dikerjakan')
-                ->descriptionIcon('heroicon-m-cog-6-tooth')
-                ->color('primary')
+                ->description('Pekerjaan produksi berjalan')
                 ->url(OrderResource::getUrl('index', [
                     'filters' => ['status' => ['value' => 'produksi']],
-                ])),
-            Stat::make('Deadline Produksi 7 Hari', Order::dueSoon()->count())
-                ->description('Perlu dipantau')
-                ->descriptionIcon('heroicon-m-clock')
-                ->color('warning')
-                ->url(OrderResource::getUrl('index', [
-                    'filters' => ['deadline_mendekat' => ['isActive' => true]],
                 ])),
         ];
     }

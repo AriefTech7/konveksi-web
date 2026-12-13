@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\RequestPesanans\RequestPesananResource;
-use App\Filament\Widgets\FinanceActivityOverview;
 use App\Filament\Widgets\LatestOrders;
 use App\Filament\Widgets\NeedsAttention;
 use App\Filament\Widgets\OrderOverview;
@@ -39,9 +38,8 @@ class Dashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
-            OrderOverview::class,
-            FinanceActivityOverview::class,
             NeedsAttention::class,
+            OrderOverview::class,
             LatestOrders::class,
         ];
     }

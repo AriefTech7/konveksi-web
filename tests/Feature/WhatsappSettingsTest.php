@@ -66,7 +66,7 @@ it('rejects a non-Indonesian WhatsApp number', function () {
 it('hides the WhatsApp button on the public website when settings have not been saved', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertDontSee('Pesan Sekarang')
+        ->assertDontSee('Konsultasi via WhatsApp')
         ->assertDontSee('https://wa.me/', false);
 });
 
@@ -83,7 +83,7 @@ it('shows the saved number and encoded default message on the public website', f
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Pesan Sekarang')
+        ->assertSee('Konsultasi via WhatsApp')
         ->assertSee('https://wa.me/6281234567890?text=Halo%2C+saya+ingin+pesan+%26+bertanya.');
 });
 
@@ -97,7 +97,7 @@ it('hides the public WhatsApp button when the setting is inactive', function () 
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertDontSee('Pesan Sekarang')
+        ->assertDontSee('Konsultasi via WhatsApp')
         ->assertDontSee('https://wa.me/', false);
 });
 
@@ -124,3 +124,52 @@ it('updates the public WhatsApp link after the admin changes the settings', func
         ->assertSee('https://wa.me/6289988887777?text=Pesan+baru')
         ->assertDontSee('https://wa.me/6281234567890', false);
 });
+
+it('does not show a WhatsApp link on public pages without saved settings', function (string $routeName) {
+    $this->get(route($routeName))
+        ->assertOk()
+        ->assertDontSee('https://wa.me/', false);
+})->with([
+    'bahan' => 'bahan',
+    'portofolio' => 'portofolio',
+]);
+
+it('does not show a WhatsApp link on public pages when the setting is inactive', function (string $routeName) {
+    WhatsappSetting::updateCurrent([
+        'display_name' => 'WhatsApp Penjualan',
+        'phone_number' => '6281234567890',
+        'default_message' => 'Halo',
+        'is_active' => false,
+    ]);
+
+    $this->get(route($routeName))
+        ->assertOk()
+        ->assertDontSee('https://wa.me/', false);
+})->with([
+    'bahan' => 'bahan',
+    'portofolio' => 'portofolio',
+]);
+
+it('uses the current WhatsApp number with a page-specific message', function (string $routeName, string $expectedUrl) {
+    WhatsappSetting::updateCurrent([
+        'display_name' => 'WhatsApp Lama',
+        'phone_number' => '6281234567890',
+        'default_message' => 'Pesan umum',
+        'is_active' => true,
+    ]);
+
+    WhatsappSetting::updateCurrent([
+        'display_name' => 'WhatsApp Baru',
+        'phone_number' => '6289988887777',
+        'default_message' => 'Pesan umum',
+        'is_active' => true,
+    ]);
+
+    $this->get(route($routeName))
+        ->assertOk()
+        ->assertSee($expectedUrl)
+        ->assertDontSee('https://wa.me/6281234567890', false);
+})->with([
+    'bahan' => ['bahan', 'https://wa.me/6289988887777?text=Halo+Comos+Project%2C+saya+ingin+konsultasi+pemilihan+jenis+bahan+kain+untuk+produksi.'],
+    'portofolio' => ['portofolio', 'https://wa.me/6289988887777?text=Halo+Comos+Project%2C+saya+ingin+konsultasi+pembuatan+seragam+custom.'],
+]);

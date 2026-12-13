@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Resources\KategoriKeuangans\Tables;
 
 use Filament\Actions\DeleteAction;
@@ -13,23 +14,31 @@ class KategoriKeuangansTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->stackedOnMobile()
             ->columns([
                 TextColumn::make('nama')->label('Kategori')->searchable()->sortable(),
-                TextColumn::make('jenis')->label('Jenis')->badge(),
+                TextColumn::make('jenis')
+                    ->label('Jenis')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'pemasukan' => 'success',
+                        'pengeluaran' => 'danger',
+                        default => 'gray',
+                    }),
                 IconColumn::make('aktif')->label('Aktif')->boolean(),
             ])
             ->filters([
                 SelectFilter::make('jenis')->options([
-                    'pemasukan'   => 'Pemasukan',
+                    'pemasukan' => 'Pemasukan',
                     'pengeluaran' => 'Pengeluaran',
                 ]),
             ])
             ->recordActions([
                 EditAction::make()
-                    ->label('Edit')
+                    ->label('Ubah')
                     ->modal(),
                 DeleteAction::make()
-                    ->label('Delete'),
+                    ->label('Hapus'),
             ])
             ->toolbarActions([]);
     }

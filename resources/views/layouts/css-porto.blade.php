@@ -1,14 +1,9 @@
 <style>
     /* Portfolio Page Header Start */
     .portfolio-page-header {
-        background-color: var(--dark-footer);
-        background-image:
-            radial-gradient(circle at 82% 20%, rgba(255, 102, 0, 0.18) 0%, transparent 45%),
-            radial-gradient(circle at 12% 85%, rgba(135, 54, 0, 0.28) 0%, transparent 50%);
-        padding: 56px 24px 80px;
-        border-bottom: 4px solid var(--primary-orange);
-        position: relative;
-        overflow: hidden;
+        background-color: var(--bg-body);
+        padding: 56px 24px 48px;
+        border-bottom: 1px solid #EAE6DF;
     }
 
     .portfolio-page-container {
@@ -18,9 +13,14 @@
 
     .portfolio-header-grid {
         display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
         gap: 40px;
         align-items: flex-end;
+    }
+
+    .portfolio-header-grid > * {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     .portfolio-page-eyebrow {
@@ -28,7 +28,7 @@
         font-size: 11.5px;
         font-weight: 700;
         letter-spacing: 1.5px;
-        color: var(--accent-yellow);
+        color: var(--brand-brown);
         text-transform: uppercase;
         margin-bottom: 10px;
     }
@@ -37,7 +37,7 @@
         font-size: 38px;
         font-weight: 800;
         line-height: 1.2;
-        color: var(--bg-body);
+        color: var(--text-main);
         margin: 0 0 14px 0;
         letter-spacing: -0.5px;
     }
@@ -49,7 +49,7 @@
     .portfolio-page-subtitle {
         font-size: 14.5px;
         line-height: 1.65;
-        color: var(--bg-body);
+        color: #6B625B;
         margin: 0;
         max-width: 580px;
     }
@@ -85,7 +85,9 @@
     }
 
     .portfolio-search-input {
-        flex: 1;
+        flex: 1 1 0;
+        min-width: 0;
+        width: 100%;
         border: none;
         background: transparent;
         font-family: inherit;
@@ -100,6 +102,7 @@
     }
 
     .btn-search-portfolio {
+        flex-shrink: 0;
         background-color: var(--primary-orange);
         color: #ffffff;
         border: none;
@@ -118,7 +121,7 @@
 
     @media (max-width: 960px) {
         .portfolio-header-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: minmax(0, 1fr);
             gap: 24px;
         }
         .portfolio-page-title {
@@ -126,7 +129,6 @@
         }
     }
     /* Portfolio Page Header End */
-
     /* Portfolio Gallery Section Start */
     .gallery-section {
         background-color: #ffffff;
@@ -483,7 +485,7 @@
         }
     }
     /* Portfolio Gallery Section End */
-    
+
     /* Tombol Reset Filter */
     .btn-clear-filter {
         display: inline-flex;

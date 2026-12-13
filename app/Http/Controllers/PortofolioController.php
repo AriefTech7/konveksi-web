@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\portfolio;
 use App\Models\kategori_produk;
+use App\Models\portfolio;
+use App\Services\WhatsappLinkService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class PortofolioController extends Controller
@@ -11,25 +13,23 @@ class PortofolioController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request, WhatsappLinkService $whatsappLinks): View
     {
-        $query = portfolio::with('kategori')->latest('portofolio_id');
+        $filterableColumns = ['kategori_id'];
+        $searchableColumns = ['nama_portofolio', 'deskripsi_portofolio'];
 
-        if ($request->filled('q')) {
-            $keyword = $request->input('q');
-            $query->where(function ($q) use ($keyword) {
-                $q->where('nama_portofolio', 'LIKE', '%' . $keyword . '%')
-                  ->orWhere('deskripsi_portofolio', 'LIKE', '%' . $keyword . '%')
-                  ->orWhereHas('kategori', function ($rel) use ($keyword) {
-                      $rel->where('nama_kategori', 'LIKE', '%' . $keyword . '%');
-                  });
-            });
-        }
+        $portfolios = portfolio::with('kategori')
+            ->latest('portofolio_id')
+            ->filter($request, $filterableColumns)
+            ->search($request, $searchableColumns)
+            ->paginate(8) // 4 kolom x 2 baris = maksimal 8 item per halaman
+            ->withQueryString();
 
-        $portfolios = $query->get();
+        $totalPortfolios = portfolio::count();
         $kategoris = kategori_produk::all();
+        $whatsappUrl = $whatsappLinks->url('Halo Comos Project, saya ingin konsultasi pembuatan seragam custom.');
 
-        return view('home.porto', compact('portfolios', 'kategoris'));
+        return view('home.porto', compact('portfolios', 'totalPortfolios', 'kategoris', 'whatsappUrl'));
     }
 
     /**

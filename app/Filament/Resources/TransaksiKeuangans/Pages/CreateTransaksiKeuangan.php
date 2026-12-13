@@ -13,8 +13,6 @@ class CreateTransaksiKeuangan extends CreateRecord
 
     protected function handleRecordCreation(array $data): TransaksiKeuangan
     {
-        unset($data['order_id']);
-
         if (($data['jenis'] ?? null) === 'pengeluaran') {
             $data['metode_pembayaran'] = null;
         }

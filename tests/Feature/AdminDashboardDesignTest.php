@@ -2,6 +2,7 @@
 
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Settings;
+use App\Filament\Resources\RequestPesanans\RequestPesananResource;
 use App\Filament\Widgets\LatestOrders;
 use App\Filament\Widgets\NeedsAttention;
 use App\Models\Order;
@@ -47,8 +48,7 @@ it('shows empty attention and order states when there is no work', function () {
     filament()->setCurrentPanel(filament()->getPanel('admin'));
 
     Livewire::test(NeedsAttention::class)
-        ->assertSee('Tidak ada permintaan baru')
-        ->assertSee('Tidak ada tenggat produksi');
+        ->assertSee('Tidak ada pekerjaan yang perlu ditindaklanjuti.');
 
     Livewire::test(LatestOrders::class)->assertSee('Belum ada order');
 });
@@ -64,6 +64,7 @@ it('links new requests and approaching production deadlines to their records', f
 
     Livewire::test(NeedsAttention::class)
         ->assertSee('Permintaan #'.$request->getKey())
+        ->assertSee(RequestPesananResource::getUrl(parameters: ['tableAction' => 'edit', 'tableActionRecord' => $request->getKey()]))
         ->assertSee($order->nomor_order);
 
     Livewire::test(LatestOrders::class)

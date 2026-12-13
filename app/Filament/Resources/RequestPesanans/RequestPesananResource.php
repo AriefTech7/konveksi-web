@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\RequestPesanans;
 
-use App\Filament\Resources\RequestPesanans\Pages\EditRequestPesanan;
 use App\Filament\Resources\RequestPesanans\Pages\ListRequestPesanans;
 use App\Filament\Resources\RequestPesanans\Schemas\RequestPesananForm;
 use App\Filament\Resources\RequestPesanans\Tables\RequestPesanansTable;
@@ -25,7 +24,7 @@ class RequestPesananResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Request Order';
+    protected static ?string $modelLabel = 'Permintaan Pesanan';
 
     protected static ?string $pluralModelLabel = 'Permintaan Pesanan';
 
@@ -40,7 +39,7 @@ class RequestPesananResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['customer', 'katalog', 'bahan']);
+        return parent::getEloquentQuery()->with(['customer', 'katalog', 'bahan', 'activeQuote', 'order']);
     }
 
     public static function form(Schema $schema): Schema
@@ -57,7 +56,6 @@ class RequestPesananResource extends Resource
     {
         return [
             'index' => ListRequestPesanans::route('/'),
-            'edit' => EditRequestPesanan::route('/{record}/edit'),
         ];
     }
 }

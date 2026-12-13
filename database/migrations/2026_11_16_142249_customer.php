@@ -14,7 +14,6 @@ return new class extends Migration
             $table->string('nama_customer');
             $table->string('nomor_whatsapp', 25);
             $table->text('alamat')->nullable();
-            $table->string('kota')->nullable();
 
             $table->timestamp('created_at')->useCurrent();
             $table->timestamp('updated_at')

@@ -11,6 +11,7 @@
     @include("layouts.css")
     @include("layouts.css-porto")
     @include("layouts.css-bahan")
+    @include("layouts.css-info")
 </head>
 
 <body>

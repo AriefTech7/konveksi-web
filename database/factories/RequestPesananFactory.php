@@ -20,7 +20,6 @@ class RequestPesananFactory extends Factory
         return [
             'jumlah_pesanan' => fake()->numberBetween(14, 200),
             'ukuran_detail' => fake()->sentence(),
-            'teknik_custom' => 'Sablon',
             'deskripsi_kebutuhan' => fake()->sentence(),
             'deadline_kebutuhan' => today()->addWeeks(2),
             'status' => 'baru',

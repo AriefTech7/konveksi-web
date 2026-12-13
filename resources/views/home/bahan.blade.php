@@ -9,16 +9,19 @@
                     Pilih Jenis Bahan Sesuai <span>Kebutuhan Produksi</span> Anda
                 </h1>
                 <p class="fabric-hero-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Praesentium, omnis, ut laborum consequatur nulla fugiat quo impedit illo nostrum vero tempore vel animi aliquid. Doloribus!
+                    Kami membantu menentukan material kain terbaik—mulai dari ketebalan serat, sirkulasi udara, hingga ketahanan warna—meskipun Anda memesan secara online dari luar kota.
                 </p>
 
                 <div class="fabric-hero-actions">
-                    <a href="https://wa.me/6285272212488?text={{ urlencode('Halo Comos Project, saya ingin konsultasi pemilihan jenis bahan kain untuk produksi.') }}"
-                       target="_blank"
-                       class="btn-fabric-primary">
-                        <i class="fab fa-whatsapp"></i>
-                        <span>Konsultasi Bahan via WhatsApp</span>
-                    </a>
+                    @if ($whatsappUrl)
+                        <a href="{{ $whatsappUrl }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn-fabric-primary">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>Konsultasi Bahan via WhatsApp</span>
+                        </a>
+                    @endif
                     <a href="#katalog-bahan" class="btn-fabric-outline">
                         <span>Lihat Katalog Bahan</span>
                         <i class="fas fa-arrow-down"></i>
@@ -35,7 +38,7 @@
                         <div class="fabric-card-top">
                             <h3>Seri Drill &amp; Seragam Kerja</h3>
                         </div>
-                        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Aliquam accusamus ipsum rerum quo!</p>
+                        <p>Tenunan serat diagonal yang kokoh, tidak mudah kusut, dan tahan gesekan untuk kemeja PDL, PDH, maupun seragam lapangan.</p>
                     </div>
                 </div>
 
@@ -47,7 +50,7 @@
                         <div class="fabric-card-top">
                             <h3>Seri Cotton &amp; Pique</h3>
                         </div>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum animi iure aliquid ducimus ex!</p>
+                        <p>Berbahan serat kapas alami yang lembut di kulit, sejuk, dan menyerap keringat optimal untuk kaos event maupun polo shirt.</p>
                     </div>
                 </div>
 
@@ -59,7 +62,7 @@
                         <div class="fabric-card-top">
                             <h3>Seri Fleece &amp; Taslan</h3>
                         </div>
-                        <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptatem placeat voluptates quisquam ratione. Deleniti.</p>
+                        <p>Gramasi tebal bertekstur hangat serta opsi lapisan tahan angin yang ideal untuk pembuatan jaket, hoodie, dan almamater.</p>
                     </div>
                 </div>
             </div>
@@ -73,7 +76,7 @@
             <span class="fabric-catalog-eyebrow">KATALOG MATERIAL KAIN</span>
             <h2 class="fabric-catalog-title">Daftar Jenis Bahan Produksi</h2>
             <p class="fabric-catalog-subtitle">
-                Lorem ipsum dolor sit amet consectetur, adipisicing elit. Odit assumenda consectetur optio cupiditate!
+                Kenali karakter serat, tingkat kualitas, dan ketersediaan stok tiap jenis kain sebelum menentukan pilihan untuk pesananmu.
             </p>
         </div>
 

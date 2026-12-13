@@ -13,6 +13,8 @@ class TransaksiKeuangan extends Model
 
     public ?array $auditBefore = null;
 
+    public ?int $auditActorId = null;
+
     protected $table = 'transaksi_keuangan';
 
     protected $fillable = [
@@ -25,6 +27,9 @@ class TransaksiKeuangan extends Model
         'referensi',
         'deskripsi',
         'created_by',
+        'payment_key',
+        'verified_by',
+        'verified_at',
     ];
 
     protected function casts(): array
@@ -32,6 +37,7 @@ class TransaksiKeuangan extends Model
         return [
             'tanggal_transaksi' => 'date',
             'nominal' => 'integer',
+            'verified_at' => 'datetime',
         ];
     }
 
@@ -74,6 +80,9 @@ class TransaksiKeuangan extends Model
             'deskripsi',
             'created_by',
             'deleted_at',
+            'verified_by',
+            'verified_at',
+            'payment_key',
         ]));
     }
 }
