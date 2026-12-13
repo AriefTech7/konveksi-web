@@ -1,7 +1,5 @@
 @extends('layouts.app')
-
 @section('title', 'Lacak Pesanan · Comos Project')
-
 @section('content')
     @php
         $steps = collect($snapshot['steps'])->keyBy('key');

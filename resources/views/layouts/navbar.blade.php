@@ -2,7 +2,7 @@
 <header class="navbar">
         <div class="navbar-container">
 
-            <a href="#" class="navbar-logo">
+            <a href="{{ url('/home') }}" class="navbar-logo">
                 <img src="" alt="">
                 <div class="logo-text">
                     <span class="brand-name">Comos Project</span>
@@ -16,7 +16,7 @@
                         <a href="{{ url('/home') }}" class="nav-link {{ request()->is('home') || request()->is('/') ? 'active' : '' }}">HOME</a>
                     </li>
                     <li class="nav-item dropdown">
-                        <a href="{{ url('/home#katalog')}}" class="nav-link">
+                        <a href="{{ url('/home#katalog')}}" class="nav-link {{ request()->is('home#katalog') ? 'active' : '' }}">
                             PRODUK
                         </a>
                     </li>
@@ -26,13 +26,13 @@
                     <li class="nav-item">
                         <a href="{{ url('/portofolio') }}" class="nav-link {{ request()->is('portofolio*') ? 'active' : '' }}">PORTOFOLIO</a>
                     </li>
-                    <li class="nav-item">
-                        <a href="{{ route('home') }}#lacak-pesanan" class="nav-link {{ request()->is('lacak-pesanan*') ? 'active' : '' }}">LACAK PESANAN</a>
-                    </li>
                     <li class="nav-item dropdown">
-                        <a href="#" class="nav-link">
+                        <a href="{{ url('/info') }}" class="nav-link {{ request()->is('info*') ? 'active' : '' }}">
                             INFO
                         </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('home') }}#lacak-pesanan" class="nav-link {{ request()->is('lacak-pesanan*') ? 'active' : '' }}">LACAK PESANAN</a>
                     </li>
                     <li class="nav-item nav-request-mobile">
                         <a href="{{ route('order-requests.create') }}" class="nav-link {{ request()->routeIs('order-requests.create') ? 'active' : '' }}"

@@ -9,7 +9,7 @@
                     Pilih Jenis Bahan Sesuai <span>Kebutuhan Produksi</span> Anda
                 </h1>
                 <p class="fabric-hero-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Praesentium, omnis, ut laborum consequatur nulla fugiat quo impedit illo nostrum vero tempore vel animi aliquid. Doloribus!
+                    Kami membantu menentukan material kain terbaik—mulai dari ketebalan serat, sirkulasi udara, hingga ketahanan warna—meskipun Anda memesan secara online dari luar kota.
                 </p>
 
                 <div class="fabric-hero-actions">
@@ -38,7 +38,7 @@
                         <div class="fabric-card-top">
                             <h3>Seri Drill &amp; Seragam Kerja</h3>
                         </div>
-                        <p>Lorem ipsum dolor sit amet consectetur, adipisicing elit. Aliquam accusamus ipsum rerum quo!</p>
+                        <p>Tenunan serat diagonal yang kokoh, tidak mudah kusut, dan tahan gesekan untuk kemeja PDL, PDH, maupun seragam lapangan.</p>
                     </div>
                 </div>
 
@@ -50,7 +50,7 @@
                         <div class="fabric-card-top">
                             <h3>Seri Cotton &amp; Pique</h3>
                         </div>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum animi iure aliquid ducimus ex!</p>
+                        <p>Berbahan serat kapas alami yang lembut di kulit, sejuk, dan menyerap keringat optimal untuk kaos event maupun polo shirt.</p>
                     </div>
                 </div>
 
@@ -62,7 +62,7 @@
                         <div class="fabric-card-top">
                             <h3>Seri Fleece &amp; Taslan</h3>
                         </div>
-                        <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Voluptatem placeat voluptates quisquam ratione. Deleniti.</p>
+                        <p>Gramasi tebal bertekstur hangat serta opsi lapisan tahan angin yang ideal untuk pembuatan jaket, hoodie, dan almamater.</p>
                     </div>
                 </div>
             </div>
@@ -76,12 +76,15 @@
             <span class="fabric-catalog-eyebrow">KATALOG MATERIAL KAIN</span>
             <h2 class="fabric-catalog-title">Daftar Jenis Bahan Produksi</h2>
             <p class="fabric-catalog-subtitle">
-                Lorem ipsum dolor sit amet consectetur, adipisicing elit. Odit assumenda consectetur optio cupiditate!
+                Kenali karakter serat, tingkat kualitas, dan ketersediaan stok tiap jenis kain sebelum menentukan pilihan untuk pesananmu.
             </p>
         </div>
 
-        <!-- Checkbox tersembunyi untuk membuka baris ke-3 dst tanpa ubah URL -->
         <input type="checkbox" id="toggle-load-more" class="load-more-checkbox">
+
+        @php
+            $bahans = $bahans ?? \App\Models\katalog_bahan::latest('bahan_id')->get();
+        @endphp
 
         <div class="fabric-grid">
             @forelse ($bahans as $bahan)
@@ -139,10 +142,64 @@
                         </div>
 
                         <div class="fabric-card-actions" style="grid-template-columns: 1fr;">
-                            <a href="{{ url('/pemesanan') }}" class="btn-fabric-pdf">
-                                <i class="fas fa-shopping-bag"></i>
+                            <label for="modal-bahan-{{ $bahan->bahan_id }}" class="btn-fabric-pdf" style="cursor: pointer;">
+                                <i class="fas fa-eye"></i>
                                 <span>Detail Bahan</span>
-                            </a>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Detail Bahan (Muncul tanpa reload & tanpa ubah URL) -->
+                <input type="checkbox" id="modal-bahan-{{ $bahan->bahan_id }}" class="fabric-modal-toggle">
+                <div class="fabric-modal-overlay">
+                    <label for="modal-bahan-{{ $bahan->bahan_id }}" class="fabric-modal-backdrop"></label>
+
+                    <div class="fabric-modal-box">
+                        <label for="modal-bahan-{{ $bahan->bahan_id }}" class="fabric-modal-close" title="Tutup">
+                            <i class="fas fa-times"></i>
+                        </label>
+
+                        <div class="fabric-modal-header">
+                            @if ($bahan->gambar_bahan)
+                                <img src="{{ asset('storage/' . $bahan->gambar_bahan) }}" alt="{{ $bahan->nama_bahan }}">
+                            @else
+                                <img src="{{ asset('images/default-fabric.png') }}" alt="{{ $bahan->nama_bahan }}">
+                            @endif
+
+                            <div class="fabric-modal-badges">
+                                @if (!empty($bahan->kualitas_bahan))
+                                    <span class="modal-quality-tag">{{ $bahan->kualitas_bahan }}</span>
+                                @endif
+                                @if ($isTersedia)
+                                    <span class="stock-badge available">
+                                        <span class="stock-dot"></span> Tersedia
+                                    </span>
+                                @else
+                                    <span class="stock-badge unavailable">
+                                        <span class="stock-dot"></span> Pre-Order / Kosong
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="fabric-modal-content">
+                            <span class="modal-eyebrow">SPESIFIKASI LENGKAP MATERIAL</span>
+                            <h3 class="modal-title">{{ $bahan->nama_bahan }}</h3>
+
+                            <div class="modal-desc-scroll">
+                                {!! nl2br(e($bahan->deskripsi)) !!}
+                            </div>
+
+                            <div class="fabric-modal-footer">
+                                <label for="modal-bahan-{{ $bahan->bahan_id }}" class="btn-modal-secondary">
+                                    Tutup
+                                </label>
+                                <a href="{{ url('/pemesanan') }}" class="btn-modal-primary">
+                                    <i class="fas fa-shopping-bag"></i>
+                                    <span>Pesan Sekarang</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -163,5 +220,6 @@
             </div>
         @endif
     </div>
+</section>
 </section>
 @endsection

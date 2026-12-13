@@ -9,7 +9,7 @@
                     Dokumentasi Asli Hasil Produksi <span>Comos Project</span>
                 </h1>
                 <p class="portfolio-page-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Fugit eveniet, excepturi nam molestiae blanditiis iusto iste voluptas reprehenderit quos veniam?
+                    Jelajahi berbagai hasil pengerjaan seragam kerja, kemeja PDL/PDH, kaos komunitas, hingga jaket custom yang telah selesai diproduksi di workshop kami.
                 </p>
             </div>
 
@@ -37,10 +37,16 @@
                 <span class="gallery-eyebrow">SEMUA HASIL PRODUKSI</span>
                 <h2 class="gallery-title">Galeri Portofolio</h2>
                 <p class="gallery-subtitle">
-                    Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptate nisi tempore non fugiat expedita totam..
+                    Pilih kategori di bawah untuk melihat detail potongan, bahan, serta hasil bordir dan sablon dari tiap proyek yang telah kami selesaikan.
                 </p>
             </div>
         </div>
+
+        <input type="radio" name="porto_filter" id="porto-cat-all" class="porto-radio" checked>
+        @foreach ($kategoris ?? [] as $kat)
+            <input type="radio" name="porto_filter" id="porto-cat-{{ $kat->kategori_id }}" class="porto-radio">
+        @endforeach
+
         <div class="gallery-filter-bar">
             <div class="filter-tabs">
                 <a href="{{ request()->fullUrlWithQuery(['kategori_id' => null, 'page' => null]) . '#gallery-porto'}}"
@@ -131,8 +137,8 @@
         <div class="gallery-bottom-cta">
             <div class="bottom-cta-text">
                 <span class="bottom-cta-eyebrow">CUSTOM APPAREL &amp; SERAGAM</span>
-                <h3>Lorem ipsum dolor, sit amet consectetur adipisicing.</h3>
-                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Molestiae sint quis saepe cum..</p>
+                <h3>Punya Konsep Desain Sendiri untuk Tim atau Instansimu?</h3>
+                <p>Diskusikan model pakaian, rekomendasi bahan, hingga estimasi biaya produksi langsung bersama tim kami tanpa dipungut biaya.</p>
             </div>
             @if ($whatsappUrl)
                 <a href="{{ $whatsappUrl }}"

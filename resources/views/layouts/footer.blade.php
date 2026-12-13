@@ -31,31 +31,28 @@
             <h3>TENTANG KAMI</h3>
             <ul>
                 <li><a href="#">Tentang Kami</a></li>
-                <li><a href="#">Portofolio</a></li>
-                <li><a href="#">Comos Project</a></li>
-                <li><a href="#">Artikel</a></li>
+                <li><a href="{{ url('/portofolio') }}">Portofolio</a></li>
+                <li><a href="{{ url('/home') }}">Comos Project</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
             <h3>PRODUK</h3>
             <ul>
-                <li><a href="#">Kemeja</a></li>
-                <li><a href="#">Kaos</a></li>
-                <li><a href="#">Polo Shirt</a></li>
-                <li><a href="#">Jaket</a></li>
-                <li><a href="#">Jas / Almamater</a></li>
-                <li><a href="#">Rompi / Vest</a></li>
-                <li><a href="#">Baju Perawat</a></li>
+                <li><a href="">Kemeja</a></li>
+                <li><a href="">Kaos</a></li>
+                <li><a href="">Polo Shirt</a></li>
+                <li><a href="">Jaket</a></li>
+                <li><a href="">Jas / Almamater</a></li>
+                <li><a href="">Rompi / Vest</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
             <h3>INFO PENTING</h3>
             <ul>
-                <li><a href="#">Promo Menarik</a></li>
-                <li><a href="#">Cara Pemesanan</a></li>
-                <li><a href="#">Lihat Jenis Bahan</a></li>
+                <li><a href="{{ url('/info') }}">Cara Pemesanan</a></li>
+                <li><a href="{{ url('/bahan') }}">Lihat Jenis Bahan</a></li>
             </ul>
         </div>
 

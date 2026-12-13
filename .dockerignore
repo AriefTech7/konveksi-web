@@ -10,3 +10,5 @@ storage/framework/sessions/*
 storage/framework/views/*
 docker-compose.override.yml
 Dockerfile*
+
+public/storage

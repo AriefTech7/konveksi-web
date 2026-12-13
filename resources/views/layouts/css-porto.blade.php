@@ -421,6 +421,47 @@
         transform: translateY(-2px);
     }
 
+    /* Sembunyikan radio button asli */
+    .porto-radio {
+        display: none;
+    }
+
+    /* State Active tab "Semua Produk" & batasi maksimal 2 baris (8 item) */
+    #porto-cat-all:checked ~ .gallery-filter-bar .filter-tab[for="porto-cat-all"] {
+        background-color: var(--primary-orange);
+        border-color: var(--primary-orange);
+        color: #ffffff;
+    }
+
+    #porto-cat-all:checked ~ .gallery-filter-bar .filter-tab[for="porto-cat-all"] .tab-count {
+        background-color: rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+    }
+
+    #porto-cat-all:checked ~ .gallery-grid .gallery-card:nth-child(n + 9) {
+        display: none;
+    }
+
+    @foreach (\App\Models\kategori_produk::all() as $kat)
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-filter-bar .filter-tab[for="porto-cat-{{ $kat->kategori_id }}"] {
+            background-color: var(--primary-orange);
+            border-color: var(--primary-orange);
+            color: #ffffff;
+        }
+
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card {
+            display: none;
+        }
+
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card[data-kat="{{ $kat->kategori_id }}"] {
+            display: flex;
+        }
+
+        #porto-cat-{{ $kat->kategori_id }}:checked ~ .gallery-grid .gallery-card[data-kat="{{ $kat->kategori_id }}"]:nth-of-type(n + 9) {
+            display: none;
+        }
+    @endforeach
+
     /* Responsif Tablet & Mobile */
     @media (max-width: 1100px) {
         .gallery-grid {
@@ -444,6 +485,7 @@
         }
     }
     /* Portfolio Gallery Section End */
+
     /* Tombol Reset Filter */
     .btn-clear-filter {
         display: inline-flex;

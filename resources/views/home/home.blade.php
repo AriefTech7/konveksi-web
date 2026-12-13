@@ -3,11 +3,9 @@
     <section class="hero-centered">
         <div class="centered-container">
             <span class="centered-tag">COMOS PROJECT &bull; PEKANBARU</span>
-            <h1 class="centered-title">Lorem, ipsum. &amp; Lorem ipsum dolor sit.</h1>
+            <h1 class="centered-title">Wujudkan Desain Seragam &amp; Apparel Custom Impianmu.</h1>
             <p class="centered-subtitle">
-                Lorem ipsum dolor sit amet, consectetur adipisicing elit. Mollitia, dolore quas. Illum veritatis, rerum,
-                quaerat ipsa labore ipsam mollitia maxime laboriosam officiis eaque consectetur, et ex deleniti quod iure.
-                Reiciendis?.
+                Melayani pembuatan kemeja PDL/PDH, kaos komunitas, jaket himpunan, hingga seragam instansi dengan pilihan kain terbaik dan jahitan rapi. Konsultasikan kebutuhan desain serta estimasi anggaranmu langsung bersama tim kami.
             </p>
 
             <div class="centered-cta">
@@ -17,8 +15,8 @@
                         Konsultasi via WhatsApp
                     </a>
                 @endif
-                <a href="#daftar-harga" class="btn-bento-outline">
-                    Lihat Daftar Harga
+                <a href="{{ url('/produk') }}" class="btn-bento-outline">
+                    Lihat Produk
                 </a>
             </div>
             @if ($whatsappUrl)
@@ -27,19 +25,19 @@
 
             <div class="centered-cards">
                 <div class="showcase-box">
-                    <span class="box-badge">Lorem.</span>
-                    <h4>Lorem, ipsum. &amp; Lorem.</h4>
-                    <p>Lorem, ipsum dolor. &amp; Lorem ipsum dolor sit amet consectetur..</p>
+                    <span class="box-badge">KUALITAS MATERIAL</span>
+                    <h4>Pilihan Kain Lengkap &amp; Teruji.</h4>
+                    <p>Tersedia berbagai jenis bahan mulai dari American Drill, Cotton Combed, hingga Fleece yang nyaman dipakai dan awet.</p>
                 </div>
                 <div class="showcase-box active-box">
-                    <span class="box-badge badge-yellow">Lorem, ipsum.</span>
-                    <h4>Lorem. &amp; Lorem, ipsum.</h4>
-                    <p>Lorem ipsum dolor sit. &amp; Lorem ipsum dolor sit amet. Lorem.</p>
+                    <span class="box-badge badge-yellow">CUSTOM & PRESISI</span>
+                    <h4>Desain Bebas &amp; Bordir Rapi.</h4>
+                    <p>Sesuaikan model, kombinasi warna, serta detail bordir komputer maupun sablon agar identitas tim atau instansimu tampil maksimal.</p>
                 </div>
                 <div class="showcase-box">
-                    <span class="box-badge">Lorem, ipsum. &amp; Lorem.</span>
-                    <h4>Lorem. &amp; Lorem, ipsum.</h4>
-                    <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit.</p>
+                    <span class="box-badge">PROGRES TRANSPARAN</span>
+                    <h4>Tepat Waktu &amp; Terpantau</h4>
+                    <p>Pengerjaan terjadwal rapi dengan update berkala hingga pesanan siap diambil atau dikirim ke seluruh wilayah Indonesia.</p>
                 </div>
             </div>
         </div>
@@ -60,9 +58,9 @@
         <div class="catalog-container">
             <div class="catalog-header">
                 <span class="catalog-eyebrow">CUSTOM PRODUK</span>
-                <h2 class="catalog-title">Lorem ipsum dolor sit amet..</h2>
+                <h2 class="catalog-title">Pilihan Jenis Produk Custom Kami</h2>
                 <p class="catalog-subtitle">
-                    Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellat, eius.
+                    Pilih jenis pakaian yang sesuai dengan kebutuhan acara, komunitas, maupun seragam instansimu.
                 </p>
             </div>
             <div class="catalog-grid">
@@ -115,8 +113,7 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Jahitan Rapi &amp; Presisi</h3>
-                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. Necessitatibus exercitationem
-                                ducimus perferendis?</p>
+                            <p>Setiap sambungan pola, kerah, dan lipatan dikerjakan teliti agar nyaman dipakai serta tahan lama.</p>
                         </div>
                     </div>
 
@@ -126,7 +123,7 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Bordir Komputer Padat</h3>
-                            <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Consequatur, rem?</p>
+                            <p>Detail logo dan tulisan dibordir menggunakan mesin komputer sehingga hasil rapi, tebal, dan tidak mudah terurai.</p>
                         </div>
                     </div>
 
@@ -136,7 +133,7 @@
                         </div>
                         <div class="highlight-body">
                             <h3>Sablon Tajam &amp; Awet</h3>
-                            <p>Lorem ipsum dolor, sit amet consectetur adipisicing elit. In atque corporis ea?</p>
+                            <p>Menggunakan tinta berkualitas tinggi dengan daya rekat kuat agar warna tetap cerah dan tidak mudah retak saat dicuci.</p>
                         </div>
                     </div>
                 </div>

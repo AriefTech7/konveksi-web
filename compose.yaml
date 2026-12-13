@@ -9,6 +9,9 @@ services:
         container_name: init-konveksi-web
         user: root
         working_dir: /var/www/html
+        environment:
+            HOME: /tmp
+            COMPOSER_HOME: /tmp/composer
         volumes:
             - .:/var/www/html
             - laravel_vendor_packages:/var/www/html/vendor
@@ -20,9 +23,10 @@ services:
             - sh
             - -ec
             - |
-                mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs storage/app/public bootstrap/cache
+                mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs storage/app/public bootstrap/cache /tmp/composer
                 cp -an /var/www/legacy-storage/. storage/
-                chown -R appuser:appgroup vendor storage bootstrap/cache node_modules
+                chown -R appuser:appgroup vendor storage bootstrap/cache node_modules /tmp/composer
+                chmod -R 775 storage bootstrap/cache
                 if [ -e public/hot ]; then
                     chown appuser:appgroup public/hot
                 fi
@@ -32,7 +36,7 @@ services:
                 if [ -d public/build ]; then
                     chown -R appuser:appgroup public/build
                 fi
-                runuser -u appuser -- composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
+                runuser -u appuser -- env HOME=/tmp COMPOSER_HOME=/tmp/composer composer install --no-interaction --prefer-dist --optimize-autoloader --no-progress
                 if [ ! -e public/storage ] && [ ! -L public/storage ]; then
                     ln -s ../storage/app/public public/storage
                 fi
