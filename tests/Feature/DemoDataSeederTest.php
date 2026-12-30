@@ -21,6 +21,10 @@ uses(RefreshDatabase::class);
 
 it('seeds linked demo data across the application without changing whatsapp settings', function () {
     Storage::fake('public');
+    $admin = User::factory()->create([
+        'name' => 'Arif',
+        'email' => 'pemilik@example.test',
+    ]);
     DB::table('whatsapp_settings')->insert([
         'phone_number' => '628123456789',
         'display_name' => 'Nomor Asli',
@@ -49,7 +53,10 @@ it('seeds linked demo data across the application without changing whatsapp sett
         ->and(TransaksiKeuanganAudit::query()->count())->toBe(10);
     expect($existingCustomer->fresh()->nama_customer)->toBe('Pelanggan Asli');
     expect(DB::table('whatsapp_settings')->first()->display_name)->toBe('Nomor Asli');
-    expect(User::query()->where('email', 'seed-demo@konveksi.test')->exists())->toBeTrue();
+    expect(User::query()->count())->toBe(1)
+        ->and(Order::query()->where('created_by', $admin->getKey())->count())->toBe(6)
+        ->and(TransaksiKeuangan::query()->where('created_by', $admin->getKey())->count())->toBe(10)
+        ->and(TransaksiKeuanganAudit::query()->where('actor_id', $admin->getKey())->count())->toBe(10);
 
     Storage::disk('public')->assertExists(portfolio::query()->firstOrFail()->gambar_portofolio);
     Storage::disk('public')->assertExists(katalog::query()->firstOrFail()->gambar_katalog);
@@ -59,9 +66,33 @@ it('does not duplicate demo records when the seeder is run again', function () {
     Storage::fake('public');
 
     $this->seed(DemoDataSeeder::class);
+    $admin = User::query()->sole();
+    $originalPassword = $admin->password;
     $this->seed(DemoDataSeeder::class);
 
     expect(Order::query()->count())->toBe(6)
         ->and(RequestPesanan::query()->count())->toBe(12)
-        ->and(User::query()->where('email', 'seed-demo@konveksi.test')->count())->toBe(1);
+        ->and(User::query()->count())->toBe(1)
+        ->and($admin->email)->toBe('admin@admin.com')
+        ->and($admin->password)->toBe($originalPassword);
+});
+
+it('refuses demo data when more than one account is active', function () {
+    Storage::fake('public');
+    User::factory()->count(2)->create();
+
+    expect(fn () => $this->seed(DemoDataSeeder::class))
+        ->toThrow(RuntimeException::class, 'Seeder demo memerlukan tepat satu akun aktif.');
+
+    expect(Order::query()->count())->toBe(0);
+});
+
+it('does not replace a deleted account with a demo account', function () {
+    Storage::fake('public');
+    User::factory()->trashed()->create(['email' => 'admin@admin.com']);
+
+    expect(fn () => $this->seed(DemoDataSeeder::class))
+        ->toThrow(RuntimeException::class, 'Akun yang dihapus tidak dapat dipakai sebagai admin demo.');
+
+    expect(User::withTrashed()->count())->toBe(1);
 });

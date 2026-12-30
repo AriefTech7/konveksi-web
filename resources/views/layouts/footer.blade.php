@@ -7,10 +7,12 @@
             </div>
 
             <ul class="contact-list">
-                <li>
-                    <i class="fas fa-phone-alt"></i>
-                    <span>0852-7221-2488</span>
-                </li>
+                @if ($whatsappPhoneNumber)
+                    <li>
+                        <i class="fas fa-phone-alt"></i>
+                        <a href="tel:+{{ $whatsappPhoneNumber }}">+{{ $whatsappPhoneNumber }}</a>
+                    </li>
+                @endif
                 <li>
                     <i class="fas fa-envelope"></i>
                     <span>cosmosproject@gmail.com</span>
@@ -23,36 +25,36 @@
 
             <div class="social-links">
                 <a href="https://instagram.com/comosproject" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
             </div>
         </div>
 
         <div class="footer-col">
             <h3>TENTANG KAMI</h3>
             <ul>
-                <li><a href="#">Tentang Kami</a></li>
-                <li><a href="{{ url('/portofolio') }}">Portofolio</a></li>
-                <li><a href="{{ url('/home') }}">Comos Project</a></li>
+                <li><a href="{{ route('info') }}">Cara Pemesanan</a></li>
+                <li><a href="{{ route('portofolio') }}">Portofolio</a></li>
+                <li><a href="{{ route('home') }}">Beranda</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
             <h3>PRODUK</h3>
             <ul>
-                <li><a href="">Kemeja</a></li>
-                <li><a href="">Kaos</a></li>
-                <li><a href="">Polo Shirt</a></li>
-                <li><a href="">Jaket</a></li>
-                <li><a href="">Jas / Almamater</a></li>
-                <li><a href="">Rompi / Vest</a></li>
+                <li><a href="{{ route('home') }}#katalog">Kemeja</a></li>
+                <li><a href="{{ route('home') }}#katalog">Kaos</a></li>
+                <li><a href="{{ route('home') }}#katalog">Polo Shirt</a></li>
+                <li><a href="{{ route('home') }}#katalog">Jaket</a></li>
+                <li><a href="{{ route('home') }}#katalog">Jas / Almamater</a></li>
+                <li><a href="{{ route('home') }}#katalog">Rompi / Vest</a></li>
             </ul>
         </div>
 
         <div class="footer-col">
             <h3>INFO PENTING</h3>
             <ul>
-                <li><a href="{{ url('/info') }}">Cara Pemesanan</a></li>
-                <li><a href="{{ url('/bahan') }}">Lihat Jenis Bahan</a></li>
+                <li><a href="{{ route('home') }}#lacak-pesanan">Lacak Pesanan</a></li>
+                <li><a href="{{ route('bahan') }}">Lihat Jenis Bahan</a></li>
+                <li><a href="{{ route('order-requests.create') }}">Buat Permintaan</a></li>
             </ul>
         </div>
 

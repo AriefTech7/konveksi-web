@@ -91,7 +91,7 @@
                                     <select id="bahan_id" name="bahan_id">
                                         <option value="">Belum menentukan bahan</option>
                                         @foreach ($katalogBahan as $bahan)
-                                            <option value="{{ $bahan->bahan_id }}" @selected(old('bahan_id') == $bahan->bahan_id)>
+                                            <option value="{{ $bahan->bahan_id }}" @selected(old('bahan_id', $selectedBahanId) == $bahan->bahan_id)>
                                                 {{ $bahan->nama_bahan }}
                                             </option>
                                         @endforeach

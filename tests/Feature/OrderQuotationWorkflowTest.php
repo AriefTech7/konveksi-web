@@ -32,7 +32,6 @@ uses(RefreshDatabase::class);
 function makeQuotationContext(bool $approved = false, int $total = 1000000): array
 {
     $admin = User::factory()->create();
-    $admin->forceFill(['is_admin' => true])->save();
     $customer = customer::query()->create(['nama_customer' => 'Pelanggan Penawaran', 'nomor_whatsapp' => '6281234567890']);
     $category = kategori_produk::query()->create(['nama_kategori' => 'Kaos']);
     $product = katalog::query()->create(['kategori_id' => $category->getKey(), 'nama_katalog' => 'Kaos Final', 'harga' => 50000, 'minimum_order' => 24]);
@@ -375,9 +374,9 @@ it('requires a documented refund decision for cancellation after payment', funct
     expect(TransaksiKeuangan::query()->where('jenis', 'pengeluaran')->count())->toBe(0);
 });
 
-it('restricts approvals payment verification and cancellation to finance administrators', function () {
+it('rejects approval payment verification and cancellation by deleted accounts', function () {
     $context = makeQuotationContext();
-    $staff = User::factory()->create();
+    $staff = User::factory()->trashed()->create();
     expect(fn () => app(OrderQuotationService::class)->approve($context['request'], $context['quote']->getKey(), 'Setuju', $staff))->toThrow(AuthorizationException::class);
     app(OrderQuotationService::class)->recordDelivery($context['request'], $context['quote']->getKey(), '6281234567890', null, $context['admin']);
     $order = app(OrderQuotationService::class)->approve($context['request'], $context['quote']->getKey(), 'Setuju', $context['admin']);
@@ -550,9 +549,9 @@ it('rolls back payment and conversion together when workflow auditing fails', fu
     expect(DB::table('order_progress_events')->count())->toBe(0);
 });
 
-it('grants super administrators all dashboard permissions without bypassing deposit rules', function () {
+it('grants the active admin dashboard permissions without bypassing deposit rules', function () {
     $context = makeQuotationContext(true);
-    expect($context['admin']->isSuperAdmin())->toBeTrue();
+    expect($context['admin']->isAdmin())->toBeTrue();
     expect(Gate::forUser($context['admin'])->allows('create', Order::class))->toBeTrue();
     expect(Gate::forUser($context['admin'])->allows('approve-order-quote'))->toBeTrue();
     expect(Gate::forUser($context['admin'])->allows('verify-order-payment'))->toBeTrue();
@@ -560,14 +559,13 @@ it('grants super administrators all dashboard permissions without bypassing depo
     expect($context['order']->fresh()->status)->toBe('draft');
 });
 
-it('hides restricted quotation actions from ordinary staff', function () {
+it('shows valid quotation actions to the active admin', function () {
     $context = makeQuotationContext();
-    $this->actingAs(User::factory()->create());
+    $this->actingAs($context['admin']);
+
     Livewire::test(ListRequestPesanans::class)
         ->assertTableActionHidden('approveQuote', $context['request']->fresh())
-        ->assertTableActionHidden('cancelQuotation', $context['request']->fresh())
-        ->assertTableActionHidden('edit', $context['request']->fresh())
-        ->assertTableActionVisible('viewRequest', $context['request']->fresh())
+        ->assertTableActionVisible('cancelQuotation', $context['request']->fresh())
         ->assertTableActionVisible('reviseQuote', $context['request']->fresh());
 });
 
@@ -608,7 +606,7 @@ it('rejects stale transaction records after income is linked to a protected quot
     $data['order_id'] = $context['order']->getKey();
     $data['correction_reason'] = 'Tautkan DP ke order';
     $finance->update($payment, $data, $context['admin']);
-    $staff = User::factory()->create();
+    $staff = $context['admin'];
     expect(fn () => $finance->void($stale, 'Hapus dari halaman lama', $staff))->toThrow(ValidationException::class);
     expect(fn () => $finance->update($stale, [
         'jenis' => 'pemasukan', 'nominal' => 1, 'kategori_keuangan_id' => $context['income']->getKey(),

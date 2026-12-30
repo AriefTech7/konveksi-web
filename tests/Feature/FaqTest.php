@@ -7,6 +7,7 @@ use App\Filament\Resources\FAQS\Pages\ListFAQS;
 use App\Models\Faq;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
@@ -72,21 +73,13 @@ it('permanently deletes FAQ without creating an archived row', function () {
         ->and(Faq::withTrashed()->find($faq->id))->toBeNull();
 });
 
-it('allows existing dashboard users without a FAQ permission and denies unauthenticated visitors', function () {
-    $user = User::factory()->create();
-    $faq = Faq::factory()->create();
+it('denies FAQ panel access to non-admin users', function () {
+    $user = User::factory()->trashed()->create();
 
-    $this->get(FaqResource::getUrl('index'))->assertRedirect();
+    expect($user->canAccessPanel(Filament::getPanel('admin')))->toBeFalse();
 
-    expect($user->can('viewAny', Faq::class))->toBeTrue()
-        ->and($user->can('create', Faq::class))->toBeTrue()
-        ->and($user->can('update', $faq))->toBeTrue()
-        ->and($user->can('delete', $faq))->toBeTrue()
-        ->and($user->can('forceDelete', $faq))->toBeTrue()
-        ->and($user->can('restore', $faq))->toBeFalse();
-
-    $this->actingAs($user)->get(FaqResource::getUrl('index'))->assertOk();
-    $this->get('/admin')->assertOk();
+    $this->actingAs($user)->get(FaqResource::getUrl('index'))->assertForbidden();
+    $this->get('/admin')->assertForbidden();
 });
 
 it('sanitizes dangerous HTML before it is stored and rendered publicly', function () {

@@ -346,6 +346,22 @@
         color: var(--text-muted);
     }
 
+    .contact-list a,
+    .contact-list a:visited {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .contact-list a:hover {
+        color: var(--primary-orange);
+    }
+
+    .contact-list a:focus-visible {
+        outline: 2px solid var(--primary-orange);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
     .contact-list li i {
         color: var(--primary-orange);
         font-size: 14px;

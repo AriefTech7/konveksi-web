@@ -29,7 +29,8 @@ class OrdersTable
                 TextColumn::make('requestPesanan.customer.nama_customer')->label('Pelanggan')->searchable(),
                 TextColumn::make('katalog.nama_katalog')->label('Produk')->visibleFrom('md'),
                 TextColumn::make('jumlah_pesanan')->label('Jumlah')->sortable()->visibleFrom('md'),
-                TextColumn::make('total_harga')->label('Total')->money('IDR')->sortable()->visibleFrom('md'),
+                TextColumn::make('total_harga')->label('Total')->money('IDR')->sortable()
+                    ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
                 TextColumn::make('deadline_produksi')->label('Deadline')->date()->sortable(),
                 TextColumn::make('status')->badge()
                     ->formatStateUsing(fn (string $state): string => Order::STATUSES[$state] ?? $state)
@@ -104,6 +105,7 @@ class OrdersTable
                     Action::make('cancelOrder')
                         ->label('Batalkan Order')
                         ->color('danger')
+                        ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                         ->visible(fn (Order $record): bool => ! $record->quote_id && in_array($record->status, ['menunggu_pembayaran', 'produksi'], true))
                         ->schema([
                             Textarea::make('reason')->label('Alasan pembatalan')->required()->maxLength(500),

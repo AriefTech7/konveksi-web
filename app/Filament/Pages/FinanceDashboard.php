@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\TransaksiKeuangans\TransaksiKeuanganResource;
@@ -29,6 +30,11 @@ class FinanceDashboard extends Dashboard
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
     protected function getHeaderActions(): array
     {
         return [
@@ -52,7 +58,7 @@ class FinanceDashboard extends Dashboard
                 ->compact()
                 ->columns([
                     'default' => 1,
-                    'md'      => 3,
+                    'md' => 3,
                 ])
                 ->columnSpanFull()
                 ->schema([
@@ -73,7 +79,7 @@ class FinanceDashboard extends Dashboard
                     Select::make('granularity')
                         ->label('Pengelompokan Grafik')
                         ->options([
-                            'daily'   => 'Harian',
+                            'daily' => 'Harian',
                             'monthly' => 'Bulanan',
                         ])
                         ->default('daily')

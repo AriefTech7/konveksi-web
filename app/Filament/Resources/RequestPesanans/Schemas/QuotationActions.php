@@ -104,7 +104,7 @@ class QuotationActions
                     $phone = preg_replace('/\D/', '', $record->customer->nomor_whatsapp);
                     $phone = str_starts_with($phone, '0') ? '62'.substr($phone, 1) : $phone;
                     $deposit = (new Order(['total_harga' => $quote->total_harga]))->minimumDeposit();
-                    $text = "Penawaran Konveksi Cosmos v{$quote->version}\n"
+                    $text = "Penawaran Konveksi Comos v{$quote->version}\n"
                         ."Produk: {$snapshot['product_name']}\nBahan: {$snapshot['material_name']}\n"
                         ."Jumlah: {$snapshot['jumlah_pesanan']} pcs\nUkuran: "
                         .collect($snapshot['ukuran'])->map(fn ($count, $size): string => "{$size}: {$count}")->implode(', ')
@@ -182,6 +182,10 @@ class QuotationActions
                     Notification::make()->title('Pembatalan dan keputusan refund dicatat.')->success()->send();
                 }),
         ];
+
+        foreach ($actions as $action) {
+            $action->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false);
+        }
 
         $revision = clone $actions[0];
         $revision->name('reviseQuote')->label('Revisi Penawaran')

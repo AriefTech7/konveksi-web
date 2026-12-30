@@ -49,7 +49,7 @@ class OrderForm
                                                 ? 'DP terpenuhi' : 'DP belum cukup. Produksi belum dapat dilanjutkan.')
                                             ->columnSpanFull(),
                                     ])->columns(2)
-                                    ->visible(fn (): bool => auth()->check()),
+                                    ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
                                 Section::make('Riwayat Pembayaran')
                                     ->schema([
                                         RepeatableEntry::make('transactions')
@@ -69,7 +69,7 @@ class OrderForm
                                             ])
                                             ->columns(['default' => 1, 'xl' => 2]),
                                     ])
-                                    ->visible(fn (?Order $record): bool => $record !== null && auth()->check()),
+                                    ->visible(fn (?Order $record): bool => $record !== null && (auth()->user()?->isAdmin() ?? false)),
                             ]),
                         Section::make('Detail Final Order')
                             ->description(fn (?Order $record): ?string => $record?->quote_id
@@ -85,6 +85,7 @@ class OrderForm
                                     ->numeric()
                                     ->minValue(0)
                                     ->nullable()
+                                    ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false)
                                     ->disabled(fn (?Order $record): bool => $record?->transactions()->where('jenis', 'pemasukan')->exists() ?? false),
                                 DatePicker::make('deadline_produksi')->label('Deadline Produksi')->native(false)->nullable(),
                                 Textarea::make('ukuran_detail')->label('Detail Ukuran')->rows(3)->nullable(),

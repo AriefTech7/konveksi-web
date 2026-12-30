@@ -15,7 +15,7 @@
                         Konsultasi via WhatsApp
                     </a>
                 @endif
-                <a href="{{ url('/produk') }}" class="btn-bento-outline">
+                <a href="{{ url('/home#katalog') }}" class="btn-bento-outline">
                     Lihat Produk
                 </a>
             </div>
@@ -65,13 +65,13 @@
             </div>
             <div class="catalog-grid">
                 @forelse ($produks->take(10) as $item)
-                    <a target="_blank" class="catalog-card">
+                    <a href="{{ route('portofolio', ['kategori_id' => $item->kategori_id]) }}" class="catalog-card">
                         <div class="catalog-img-box">
                             @if ($item->gambar_kategori)
                                 <img src="{{ asset('storage/' . $item->gambar_kategori) }}" alt="{{ $item->nama_kategori }}"
                                     loading="lazy">
                             @else
-                                <img src="{{ asset('images/default-product.png') }}" alt="{{ $item->nama_kategori }}">
+                                <img src="{{ asset('images/default-product.svg') }}" alt="{{ $item->nama_kategori }}">
                             @endif
                         </div>
 
@@ -82,8 +82,9 @@
                     </a>
                 @empty
                     <div class="catalog-empty">
-                        <i class="fas fa-tshirt"></i>
-                        <p>Lorem ipsum dolor sit amet consectetur adipisicing.</p>
+                        <i class="fas fa-tshirt" aria-hidden="true"></i>
+                        <p>Katalog sedang diperbarui. Sampaikan jenis produk yang Anda butuhkan dan tim kami akan membantu menentukan modelnya.</p>
+                        <a class="btn-bento-outline" href="{{ route('order-requests.create') }}">Buat Permintaan</a>
                     </div>
                 @endforelse
             </div>
@@ -93,11 +94,10 @@
         <div class="portfolio-container">
             <div class="portfolio-header">
                 <div class="portfolio-header-left">
-                    <span class="portfolio-eyebrow">PORTFOLIO PRODUKSI</span>
-                    <h2 class="portfolio-title">Cek detail jahitan, bordir, dan sablon kami.</h2>
+                    <span class="portfolio-eyebrow">INSPIRASI PRODUK CUSTOM</span>
+                    <h2 class="portfolio-title">Temukan inspirasi model jahitan, bordir, dan sablon.</h2>
                     <p class="portfolio-subtitle">
-                        Lihat hasil pengerjaan asli mulai dari pemilihan bahan hingga finishing sebelum kamu memutuskan
-                        pesan.
+                        Jelajahi ilustrasi jenis produk dan detail custom yang bisa disesuaikan dengan kebutuhanmu.
                     </p>
                 </div>
                 <div class="portfolio-header-right">

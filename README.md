@@ -1,4 +1,4 @@
-# Website Konveksi Cosmos
+# Website Konveksi Comos
 
 Aplikasi website konveksi berbasis Laravel dengan halaman publik dan panel admin
 Filament untuk mengelola katalog, kategori produk, bahan, portofolio, pelanggan,
@@ -13,7 +13,7 @@ dan pengaturan WhatsApp.
 - Node.js 22
 - Vite 8
 - Tailwind CSS 4
-- Nginx
+- Nginx untuk development, Caddy untuk produksi
 
 ## Struktur Aplikasi
 
@@ -24,20 +24,23 @@ dan pengaturan WhatsApp.
 - Penyimpanan gambar: disk `public` pada `storage/app/public`
 - Queue, session, dan cache: database
 
-Seeder bawaan membuat kategori produk dan data katalog contoh. Seeder tidak
-membuat akun admin; akun admin dibuat melalui perintah Filament.
+Seeder bawaan membuat kategori produk dan data katalog contoh. Akses panel
+memakai satu akun aktif yang sudah ada di database. `DemoDataSeeder` dapat
+membuat akun demo `admin@admin.com` di database kosong dengan kata sandi acak
+yang tidak ditampilkan. Kata sandi akun yang ada dapat diganti melalui
+`app:reset-admin-password`.
 
 ## Menjalankan dengan Docker Compose
 
-Metode ini direkomendasikan karena versi PHP, Node.js, MySQL, dan Nginx sudah
-ditentukan oleh konfigurasi proyek.
+`compose.yaml` ditujukan untuk development. Untuk mesin produksi, gunakan
+`compose-production.yaml` seperti dijelaskan di bawah.
 
 ### Prasyarat
 
 - Git
 - Docker Engine atau Docker Desktop
 - Docker Compose v2 (`docker compose`)
-- Port `8080`, `5173`, dan `3306` tersedia
+- Port `8080` dan `5173` tersedia
 
 ### Setup Pertama Kali
 
@@ -114,11 +117,16 @@ Semua perintah dijalankan dari direktori utama proyek.
    docker compose exec app-konveksi-web php artisan optimize:clear
    ```
 
-8. Buat akun admin secara interaktif:
+8. Jika menyiapkan database demo yang kosong, buat data demo dan atur kata
+   sandi akun demo melalui prompt tersembunyi:
 
    ```bash
-   docker compose exec app-konveksi-web php artisan make:filament-user
+   docker compose exec app-konveksi-web php artisan db:seed --class=DemoDataSeeder --no-interaction
+   docker compose exec app-konveksi-web php artisan app:reset-admin-password admin@admin.com
    ```
+
+   Untuk database yang sudah memiliki akun admin, gunakan akun tersebut;
+   seeder demo tidak diperlukan untuk login.
 
 9. Pastikan semua container aktif:
 
@@ -180,6 +188,12 @@ docker compose exec app-konveksi-web php artisan route:list
 docker compose exec app-konveksi-web php artisan migrate:status
 docker compose exec app-konveksi-web php artisan optimize:clear
 docker compose exec app-konveksi-web php artisan queue:work
+```
+
+Ganti kata sandi akun admin melalui prompt tersembunyi:
+
+```bash
+docker compose exec app-konveksi-web php artisan app:reset-admin-password admin@admin.com
 ```
 
 Queue worker hanya diperlukan ketika sedang mengembangkan fitur yang
@@ -274,12 +288,14 @@ sudah terpasang pada komputer.
    Buat database `db_konveksi` terlebih dahulu dan sesuaikan kredensial dengan
    konfigurasi MySQL lokal.
 
-3. Siapkan database, storage, dan akun admin:
+3. Siapkan database dan storage. Untuk database demo kosong, buat akun demo
+   serta atur kata sandinya:
 
    ```bash
    php artisan migrate --seed
    php artisan storage:link
-   php artisan make:filament-user
+   php artisan db:seed --class=DemoDataSeeder --no-interaction
+   php artisan app:reset-admin-password admin@admin.com
    ```
 
 4. Jalankan seluruh proses development:
@@ -352,12 +368,6 @@ docker compose exec -u root app-konveksi-web composer install
 docker compose exec -u root app-konveksi-web chown -R appuser:appgroup storage bootstrap/cache
 ```
 
-### Feature test bawaan mendapat respons 404
-
-Rute publik proyek adalah `/home`, sedangkan
-`tests/Feature/ExampleTest.php` bawaan masih menguji `/`. Test tersebut akan
-gagal sampai assertion diarahkan ke `/home` atau aplikasi menambahkan rute `/`.
-
 ### Reset environment Docker
 
 ```bash
@@ -367,3 +377,33 @@ docker compose up -d --build
 
 Jangan gunakan `docker compose down -v` kecuali seluruh database, dependency
 Composer, dan dependency Node memang boleh dihapus.
+
+## Menjalankan di mesin produksi
+
+Siapkan Docker Compose v2, domain yang mengarah ke IP mesin, serta port TCP 80
+dan 443 yang terbuka. Caddy memperoleh sertifikat HTTPS otomatis. File
+`compose-production.yaml` membangun aset Vite dan Filament ke dalam image,
+menjalankan migrasi, lalu memulai PHP-FPM, queue worker, MySQL, dan Caddy.
+Tidak ada Vite dev server atau bind mount kode sumber pada stack ini.
+
+1. Salin `.env.production.example` menjadi `.env.production`, isi domain dan
+   dua kata sandi database yang berbeda. Buat `APP_KEY` dengan
+   `printf 'base64:%s\n' "$(openssl rand -base64 32)"` dan simpan hasilnya di
+   `.env.production`. Jangan commit file tersebut.
+2. Validasi dan mulai stack:
+
+   ```bash
+   docker compose --env-file .env.production -f compose-production.yaml config --quiet
+   docker compose --env-file .env.production -f compose-production.yaml up -d --build
+   docker compose --env-file .env.production -f compose-production.yaml ps
+   ```
+
+3. Periksa rute kesehatan di `https://DOMAIN_ANDA/up` dan halaman publik.
+   Data katalog, riwayat, dan gambar dari mesin lama perlu dipindahkan melalui
+   backup database serta volume `app_storage` sebelum situs baru dipakai.
+   Stack baru dengan database kosong belum memiliki akun panel atau konten
+   operasional.
+
+Pada deploy berikutnya, jalankan perintah `up -d --build` yang sama. Volume
+`db_data`, `app_storage`, dan `caddy_data` menyimpan data lintas pergantian
+container; sertakan ketiganya dalam prosedur backup.

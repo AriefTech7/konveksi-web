@@ -12,7 +12,7 @@ class FaqPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     /**
@@ -20,7 +20,7 @@ class FaqPolicy
      */
     public function view(User $user, Faq $faq): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     /**
@@ -28,7 +28,7 @@ class FaqPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     /**
@@ -36,7 +36,7 @@ class FaqPolicy
      */
     public function update(User $user, Faq $faq): bool
     {
-        return ! $faq->trashed();
+        return $user->isAdmin() && ! $faq->trashed();
     }
 
     /**
@@ -44,7 +44,7 @@ class FaqPolicy
      */
     public function delete(User $user, Faq $faq): bool
     {
-        return ! $faq->trashed();
+        return false;
     }
 
     /**
@@ -60,6 +60,6 @@ class FaqPolicy
      */
     public function forceDelete(User $user, Faq $faq): bool
     {
-        return ! $faq->trashed();
+        return false;
     }
 }

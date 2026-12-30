@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\WhatsappLinkService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class InfoController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(WhatsappLinkService $whatsappLinks): View
     {
-        return view('home.info');
+        $whatsappUrl = $whatsappLinks->url('Halo Comos Project, saya ingin konsultasi pemesanan seragam custom.');
+        $shippingWhatsappUrl = $whatsappLinks->url('Halo Comos Project, saya berdomisili di luar kota dan ingin bertanya tentang ongkir serta pemesanan.');
+
+        return view('home.info', compact('whatsappUrl', 'shippingWhatsappUrl'));
     }
 
     /**

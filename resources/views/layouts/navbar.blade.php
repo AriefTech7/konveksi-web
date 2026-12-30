@@ -3,7 +3,7 @@
         <div class="navbar-container">
 
             <a href="{{ url('/home') }}" class="navbar-logo">
-                <img src="" alt="">
+                <img class="logo-icon" src="{{ asset('images/favicon-v5.svg') }}" alt="" aria-hidden="true">
                 <div class="logo-text">
                     <span class="brand-name">Comos Project</span>
                     <span class="brand-tagline">Konveksi Baju dan Seragam</span>

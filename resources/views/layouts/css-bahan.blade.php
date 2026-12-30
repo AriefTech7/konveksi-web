@@ -315,6 +315,18 @@
         background-color: #EF4444;
     }
 
+    .stock-badge.confirmation {
+        background-color: #FFFBEB;
+        color: #92400E;
+    }
+
+    .stock-badge.confirmation .stock-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: #F59E0B;
+    }
+
     .fabric-tier-tag {
         position: absolute;
         bottom: 14px;

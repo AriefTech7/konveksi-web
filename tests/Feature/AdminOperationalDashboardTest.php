@@ -96,7 +96,7 @@ it('shows actionable quotation and deposit queues without unrelated empty panels
 
     Livewire::test(NeedsAttention::class)
         ->assertSee('Penawaran Kedaluwarsa')->assertSee('Penawaran Lama')->assertSee('Perbarui penawaran')
-        ->assertSee('Menunggu Persetujuan')->assertSee('Menunggu Jawaban')->assertSee('Lihat penawaran')
+        ->assertSee('Menunggu Persetujuan')->assertSee('Menunggu Jawaban')->assertSee('Catat persetujuan')
         ->assertSee('Menunggu DP 30%')->assertSee('Menunggu Transfer')->assertSee('Kekurangan DP: Rp 300.000')
         ->assertDontSee('Permintaan Baru')->assertDontSee('Tidak ada pekerjaan yang perlu ditindaklanjuti.');
 });

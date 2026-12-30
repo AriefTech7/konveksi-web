@@ -20,10 +20,11 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-it('renders an admin page with demo data', function (string $page, ?string $resourcePage) {
+it('renders an authorized panel page with demo data', function (string $page, ?string $resourcePage) {
     Storage::fake('public');
     $this->seed(DemoDataSeeder::class);
-    $this->actingAs(User::factory()->create());
+    $user = User::query()->sole();
+    $this->actingAs($user);
 
     $url = $resourcePage ? $page::getUrl($resourcePage) : $page::getUrl();
 

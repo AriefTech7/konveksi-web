@@ -56,7 +56,7 @@ it('shows empty attention and order states when there is no work', function () {
 it('links new requests and approaching production deadlines to their records', function () {
     Storage::fake('public');
     $this->seed(DemoDataSeeder::class);
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::query()->sole());
     filament()->setCurrentPanel(filament()->getPanel('admin'));
 
     $request = RequestPesanan::query()->where('status', 'baru')->latest()->firstOrFail();

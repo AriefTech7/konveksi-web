@@ -89,9 +89,14 @@
         <div class="fabric-grid">
             @forelse ($bahans as $bahan)
                 @php
-                    $isTersedia = is_bool($bahan->status_ketersediaan) || is_numeric($bahan->status_ketersediaan)
-                        ? (bool) $bahan->status_ketersediaan
-                        : strtolower((string) $bahan->status_ketersediaan) === 'tersedia';
+                    $statusKetersediaan = is_bool($bahan->status_ketersediaan) || is_numeric($bahan->status_ketersediaan)
+                        ? ((bool) $bahan->status_ketersediaan ? 'tersedia' : 'tidak_tersedia')
+                        : strtolower(trim((string) $bahan->status_ketersediaan));
+                    [$labelKetersediaan, $kelasKetersediaan] = match ($statusKetersediaan) {
+                        'tersedia' => ['Tersedia', 'available'],
+                        'tidak_tersedia' => ['Stok habis', 'unavailable'],
+                        default => ['Konfirmasi stok', 'confirmation'],
+                    };
                 @endphp
 
                 <div class="fabric-card {{ $loop->iteration > 6 ? 'extra-fabric-card' : '' }}">
@@ -104,7 +109,7 @@
                             >
                         @else
                             <img
-                                src="{{ asset('images/default-fabric.png') }}"
+                                src="{{ asset('images/default-fabric.svg') }}"
                                 alt="{{ $bahan->nama_bahan }}"
                             >
                         @endif
@@ -128,15 +133,9 @@
                                 <span class="spec-label">Ketersediaan</span>
                                 <span class="spec-colon">:</span>
                                 <span class="spec-value">
-                                    @if ($isTersedia)
-                                        <span class="stock-badge available">
-                                            <span class="stock-dot"></span> Tersedia
-                                        </span>
-                                    @else
-                                        <span class="stock-badge unavailable">
-                                            <span class="stock-dot"></span> Pre-Order / Kosong
-                                        </span>
-                                    @endif
+                                    <span class="stock-badge {{ $kelasKetersediaan }}">
+                                        <span class="stock-dot" aria-hidden="true"></span> {{ $labelKetersediaan }}
+                                    </span>
                                 </span>
                             </div>
                         </div>
@@ -164,22 +163,16 @@
                             @if ($bahan->gambar_bahan)
                                 <img src="{{ asset('storage/' . $bahan->gambar_bahan) }}" alt="{{ $bahan->nama_bahan }}">
                             @else
-                                <img src="{{ asset('images/default-fabric.png') }}" alt="{{ $bahan->nama_bahan }}">
+                                <img src="{{ asset('images/default-fabric.svg') }}" alt="{{ $bahan->nama_bahan }}">
                             @endif
 
                             <div class="fabric-modal-badges">
                                 @if (!empty($bahan->kualitas_bahan))
                                     <span class="modal-quality-tag">{{ $bahan->kualitas_bahan }}</span>
                                 @endif
-                                @if ($isTersedia)
-                                    <span class="stock-badge available">
-                                        <span class="stock-dot"></span> Tersedia
-                                    </span>
-                                @else
-                                    <span class="stock-badge unavailable">
-                                        <span class="stock-dot"></span> Pre-Order / Kosong
-                                    </span>
-                                @endif
+                                <span class="stock-badge {{ $kelasKetersediaan }}">
+                                    <span class="stock-dot" aria-hidden="true"></span> {{ $labelKetersediaan }}
+                                </span>
                             </div>
                         </div>
 
@@ -195,7 +188,7 @@
                                 <label for="modal-bahan-{{ $bahan->bahan_id }}" class="btn-modal-secondary">
                                     Tutup
                                 </label>
-                                <a href="{{ url('/pemesanan') }}" class="btn-modal-primary">
+                                <a href="{{ route('order-requests.create', ['bahan_id' => $bahan->bahan_id]) }}" class="btn-modal-primary">
                                     <i class="fas fa-shopping-bag"></i>
                                     <span>Pesan Sekarang</span>
                                 </a>
@@ -214,7 +207,7 @@
         @if ($bahans->count() > 6)
             <div class="fabric-load-more-wrapper">
                 <label for="toggle-load-more" class="btn-load-more">
-                    <span>Load More</span>
+                    <span>Lihat bahan lainnya</span>
                     <i class="fas fa-chevron-down"></i>
                 </label>
             </div>

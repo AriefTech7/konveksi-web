@@ -17,11 +17,15 @@ class PublicOrderRequestFormController extends Controller
             ->where('status_ketersediaan', '!=', 'tidak_tersedia')
             ->orderBy('nama_bahan')
             ->get();
+        $requestedBahanId = filter_var($request->query('bahan_id'), FILTER_VALIDATE_INT);
+        $selectedBahanId = $requestedBahanId === false
+            ? null
+            : $katalogBahan->firstWhere('bahan_id', $requestedBahanId)?->bahan_id;
         $orderReference = $request->session()->get('order_reference');
         $orderWhatsappUrl = $request->session()->get('order_submitted') && is_string($orderReference)
             ? $whatsappLinks->url("Halo Comos Project, saya ingin menanyakan permintaan {$orderReference}.")
             : null;
 
-        return view('home.permintaan-pesanan', compact('katalog', 'katalogBahan', 'orderWhatsappUrl'));
+        return view('home.permintaan-pesanan', compact('katalog', 'katalogBahan', 'selectedBahanId', 'orderWhatsappUrl'));
     }
 }

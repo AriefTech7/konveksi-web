@@ -45,13 +45,20 @@ class NeedsAttention extends Widget
             ->oldest()->orderBy('request_id');
         $groups = [
             $this->group('Lewat Tenggat', $overdue, OrderResource::getUrl('index', ['filters' => ['terlambat' => ['isActive' => true]]]), 'overdue'),
-            $this->group('Penawaran Kedaluwarsa', $expired, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_kedaluwarsa' => ['isActive' => true]]]), 'expired'),
-            $this->group('Penawaran Siap Dikirim', $ready, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_siap_dikirim' => ['isActive' => true]]]), 'ready'),
             $this->group('Permintaan Baru', $new, RequestPesananResource::getUrl('index', ['filters' => ['status' => ['value' => 'baru']]]), 'new'),
-            $this->group('Menunggu Persetujuan', $pending, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_menunggu' => ['isActive' => true]]]), 'pending'),
-            $this->group('Menunggu DP 30%', $deposit, RequestPesananResource::getUrl('index', ['filters' => ['status' => ['value' => 'menunggu_dp']]]), 'deposit'),
             $this->group('Deadline Produksi 7 Hari', $due, OrderResource::getUrl('index', ['filters' => ['deadline_mendekat' => ['isActive' => true]]]), 'due'),
         ];
+
+        if (auth()->user()?->isAdmin()) {
+            array_splice($groups, 1, 0, [
+                $this->group('Penawaran Kedaluwarsa', $expired, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_kedaluwarsa' => ['isActive' => true]]]), 'expired'),
+                $this->group('Penawaran Siap Dikirim', $ready, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_siap_dikirim' => ['isActive' => true]]]), 'ready'),
+            ]);
+            array_splice($groups, 4, 0, [
+                $this->group('Menunggu Persetujuan', $pending, RequestPesananResource::getUrl('index', ['filters' => ['penawaran_menunggu' => ['isActive' => true]]]), 'pending'),
+                $this->group('Menunggu DP 30%', $deposit, RequestPesananResource::getUrl('index', ['filters' => ['status' => ['value' => 'menunggu_dp']]]), 'deposit'),
+            ]);
+        }
 
         return ['groups' => array_filter($groups, fn (array $group): bool => $group['count'] > 0)];
     }

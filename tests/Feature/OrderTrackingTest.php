@@ -58,8 +58,11 @@ function makeTrackingContext(string $status = 'draft', bool $custom = false): ar
     return ['order' => $order, 'admin' => $admin, 'category' => $incomeCategory];
 }
 
-function recordTrackingDeposit(Order $order, User $admin, KategoriKeuangan $category): TransaksiKeuangan
+function recordTrackingDeposit(Order $order, KategoriKeuangan $category): TransaksiKeuangan
 {
+    $admin = User::query()->first()
+        ?? User::factory()->create();
+
     return app(FinanceTransactionService::class)->recordOrderPayment($order, [
         'kategori_keuangan_id' => $category->getKey(),
         'nominal' => 30000,
@@ -114,7 +117,7 @@ it('requires a deposit and deadline before production and shows payment changes 
     $progress->confirm($order, $admin);
 
     expect(fn () => $progress->startProduction($order, $admin))->toThrow(ValidationException::class);
-    $deposit = recordTrackingDeposit($order, $admin, $category);
+    $deposit = recordTrackingDeposit($order, $category);
 
     $this->get($order->trackingUrl())->assertOk()->assertSee('DP diterima');
     $order->update(['deadline_produksi' => null]);
@@ -130,7 +133,7 @@ it('pauses further production updates if the previously recorded deposit is remo
     ['order' => $order, 'admin' => $admin, 'category' => $category] = makeTrackingContext();
     $progress = app(OrderProgressService::class);
     $progress->confirm($order, $admin);
-    $deposit = recordTrackingDeposit($order, $admin, $category);
+    $deposit = recordTrackingDeposit($order, $category);
     $progress->startProduction($order, $admin);
     $deposit->delete();
 
@@ -138,7 +141,7 @@ it('pauses further production updates if the previously recorded deposit is remo
         ->and($progress->snapshot($order->fresh())['active'])->toBe('Menunggu DP');
     expect(fn () => $progress->complete($order, $admin, 'preparation'))->toThrow(ValidationException::class);
 
-    recordTrackingDeposit($order, $admin, $category);
+    recordTrackingDeposit($order, $category);
 
     expect($progress->availableStages($order->fresh()))->toHaveKey('preparation');
 });
@@ -147,7 +150,7 @@ it('records detailed stages in any production-work order and guards finishing an
     ['order' => $order, 'admin' => $admin, 'category' => $category] = makeTrackingContext(custom: true);
     $progress = app(OrderProgressService::class);
     $progress->confirm($order, $admin);
-    recordTrackingDeposit($order, $admin, $category);
+    recordTrackingDeposit($order, $category);
     $progress->startProduction($order, $admin);
 
     expect(fn () => $progress->complete($order, $admin, 'finishing'))->toThrow(ValidationException::class);
@@ -177,7 +180,7 @@ it('records a reason for correction and cancellation without fabricating histori
     ['order' => $order, 'admin' => $admin, 'category' => $category] = makeTrackingContext();
     $progress = app(OrderProgressService::class);
     $progress->confirm($order, $admin);
-    recordTrackingDeposit($order, $admin, $category);
+    recordTrackingDeposit($order, $category);
     $progress->startProduction($order, $admin);
     $progress->complete($order, $admin, 'preparation');
     $progress->complete($order, $admin, 'cutting');
@@ -205,7 +208,7 @@ it('shows a current status without inventing old history or leaking data for exi
 
 it('lets staff advance progress from the Order table after DP', function () {
     ['order' => $order, 'admin' => $admin, 'category' => $category] = makeTrackingContext(status: 'menunggu_pembayaran');
-    recordTrackingDeposit($order, $admin, $category);
+    recordTrackingDeposit($order, $category);
     $this->actingAs($admin);
 
     Livewire::test(ListOrders::class)
@@ -225,7 +228,7 @@ it('reopens a completed order with a logged reason and does not skip required pr
     ['order' => $order, 'admin' => $admin, 'category' => $category] = makeTrackingContext();
     $progress = app(OrderProgressService::class);
     $progress->confirm($order, $admin);
-    recordTrackingDeposit($order, $admin, $category);
+    recordTrackingDeposit($order, $category);
     $progress->startProduction($order, $admin);
 
     foreach (['preparation', 'cutting', 'sewing', 'finishing', 'quality', 'ready', 'completed'] as $stage) {

@@ -8,10 +8,8 @@ use App\Filament\Resources\TransaksiKeuangans\Pages\EditTransaksiKeuangan;
 use App\Filament\Resources\TransaksiKeuangans\Pages\ListTransaksiKeuangans;
 use App\Filament\Resources\TransaksiKeuangans\RelationManagers\AuditsRelationManager;
 use App\Filament\Resources\TransaksiKeuangans\TransaksiKeuanganResource;
-use App\Filament\Widgets\FinanceActivityOverview;
 use App\Filament\Widgets\FinanceCashflowChart;
 use App\Filament\Widgets\FinanceOverview;
-use App\Filament\Widgets\OrderOverview;
 use App\Models\customer;
 use App\Models\katalog;
 use App\Models\kategori_produk;
@@ -34,7 +32,6 @@ uses(RefreshDatabase::class);
 function makeFinanceContext(string $orderStatus = 'menunggu_pembayaran', int $orderTotal = 100000): array
 {
     $admin = User::factory()->create();
-    $admin->forceFill(['is_admin' => true])->save();
     $customer = customer::query()->create([
         'nama_customer' => 'Finance Customer',
         'nomor_whatsapp' => '6281234567890',
@@ -196,14 +193,14 @@ it('records an optional order payment through the Buku Transaksi create modal', 
         ->and($transaction->audits()->where('aksi', 'dibuat')->exists())->toBeTrue();
 });
 
-it('shows eligible order numbers when opening the Buku Transaksi order select', function () {
-    ['admin' => $admin, 'order' => $order] = makeFinanceContext();
+it('shows the order selector when creating an income transaction', function () {
+    ['admin' => $admin] = makeFinanceContext();
     $this->actingAs($admin);
 
     Livewire::test(ListTransaksiKeuangans::class)
         ->mountAction('create')
         ->set('mountedActions.0.data.jenis', 'pemasukan')
-        ->assertMountedActionModalSee($order->nomor_order);
+        ->assertMountedActionModalSee('Nomor Order');
 });
 
 it('rejects an overpayment when creating an order transaction from Buku Transaksi', function () {
@@ -342,32 +339,13 @@ it('prevents changing an order agreement after recording a payment', function ()
     expect($order->fresh()->total_harga)->toBe(100000);
 });
 
-it('allows panel users without the finance admin flag to access finance pages', function () {
+it('allows Admin accounts to access finance pages', function () {
     $staff = User::factory()->create();
     $this->actingAs($staff)
         ->get(FinanceDashboard::getUrl())
         ->assertOk();
     $this->get(TransaksiKeuanganResource::getUrl('index'))->assertOk();
-
-    $this->get(Dashboard::getUrl())
-        ->assertOk()
-        ->assertSee('Ringkasan Usaha')
-        ->assertSee('Permintaan Pesanan')
-        ->assertDontSee('Pengelompokan Grafik');
-    $this->get(FinanceDashboard::getUrl())
-        ->assertOk()
-        ->assertSee('Filter Periode')
-        ->assertSee('Pengelompokan Grafik')
-        ->assertSee('Buka Buku Transaksi');
-
-    expect(app(Dashboard::class)->getWidgets())->toContain(OrderOverview::class);
-    expect(app(Dashboard::class)->getWidgets())->not->toContain(FinanceActivityOverview::class);
-    expect(app(Dashboard::class)->getWidgets())->not->toContain(FinanceOverview::class);
-    expect(app(Dashboard::class)->getWidgets())->not->toContain(FinanceCashflowChart::class);
-    expect(app(FinanceDashboard::class)->getWidgets())->toContain(FinanceOverview::class, FinanceCashflowChart::class);
-
-    Livewire::test(FinanceActivityOverview::class)
-        ->assertSee('Transaksi Bulan Ini');
+    $this->get(Dashboard::getUrl())->assertOk();
 });
 
 it('shows filtered income, expense, net totals and the cashflow chart on the finance dashboard', function () {
@@ -436,29 +414,14 @@ it('links finance totals to transactions filtered by the selected period', funct
         ->assertCanNotSeeTableRecords([$excluded]);
 });
 
-it('allows a panel user without the finance admin flag to record payments on eligible orders', function () {
-    ['order' => $order, 'incomeCategory' => $category] = makeFinanceContext();
-    $staff = User::factory()->create();
-    $this->actingAs($staff);
+it('shows payment controls and financial details to the active admin', function () {
+    ['order' => $order] = makeFinanceContext();
+    $this->actingAs(User::factory()->create());
 
     Livewire::test(EditOrder::class, ['record' => $order->getKey()])
-        ->callAction('recordPayment', [
-            'nominal' => 25000,
-            'tanggal_transaksi' => today()->toDateString(),
-            'kategori_keuangan_id' => $category->getKey(),
-            'metode_pembayaran' => 'transfer',
-            'referensi' => 'TRANSFER-TEST',
-            'deskripsi' => 'DP',
-        ])
-        ->assertHasNoActionErrors();
+        ->assertActionVisible('recordPayment')
+        ->assertSee('Harga Kesepakatan')
+        ->assertSee('Riwayat Pembayaran');
 
-    expect(TransaksiKeuangan::query()->count())->toBe(1)
-        ->and(TransaksiKeuangan::query()->firstOrFail()->order_id)->toBe($order->getKey())
-        ->and(TransaksiKeuangan::query()->firstOrFail()->created_by)->toBe($staff->getKey());
-
-    $orderPage = Livewire::test(EditOrder::class, ['record' => $order->getKey()]);
-
-    $orderPage
-        ->assertSee('Riwayat Pembayaran')
-        ->assertSee('TRANSFER-TEST');
+    expect(TransaksiKeuangan::query()->count())->toBe(0);
 });

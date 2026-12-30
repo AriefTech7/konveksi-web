@@ -42,6 +42,8 @@ RUN apt-get update && apt-get install -y \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+RUN printf 'expose_php=Off\n' > /usr/local/etc/php/conf.d/zz-security.ini
+
 RUN groupadd --gid ${GID} appgroup \
     && useradd --uid ${UID} --gid ${GID} --create-home --shell /bin/bash appuser
 

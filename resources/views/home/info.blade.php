@@ -14,13 +14,12 @@
                 </p>
 
                 <div class="howto-hero-actions">
-                    <a href="https://wa.me/6285272212488?text={{ urlencode('Halo Comos Project, saya ingin konsultasi pemesanan seragam custom.') }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="btn-howto-primary">
-                        <i class="fab fa-whatsapp"></i>
-                        <span>Konsultasi via WhatsApp</span>
-                    </a>
+                    @if ($whatsappUrl)
+                        <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn-howto-primary">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>Konsultasi via WhatsApp</span>
+                        </a>
+                    @endif
 
                     <a href="#pengiriman-luar-kota" class="btn-howto-outline">
                         <i class="fas fa-truck"></i>
@@ -202,13 +201,12 @@
                 </ul>
 
                 <div class="shipping-panel-footer">
-                    <a href="https://wa.me/6285272212488?text={{ urlencode('Halo Comos Project, saya berdomisili di luar kota dan ingin tanya estimasi ongkir serta pemesanan.') }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="btn-shipping-wa">
-                        <i class="fab fa-whatsapp"></i>
-                        <span>Tanya Ongkir &amp; Konsultasi</span>
-                    </a>
+                    @if ($shippingWhatsappUrl)
+                        <a href="{{ $shippingWhatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn-shipping-wa">
+                            <i class="fab fa-whatsapp"></i>
+                            <span>Tanya Ongkir &amp; Konsultasi</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 

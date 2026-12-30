@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Katalog;
+use App\Models\katalog as Katalog;
 use App\Models\kategori_produk as KategoriProduk;
 use Illuminate\Database\Seeder;
 

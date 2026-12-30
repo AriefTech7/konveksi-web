@@ -4,7 +4,6 @@ namespace App\Policies;
 
 use App\Models\RequestPesanan;
 use App\Models\User;
-use Filament\Facades\Filament;
 
 class RequestPesananPolicy
 {
@@ -13,7 +12,7 @@ class RequestPesananPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->canAccessPanel(Filament::getPanel('admin'));
+        return $user->isAdmin();
     }
 
     /**

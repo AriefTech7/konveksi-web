@@ -29,7 +29,7 @@ class EditOrder extends EditRecord
         return [
             Action::make('quotationHistory')
                 ->label('Riwayat Penawaran')
-                ->visible(fn (): bool => filled($this->getRecord()->quote_id))
+                ->visible(fn (): bool => auth()->user()?->isAdmin() && filled($this->getRecord()->quote_id))
                 ->url(fn (): string => RequestPesananResource::getUrl('index', [
                     'tableAction' => 'quoteHistory', 'tableActionRecord' => $this->getRecord()->request_id,
                 ])),
@@ -58,6 +58,7 @@ class EditOrder extends EditRecord
                 ->label('Catat Pembayaran')
                 ->modalDescription('Catat hanya dana yang sudah diperiksa dan benar-benar diterima. DP 30% otomatis mengonfirmasi order.')
                 ->icon('heroicon-o-banknotes')
+                ->authorize(fn (): bool => auth()->user()?->isAdmin() ?? false)
                 ->visible(fn (): bool => $this->canRecordPayment())
                 ->schema([
                     Hidden::make('payment_key')->default(fn (): string => (string) Str::uuid()),
@@ -95,7 +96,7 @@ class EditOrder extends EditRecord
                 ->label('Konfirmasi Order')
                 ->color('success')
                 ->requiresConfirmation()
-                ->visible(fn (): bool => $this->record->status === 'draft' && ! $this->record->quote_id)
+                ->visible(fn (): bool => auth()->user()?->isAdmin() && $this->record->status === 'draft' && ! $this->record->quote_id)
                 ->action(function (): void {
                     if ((int) ($this->data['total_harga'] ?? 0) < 1) {
                         throw ValidationException::withMessages([
@@ -115,6 +116,10 @@ class EditOrder extends EditRecord
     private function canRecordPayment(): bool
     {
         $order = $this->getRecord();
+
+        if (! auth()->user()?->isAdmin()) {
+            return false;
+        }
 
         if ($order->quote_id && (! auth()->user()?->can('verify-order-payment') || $order->quote?->status !== 'approved'
             || $order->requestPesanan->active_quote_id !== $order->quote_id)) {

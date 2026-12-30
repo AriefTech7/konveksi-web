@@ -12,3 +12,7 @@ docker-compose.override.yml
 Dockerfile*
 
 public/storage
+/public/hot
+/public/build
+/storage
+/.serena

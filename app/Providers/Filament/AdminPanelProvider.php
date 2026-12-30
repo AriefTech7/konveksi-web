@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->topbar(false)
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->favicon(asset('images/favicon-v5.svg'))
-            ->brandName('Konveksi Cosmos')
+            ->brandName('Konveksi Comos')
             ->login()
             ->colors([
                 'primary' => '#155dfc',
@@ -63,7 +63,8 @@ class AdminPanelProvider extends PanelProvider
                 Action::make('settings')
                     ->label('Pengaturan WhatsApp')
                     ->url(fn (): string => Settings::getUrl())
-                    ->icon('heroicon-o-cog-6-tooth'),
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->visible(fn (): bool => auth()->user()?->isAdmin() ?? false),
             ])
             ->pages([
                 Dashboard::class,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Pages\Settings;
+use App\Models\User;
 use App\Models\whatsapp_settings as WhatsappSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -8,6 +9,10 @@ use Livewire\Livewire;
 use function Pest\Laravel\assertDatabaseHas;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
 
 it('normalizes supported Indonesian WhatsApp number formats', function (string $input, string $expected) {
     expect(WhatsappSetting::normalizePhoneNumber($input))->toBe($expected);

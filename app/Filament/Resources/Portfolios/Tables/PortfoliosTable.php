@@ -31,7 +31,7 @@ class PortfoliosTable
                 TextColumn::make('kategori.nama_kategori')
                     ->label('Kategori Portofolio'),
                 ImageColumn::make('gambar_portofolio')
-                    ->alt('Portofolio Cosmos')
+                    ->alt('Portofolio Comos')
                     ->label('Gambar Portofolio')
                     ->visibility('public')
                     ->disk('public'),

@@ -12,7 +12,7 @@ class TransaksiKeuanganPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -20,7 +20,7 @@ class TransaksiKeuanganPolicy
      */
     public function view(User $user, TransaksiKeuangan $transaksiKeuangan): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -28,7 +28,7 @@ class TransaksiKeuanganPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -36,7 +36,7 @@ class TransaksiKeuanganPolicy
      */
     public function update(User $user, TransaksiKeuangan $transaksiKeuangan): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -44,7 +44,7 @@ class TransaksiKeuanganPolicy
      */
     public function delete(User $user, TransaksiKeuangan $transaksiKeuangan): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -52,7 +52,7 @@ class TransaksiKeuanganPolicy
      */
     public function restore(User $user, TransaksiKeuangan $transaksiKeuangan): bool
     {
-        return true;
+        return false;
     }
 
     /**

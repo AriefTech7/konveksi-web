@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="title">
+  <title id="title">Gambar produk belum tersedia</title>
+  <rect width="320" height="240" rx="18" fill="#f3f4f6"/>
+  <path d="m118 66 22-12h40l22 12 34 17-17 37-20-10v70H121v-70l-20 10-17-37 34-17Z" fill="#d1d5db" stroke="#9ca3af" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m140 54 20 22 20-22M160 76v104" fill="none" stroke="#9ca3af" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -23,7 +23,7 @@ uses(RefreshDatabase::class);
 it('renders master records as mobile cards with an overflow hint available', function (string $path) {
     Storage::fake('public');
     $this->seed(DemoDataSeeder::class);
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::query()->sole());
 
     $this->get($path)
         ->assertOk()
@@ -42,7 +42,7 @@ it('renders master records as mobile cards with an overflow hint available', fun
 it('opens the complete secondary information in a read-only detail modal', function (string $page, string $model, string $field) {
     Storage::fake('public');
     $this->seed(DemoDataSeeder::class);
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::query()->sole());
     $record = $model::query()->firstOrFail();
     $detail = 'Informasi lengkap yang tidak boleh terpotong di modal detail. '.str_repeat('Isi tambahan. ', 12).'Akhir detail.';
     $record->update([$field => $detail]);

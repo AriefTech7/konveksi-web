@@ -4,12 +4,12 @@
     <div class="portfolio-page-container">
         <div class="portfolio-header-grid">
             <div class="portfolio-header-info">
-                <span class="portfolio-page-eyebrow">PORTOFOLIO UPDATE &bull; COMOS PROJECT</span>
+                <span class="portfolio-page-eyebrow">INSPIRASI PRODUK &bull; COMOS PROJECT</span>
                 <h1 class="portfolio-page-title">
-                    Dokumentasi Asli Hasil Produksi <span>Comos Project</span>
+                    Inspirasi Model Pakaian <span>Custom</span>
                 </h1>
                 <p class="portfolio-page-subtitle">
-                    Jelajahi berbagai hasil pengerjaan seragam kerja, kemeja PDL/PDH, kaos komunitas, hingga jaket custom yang telah selesai diproduksi di workshop kami.
+                    Lihat ilustrasi pilihan kaos, seragam, dan jaket custom. Hasil akhir, bahan, serta detail produksi akan disesuaikan dengan kebutuhan pesanan Anda.
                 </p>
             </div>
 
@@ -34,10 +34,10 @@
     <div class="gallery-container">
         <div class="gallery-header">
             <div class="gallery-header-text">
-                <span class="gallery-eyebrow">SEMUA HASIL PRODUKSI</span>
+                <span class="gallery-eyebrow">CONTOH JENIS PRODUK</span>
                 <h2 class="gallery-title">Galeri Portofolio</h2>
                 <p class="gallery-subtitle">
-                    Pilih kategori di bawah untuk melihat detail potongan, bahan, serta hasil bordir dan sablon dari tiap proyek yang telah kami selesaikan.
+                    Pilih kategori untuk melihat inspirasi model. Kartu bergambar ilustrasi ini menunjukkan jenis produk, bukan dokumentasi pesanan pelanggan.
                 </p>
             </div>
         </div>
@@ -80,7 +80,7 @@
                             >
                         @else
                             <img
-                                src="{{ asset('images/default-product.png') }}"
+                                src="{{ asset('images/default-product.svg') }}"
                                 alt="{{ $item->nama_portofolio }}"
                             >
                         @endif
@@ -101,7 +101,7 @@
             @empty
                 <div class="gallery-empty">
                     <i class="fas fa-images"></i>
-                    <p>Belum ada dokumentasi portofolio yang sesuai dengan filter atau pencarian Anda.</p>
+                    <p>Belum ada inspirasi produk yang cocok. Coba ubah kata pencarian atau pilih kategori lain.</p>
                 </div>
             @endforelse
         </div>

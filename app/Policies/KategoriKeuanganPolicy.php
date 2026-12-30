@@ -12,7 +12,7 @@ class KategoriKeuanganPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -20,7 +20,7 @@ class KategoriKeuanganPolicy
      */
     public function view(User $user, KategoriKeuangan $kategoriKeuangan): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -28,7 +28,7 @@ class KategoriKeuanganPolicy
      */
     public function create(User $user): bool
     {
-        return true;
+        return false;
     }
 
     /**
@@ -36,7 +36,7 @@ class KategoriKeuanganPolicy
      */
     public function update(User $user, KategoriKeuangan $kategoriKeuangan): bool
     {
-        return true;
+        return false;
     }
 
     /**

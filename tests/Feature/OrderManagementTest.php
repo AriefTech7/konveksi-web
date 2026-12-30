@@ -99,12 +99,11 @@ it('opens the request edit modal from a dashboard link', function () {
         ->assertMountedActionModalSee('Catat Tindak Lanjut Permintaan');
 });
 
-it('disables dashboard creation even for signed-in users', function () {
-    $this->actingAs(User::factory()->create());
+it('denies deleted accounts access to dashboard creation routes', function () {
+    $this->actingAs(User::factory()->trashed()->create());
 
     expect(auth()->user()->can('create', RequestPesanan::class))->toBeFalse();
-    Livewire::test(ListRequestPesanans::class)->assertDontSee('Buat Permintaan Pesanan');
-    $this->get('/admin/request-pesanans/create')->assertNotFound();
+    $this->get(RequestPesananResource::getUrl('index'))->assertForbidden();
 });
 
 it('filters requests by status and deadline and badges only new requests in navigation', function () {
@@ -577,7 +576,6 @@ it('rate limits repeated public requests', function () {
 
 it('creates a locked quotation draft without changing the original public request', function () {
     $admin = User::factory()->create();
-    $admin->forceFill(['is_admin' => true])->save();
     $this->actingAs($admin);
     $request = RequestPesanan::factory()
         ->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())
@@ -622,7 +620,6 @@ it('creates a locked quotation draft without changing the original public reques
 
 it('prevents a request from being converted twice and keeps drafts out of production counts', function () {
     $admin = User::factory()->create();
-    $admin->forceFill(['is_admin' => true])->save();
     $this->actingAs($admin);
     $request = RequestPesanan::factory()->forCustomerAndKatalog($this->customer->getKey(), $this->katalog->getKey())->create();
 

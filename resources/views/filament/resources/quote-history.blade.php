@@ -42,7 +42,7 @@
                     </div>
                 @endforeach
             </dl>
-            @if (auth()->user()?->isSuperAdmin())
+            @if (auth()->user()?->isAdmin())
                 <details class="mt-3">
                     <summary class="cursor-pointer text-gray-500 dark:text-gray-400">Data teknis</summary>
                     <p class="mt-2 font-medium">Sebelum</p>

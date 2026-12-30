@@ -25,6 +25,11 @@ class Settings extends Page implements HasSchemas
 
     protected static ?string $title = 'Pengaturan';
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
+
     public ?array $data = [];
 
     public function mount(): void

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f1f5f2"/>
+      <stop offset="1" stop-color="#dbe7e2"/>
+    </linearGradient>
+    <pattern id="weave" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 4h18M0 13h18M4 0v18M13 0v18" stroke="#52766d" stroke-opacity=".12" stroke-width="2"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#183b35" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="670" cy="90" r="170" fill="#ffffff" fill-opacity=".42"/>
+  <g filter="url(#shadow)" transform="rotate(-8 400 245)">
+    <rect x="172" y="112" width="456" height="270" rx="28" fill="#f8faf8"/>
+    <rect x="172" y="112" width="456" height="270" rx="28" fill="url(#weave)"/>
+    <path d="M172 289c84-53 166-58 248-10 64 38 134 40 208-3v78a28 28 0 0 1-28 28H200a28 28 0 0 1-28-28Z" fill="#72958b" fill-opacity=".7"/>
+    <path d="M172 289c84-53 166-58 248-10 64 38 134 40 208-3" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="5"/>
+  </g>
+  <text x="400" y="450" text-anchor="middle" fill="#31544c" font-family="sans-serif" font-size="22" font-weight="700" letter-spacing="4">BAHAN KAIN</text>
+</svg>
